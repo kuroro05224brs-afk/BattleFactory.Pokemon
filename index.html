@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>バトルファクトリー v28｜隠しモード搭載</title>
+    <title>バトルファクトリー v37｜特性フォーム・画像復元修正版</title>
     <style>
         :root {
             --primary: #2c3e50;
@@ -264,6 +264,43 @@
         .implemented-items-meta { padding: 9px 12px 0; font-size: 12px; color: #5f6b76; line-height: 1.5; }
         .implemented-items-list { padding: 10px 12px 13px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: 310px; overflow-y: auto; overscroll-behavior: contain; }
         .implemented-item-chip { min-width: 0; padding: 6px 8px; border-radius: 7px; background: #fff; border: 1px solid #dfe6ec; font-size: 12px; font-weight: 700; color: #34495e; overflow-wrap: anywhere; }
+
+        /* v31: もちもの効果図鑑 */
+        .item-guide-tools { display:grid; gap:7px; padding:12px 12px 4px; }
+        .item-guide-tools label { font-size:12px; font-weight:800; }
+        .item-guide-tools input, .item-guide-tools select { width:100%; min-width:0; min-height:44px; padding:9px 10px; border:1px solid #bdcbd8; border-radius:8px; background:#fff; color:#253647; font-size:14px; }
+        .item-guide-tools input:focus-visible, .item-guide-tools select:focus-visible { outline:3px solid #73a6e8; outline-offset:1px; }
+        .item-guide-hint { font-size:11px; line-height:1.5; color:#52616f; padding:7px 12px 0; text-align:left; }
+        .implemented-items-list { grid-template-columns:1fr; max-height:min(42vh,390px); gap:8px; }
+        .implemented-item-chip { padding:11px 12px; font-weight:400; line-height:1.5; text-align:left; }
+        .item-guide-heading { display:flex; gap:7px; justify-content:space-between; align-items:center; }
+        .item-guide-heading strong { font-size:14px; overflow-wrap:anywhere; }
+        .item-guide-type { flex-shrink:0; background:#e7eef7; color:#344c65; border-radius:999px; padding:3px 8px; font-size:10px; font-weight:800; }
+        .implemented-item-chip p { margin:7px 0 3px; font-size:12px; }
+        .implemented-item-chip small { display:block; margin-top:5px; padding-top:6px; border-top:1px solid #e5e9ee; color:#765020; font-size:11px; }
+        .item-guide-empty { text-align:center; color:#6b7580; padding:20px 0; }
+
+        /* v32: YouTube BGM (公式埋め込み・ユーザーの操作でのみ読み込む) */
+        .bgm-option { margin-top:14px; padding:13px; border:1px solid #bbcad9; border-radius:10px; background:#f6f9fc; text-align:left; }
+        .bgm-option-head { display:flex; gap:12px; align-items:center; justify-content:space-between; }
+        .bgm-option-title { min-width:0; font-size:14px; line-height:1.5; }
+        .bgm-option-title small { display:block; font-size:11px; color:#526477; font-weight:normal; }
+        .bgm-toggle { min-width:88px; min-height:44px; padding:9px 12px; margin:0; flex-shrink:0; background:#657280; }
+        .bgm-toggle[aria-pressed="true"] { background:#1e8058; }
+        .bgm-status { display:block; margin-top:8px; font-size:12px; color:#43596a; line-height:1.5; }
+        .bgm-local-warning { display:block; padding-top:7px; color:#9b4b00; font-size:11px; line-height:1.55; }
+        .bgm-dock { position:fixed; bottom:max(10px,env(safe-area-inset-bottom)); right:10px; z-index:950; width:min(275px,calc(100vw - 20px)); padding:9px; background:#fff; color:#253647; border:2px solid #8ea3b9; border-radius:12px; box-shadow:0 8px 28px #0005; text-align:left; }
+        .bgm-dock.position-top-right { top:max(10px,env(safe-area-inset-top)); bottom:auto; right:10px; left:auto; }
+        .bgm-dock.position-top-left { top:max(10px,env(safe-area-inset-top)); bottom:auto; left:10px; right:auto; }
+        .bgm-dock.position-bottom-left { bottom:max(10px,env(safe-area-inset-bottom)); top:auto; left:10px; right:auto; }
+        .bgm-dock-head { display:flex; align-items:center; justify-content:space-between; gap:5px; margin-bottom:7px; }
+        .bgm-dock-head strong { font-size:12px; }
+        .bgm-dock-actions { display:flex; gap:5px; }
+        .bgm-dock-actions button { margin:0; padding:7px 9px; min-height:38px; min-width:0; font-size:11px; white-space:nowrap; }
+        .bgm-dock-move { background:#526b87; }
+        .bgm-dock-stop { background:#a33337; }
+        .bgm-frame-host iframe { width:100%; height:205px; min-height:200px; display:block; background:#131313; border:0; border-radius:7px; }
+        .bgm-dock-link { display:block; margin-top:6px; text-align:right; font-size:11px; }
         /* --- スマートフォン／タブレット最適化 --- */
         @media (max-width: 767px) {
             body {
@@ -437,6 +474,23 @@
 .pokemon-img, .card img { image-rendering: pixelated; image-rendering: crisp-edges; }
 .pokemon-image-placeholder { image-rendering: pixelated; opacity: .72; }
 
+
+        /* v36 national sprite inspection */
+        .sprite-audit {margin-top:14px;border:1px solid var(--container-border);border-radius:10px;text-align:left;background:#f8fafc;color:#34495e;overflow:hidden;}
+        .sprite-audit summary {padding:12px;font-weight:800;cursor:pointer;}
+        .sprite-audit-body {padding:10px;display:grid;gap:8px;font-size:12px;line-height:1.5;}
+        .sprite-audit-buttons {display:flex;flex-wrap:wrap;gap:6px;}
+        .sprite-audit-buttons button {flex:1;min-width:85px;min-height:44px;padding:8px;font-size:12px;}
+        .sprite-audit progress {width:100%;height:12px;accent-color:#23845c;}
+        .sprite-audit input,.sprite-audit select {width:100%;min-width:0;min-height:40px;border:1px solid #bdcbd8;border-radius:6px;padding:6px;background:white;color:#253647;}
+        .sprite-audit-table {overflow:auto;max-height:300px;background:white;border:1px solid #dce4ec;border-radius:6px;}
+        .sprite-audit table {width:100%;border-collapse:collapse;font-size:11px;}
+        .sprite-audit th,.sprite-audit td {padding:6px;border-bottom:1px solid #e4eaf0;overflow-wrap:anywhere;text-align:left;}
+        .sprite-audit th {position:sticky;top:0;background:#e8eef5;}
+        .sprite-audit td:first-child {min-width:95px;}
+        .sprite-audit-pager {display:flex;align-items:center;justify-content:space-between;gap:6px;}
+        .sprite-audit-pager button {padding:6px 10px;font-size:12px;min-height:38px;}
+
 </style>
 </head>
 <body>
@@ -566,9 +620,50 @@
             </select>
             <div class="theme-help">選んだテーマは保存され、次回以降の起動時にも自動で反映されます。</div>
         </div>
+
+        <section class="bgm-option" aria-label="YouTube BGM設定">
+            <div class="bgm-option-head">
+                <div class="bgm-option-title"><strong>🎵 動画BGM</strong><small>指定のYouTube動画・繰り返し再生（初期設定OFF）</small></div>
+                <button id="btn-bgm-toggle" class="bgm-toggle" type="button" aria-pressed="false" aria-controls="bgm-player-dock">BGM：OFF</button>
+            </div>
+            <span id="bgm-status" class="bgm-status" role="status" aria-live="polite">OFF：YouTubeには接続しません。</span>
+            <span id="bgm-local-warning" class="bgm-local-warning hidden">ローカルファイルを直接開いているため、YouTubeのエラー153で埋め込み再生できない場合があります。その際は、同梱の起動ファイルを利用してlocalhostから開いてください。</span>
+        </section>
+        <details class="sprite-audit" id="sprite-audit-details">
+            <summary>👻 全国スプライト画像検査</summary>
+            <div class="sprite-audit-body">
+                <div>全国のポケモン・戦闘に関わるフォルムを一括検査。模様・色・ライド専用などは除外します。通信量が多く、数分以上かかることがあります。</div>
+                <div class="sprite-audit-buttons"><button type="button" id="sprite-audit-start">全国検査を実行</button><button type="button" id="sprite-audit-stop" disabled>中止</button><button type="button" id="sprite-audit-export" disabled>CSV保存</button></div>
+                <progress id="sprite-audit-progress" value="0" max="1"></progress>
+                <div id="sprite-audit-status" role="status" aria-live="polite"></div>
+                <label for="sprite-audit-search">名前・フォーム・ID検索（英語名も可）</label><input id="sprite-audit-search" type="search" placeholder="例：tatsugiri、10322">
+                <label for="sprite-audit-filter">表示する検査結果</label><select id="sprite-audit-filter"><option value="problem">欠損候補・通信未確認</option><option value="all">全形態</option><option value="ok">正常</option><option value="partial">一部欠損候補</option><option value="missing">両面取得不可</option><option value="uncertain">通信未確認</option><option value="pending">未検査</option><option value="excluded">除外した形態</option></select>
+                <div class="sprite-audit-table"><table><thead><tr><th>ポケモン・姿</th><th>画像ID</th><th>結果</th><th>正面</th><th>背面</th></tr></thead><tbody id="sprite-audit-results"></tbody></table></div>
+                <div class="sprite-audit-pager"><button id="sprite-audit-prev" type="button">前へ</button><span id="sprite-audit-page"></span><button id="sprite-audit-next" type="button">次へ</button></div>
+                <div>○：取得成功　×：取得不可　—：未検査。背面が欠ける場合は正面反転を利用。両面とも取得できない場合はゆうれい画像で表示します。画像通信エラーは未配信と断定できません。</div>
+            </div>
+        </details>
         <details id="implemented-items-details" class="implemented-items">
-            <summary>実装済みもちもの一覧を見る</summary>
-            <div id="implemented-items-meta" class="implemented-items-meta"></div>
+            <summary>📖 もちもの効果図鑑を開く</summary>
+            <div class="item-guide-tools">
+                <label for="item-guide-search">もちもの名・効果を検索</label>
+                <input id="item-guide-search" type="search" placeholder="例：いのちのたま、やけど、Zワザ" autocomplete="off" aria-controls="implemented-items-list">
+                <label for="item-guide-category">カテゴリー</label>
+                <select id="item-guide-category" aria-controls="implemented-items-list">
+                    <option value="all">すべてのもちもの</option>
+                    <option value="きのみ">きのみ</option>
+                    <option value="攻撃強化">攻撃強化</option>
+                    <option value="回復・防御">回復・防御</option>
+                    <option value="行動・制約">行動・制約（デメリットを含む）</option>
+                    <option value="特殊な発動">特殊な発動</option>
+                    <option value="専用・フォルム">専用・フォルム</option>
+                    <option value="Zクリスタル">Zクリスタル</option>
+                    <option value="メガストーン">メガストーン</option>
+                    <option value="その他">その他</option>
+                </select>
+            </div>
+            <div id="implemented-items-meta" class="implemented-items-meta" role="status" aria-live="polite"></div>
+            <div class="item-guide-hint">効果はこのゲーム内の処理を中心に説明しています。細かな例外・再現範囲は公式作品と異なる場合があります。</div>
             <div id="implemented-items-list" class="implemented-items-list"></div>
         </details>
         <div class="modal-actions">
@@ -578,6 +673,19 @@
         </div>
     </div>
 </div>
+
+<!-- v32: オプションを閉じても操作できる、視認可能なYouTube公式プレーヤー -->
+<section id="bgm-player-dock" class="bgm-dock hidden" role="region" aria-label="BGM YouTubeプレーヤー">
+    <div class="bgm-dock-head">
+        <strong>🎵 YouTube BGM</strong>
+        <div class="bgm-dock-actions">
+            <button id="btn-bgm-move" class="bgm-dock-move" type="button" aria-label="BGMプレーヤーの位置を変える">位置変更</button>
+            <button id="btn-bgm-off" class="bgm-dock-stop" type="button" aria-label="BGMを停止する">OFF</button>
+        </div>
+    </div>
+    <div id="bgm-frame-host" class="bgm-frame-host"></div>
+    <a class="bgm-dock-link" href="https://www.youtube.com/watch?v=QyEPPNCLnAk" target="_blank" rel="noopener">YouTubeで開く</a>
+</section>
 <div id="symbol-award-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="symbol-award-title">
     <div id="symbol-award-box" class="modal-box symbol-award-box">
         <div class="symbol-award-kicker">BATTLE FACTORY</div>
@@ -925,7 +1033,7 @@ const FIXED_MAX_HP_RECOIL_MOVES = new Set(['steel-beam']);
 function isFixedMaxHpRecoilMove(move) { return Boolean(move && FIXED_MAX_HP_RECOIL_MOVES.has(move.origName)); }
 function applyFixedMaxHpRecoil(atk, move) {
     if (!isFixedMaxHpRecoilMove(move) || !atk || atk.stats.hp <= 0 || hasAbility(atk, 'magic-guard')) return 0;
-    const recoil = Math.max(1, Math.ceil(atk.stats.maxHp / 2));
+    const recoil = Math.max(1, Math.ceil(effectMaxHp(atk) / 2));
     const before = atk.stats.hp;
     atk.stats.hp = Math.max(0, atk.stats.hp - recoil);
     const dealt = before - atk.stats.hp;
@@ -933,7 +1041,7 @@ function applyFixedMaxHpRecoil(atk, move) {
     return dealt;
 }
 function moveHasFlag(move, flag) {
-    if (!move) return false;
+    if (!move || move.isMaxMove) return false;
     if (flag === 'recoil' && isFixedMaxHpRecoilMove(move)) return false;
     if (Array.isArray(move.flags) && move.flags.includes(flag)) return true;
     const name = move.origName || '';
@@ -1404,9 +1512,10 @@ let isAnimating = false;
 const AUTO_RECOVER_STORAGE_KEY = 'battle-factory-auto-recover-v1';
 const RUNTIME_DIAGNOSTIC_STORAGE_KEY = 'battle-factory-runtime-diagnostics-v1';
 const BATTLE_ACTION_WATCHDOG_MS = 30000;
-const POKEMON_SPRITE_POLICY = 'generation-v-black-white-style-front-back-embedded-v4';
+const POKEMON_SPRITE_POLICY = 'generation-v-style-form-identity-v34';
 const SHIELDS_DOWN_IMPLEMENTATION = 'battle-start-switch-entry-turn-end-form-stats-status-immunity-v2';
-const POKEMON_IMAGE_PLACEHOLDER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" rx="18" fill="#eef2f5"/><circle cx="80" cy="80" r="48" fill="#fff" stroke="#697784" stroke-width="8"/><path d="M32 80h96" stroke="#697784" stroke-width="8"/><circle cx="80" cy="80" r="14" fill="#eef2f5" stroke="#697784" stroke-width="8"/><text x="80" y="145" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#56616b">NO IMAGE</text></svg>')}`;
+// v36: オフラインでも表示できるシオンタウンのゆうれい風の自作代替スプライト。
+const POKEMON_IMAGE_PLACEHOLDER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 32 32" shape-rendering="crispEdges"><path fill="#302139" d="M12 3h8v2h4v3h3v5h3v9h-3v4h-4v3h-4v-4h-4v4h-5v-4H6v-3H3v-9h3V8h3V5h3z"/><path fill="#705387" d="M12 5h8v2h4v3h3v5h1v5h-4v4h-3v-3h-4v4h-3v-4h-4v3H7v-4H5v-5h2v-5h3V7h2z"/><path fill="#a585bc" d="M13 7h6v2h4v4h2v6h-4v3h-2v-3h-5v3h-3v-3H8v-6h2v-4h3z"/><path fill="#302139" d="M9 12h5v5h-4v-2H9z M18 12h5v3h-1v2h-4z M14 19h5v2h-1v2h-3v-2h-1z"/><path fill="#f2c8ff" d="M10 13h3v2h-3z M19 13h3v2h-3z"/></svg>')}`;
 const EMBEDDED_POKEMON_SPRITES = Object.freeze({"25":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAAKlBMVEUAAAAAAAApKSlBQUpiMQhzc4OcUgDFIBjelADmWkH2vSD25lL/9qT////Vai+KAAAAAXRSTlMAQObYZgAAAdlJREFUWMPtlsFqwkAQhjclhB6ztRRReqiHXnoSbz0piLX2JcwliD6A0JsgEuoDlNJTQKzsnkJpSDN9A3PpG3U2ST12J4dCKftjNML/MTObndkwZmRkZPTX5Vb0Wxe/DrQq5nRSHehWBK4PQKtFAWpiU9wctTodygI0SsCZQqfTJgK+P3ZmgAClfltsJ9k+Qf8bKQACQZZlgHptqwC+lhh+ZNleAVz5HRjrAEwGUi4Tr/wX61JaSMzm8wrygo9BD5wjENVKYI3hNDnZbRiqlHJfAHrAuVQmeH9eqooJwB3AABN5egyL+rVF3MrldDtJ5/OwDKADbkSuHJAVgJf7kE1FTmg2lCNKheoOCa7froU2OSo5owLSHeG33s+aJQCuTfKzJhQBsNjRlpEAJHZSrY4tKBNkHeNSqk3XZXUKYEFSApH18D1BfgYAmwZ7CKJhsOsRgHUB7CAMgj5lGM9AIfgJ6wtGA2Ko45UK7lPmUjPGmRThlQr3zCMAM/BxhXz1MLhPAKyiBwCkEH2PkJIlCn+apiKklGDlPQBCYoSQdKBMxUG0o6hx8O9oh53VEAHnqndIj42x/kotpjWYrGgB7Djp5c6R8GgR+Gn5G0cVXwl41bcUIyMjo/+qLw92FGczGN4XAAAAAElFTkSuQmCC","133":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAAHlBMVEUAAAAAAABSMSBzSkqkYkq9nHvVnErmxZT/5qz////1fjcxAAAAAXRSTlMAQObYZgAAAdZJREFUWMPt1T1v2zAQBmCZUndREjRbApuiW23S9lrFZ2VO4kJZlRDcjYJg/4E99xf3KPUD6MJTh058F2u4BzyS0jlJYmJiYv7O54X16dtCoBaD+tOyjqDOl4Hu3wGQANtWM8hgJAFRiAlkvSEC3k2/vf75EATNVKc0r/IFIDW8JQI21e3HoqF1lLAyXydpz1sqyO5exxwXaAXx/pTWptvzoiUukBpj+jc9cvALpOH3cG+mtMCxfOdyIniFBusHdw6CbF5Ab/H54OyFcEYzwB2njgLY93kJBDuHCba04lh97wHugAQaBB9r7YFFEOzprkTAPVAP52EgAIO7Lmo45OoE54dwT5nGFZoeDl8Bc3KnEGBGmb3RR+cqLyyEwJfKSKPhFziHwLvrc+XrD26YeoIQePlmBykl3pktp/pjELzcbnj8eGml8kAGwHC9Yayz7lFKFHIT+nysB1e85MdS+oQA+w2qGQTfpdYDNwwX6Hz9MfzFfcB6bEh4oNQmPATe4xFddv7WSnnsCJOGWTeUHQgPOGkyNfayBQ84T4jj/mmLGwi+FH8A8I3pcNPEegawLnAukYGAe1abUQhyR6JZ4dCg7tjPmfWq75f9UycNT2JiYmJi/l9+AMYgjhg81JkoAAAAAElFTkSuQmCC","774":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAIVBMVEX///8ICAgbHyFhJydubm55LxqRS0ibPCCysrK0eGvz8/NOqSC1AAAAAXRSTlMAQObYZgAAAXVJREFUeNrslzmChDAMBKe3TQvN/x+8lvHcZBaZKlJUxY19K4qiKIqiKIrih3a1/46rAzuu9d/vJC8MkHSzywqkmXkUrknQw98xieQVAbfQ+0AMUv10VwSiEB31KTFB90fAnhmidfL8M/CsONAfXKT6n4wMsKf4Of3WcREAj3MZY9rj4/LuJ/4C0KNGECl+i4bcTeEPoPlKLAfacaw2As6/BxwBs8VCazQnwG7yDp4BHAEXFr+fHJcF8tOAR2AF7DSGj6cBKQJLgML0vd8DUkPvjMASz8AozKfIOqFfDgScl+goMAqMAD0Q1wPzJnd0GPEe0HIATmDaXAqnInAkt4xAWIOpj4Gc/ozA0yr/ovs33JbBcH3qbeBSRuB5g78LToC4pRW+z8GJICMAD74bBNreUgJv3rcp/EmBbZO+ApKAvZMTUPAshH2TiNaSAjiMA6oTz7+Ud5N3KIzPwkiEOwk8eAW+7dkl1Ha1KIqiKIqiKP43IAAAW0UV+/+tRSUAAAAASUVORK5CYII=","1007":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAARQ0lEQVR4Ae2dX6hlVR3Ht6FMJhMT/eGKiAx6a4QeEmaIGnxoTEijHpJeMiKSgqag0BAbUgYHTCKlwOwhGuahCSOclyEn0JlAmYdQKEhycoxQkRlI8IKUMxXc1mft/d3nd353rbX3vufce865uphz1/+11/p+f7/f+rfPmap6x80UgUtm+vTm4bff/uXVXD+OHv3VXPQx179J0y+dtAHAy4HUladn33brLdW+W29StPVPPXGScCQn94y28NsxAMArb5xfTUlwLo905VFXn2NHj7ZhpeErXfW2Gs4Ta0AKEMD62SM/XpNFek7a9991V1WFf949+tBDMcm0l9U4X3fLx60kE9aAbTpSTNymSarJW1paih/V9b7yrVbYZ/nyixbvrQEMWnZYABipjOPOpZPpy+66/mOxzvnz54uTrPJD+dUzL/w51kGLgmv7ExMX9M+7+vQbYAEQn08DwJqqqXSAfuSVT1arnz/WlsfcYFpuuunTbVpXACJoq5mYu4ovTH4vAjQaL8VKz/kA9sLyfW02JJAmSW4zmoAI9umKQwLksWKSQChvUf1OArDBfQYHII8/cWKNqfnDv8+11a8/e38RfDSIT99ntg0vcKBIAEBYCWacArprzJL+T73nysqSQD1vRkpmzT9HpsinL2q8SACD8uCtZ6CQkJP+IeD7Z28FbckSgPQ/etXXK8BjEv3Wt7/Xjr9rLpD0txVMwEu/yYpBbLxWPj7PxrvasWXnOZwlgE4D/jRcTvppO7Vy6nqmnYy7ys57fpGAUufRAqsVlCVtEum3z+taEaksy9lFnrR7E+DNkADAZ3mpj023YW8yWDF56df+QPPCyZNP2Sa2ZLgXAUzEfjLWxkq+RceWx/zoPMeWyYVTxKTKbpXVUJYABgh4gMlcoMkYEyPQ0QrKyH3ijVfixkvlW9IePlNV+qiw85F+dsZeK1yxZHTIjjrZwAwTswSoT30m4vdd9/6Kj3fJuoEIwPZAe/CtOfLt2jgag2Me6Dtv2PqzDhcJQAuQapxAPn/LT1upT4GucjbvwMX/VnyeW3lsNF40onE5syNwAVZlrU//mCdEpnxbZt7DvU5DLZgakNIgZOnEdyp87yizdLZO/cJbj1f3Xvnu6tC5xyr2F9FBwp27fLWoIQ24q2b+KN6MUQ6tod6aBuc4oZOAM88/eMmu6p7VM3tuaIdRAr0tVAigDQ9su6wuEUi47c54vBzjFkTADPEIvCdCzSP1MldKG+JrCTsr4oomSAOJJDz7J0WrXSG84wNfjZJPogghTF7JHf7XmzEbElLua1dsrw5cuxxBBxyegwNkmSRA14d0OUgSoEor+ZQ1xJaKbljeIHXd9dF7IjBWG2R+8AGLPEsC8QNP/yCaH0ax86V/xnKEWy0gEkzRc/cdbMzUhQqiBP7K60eiaUmBK8klT6sh7R+UR/PWqZ15MFuDCGAQIsEOKAIU5gCAt+SoTI4A8kUCEzRzBO7QuQvVsctvi2H+iIA2IRPwEm21w1aR1JOfI8mW38jwIAIAPwWwJF7Sb8uUwGdggIv7x3UfjH4JfEluCTSVEch+hUW8S0NiRzbpT+ckXOqHNTuUExGlOuQJdMLcjm373M0Es06gYpJs3VQFkROkO5pLyghwlVcZxWfp9yYgJ/0AsnTiSNL+e+lnoJRH2i8ef3LNuJH+aIbOPR5NEEvXKkzK1hytqZRJmCeQM12Myb1WQaUGkEpJpuYArwlMvC+ePB8/rHIA2h7OEW/Bbx4G+Ht37Bh7NOQBLBohrRgrsICRdRMQVz8BDJkESwI47PnrI3ElA/iYmUt+c00LD1J+y88fjHHMD3E7AQO8B1+VAZ5nbRXX2wTlBlyr+pHVq69ZrrZfsRyKnY5FD/7vQnU6SPv3b/9PtRwO8M5+Y1v1zFf2BKAvtE112f7TKysjUxRqHdtCwAuEdWuAGkAiAV8O4J++bKUCPKT46d99qPrlVVdXl556b7Xv8hp8mRzVkU+6l/ySKVK9RfZ7a0DqSIKBY9P3Iu0B8GhGLqvhqE3KSNoFkrX1CmOmIGnvjnofQFkRqHpb1e9NQAkAJHvf5SPwABYnu044lWbzKWOd1QSZIvI1EduyixweREA94Y4O5Rj4A38/GzZzy6uAKYnmGIGlpkCnnAcbqZdD+oc4rYAWZalZGtugnTANMXgdPWslRDoHaIAMsNrVkm6dBd3OG6++XJ9Zp4iQKbrr4vgXOLaKJgwmAEBFgiWANA+8BZx6Oiwj/OJLL+ONOYhIkUAha4aIv60JAICUGVAa+TgLeJ0y/vdLZ/5WHbx0NHeQmyPBErBVwGe869IAKpbcno/fuPrh60Ybr1xZtIBl696njrdFbv7MF8dIsKannoPC/cOC3Xq1g0sENowA/yxPCOA/+fvftgdxnA1pY4bp0m7XnqyqTUwfbisQMXUCctKPucH9etdHov0HfJxAj5Hmzw0rnx27V7BnS5YQOwfZ+oRlDuedpKkSYMFHwr3UAwxEaEdspZ48nAe/Th39FRm6e0iZJcDX2ZQIiKe54X571NJ8hAbtA0pdtuCXyjHp7qvqjZqX/hz4HGt7d+zZcJcQrz+Vc6Q9/5f5Uo6O0pdeD0voOZs/pkaABtvHT0l+qp6A95u4WJY7g0CCnAcdzeBW7MAP/5K8xVO9WftTI+DZPz6DehdXP5p4GbQnwUu/vcxJgRRJCSTg/IWNwE/Vm7e0qRHAwLSjJZyy/6RzEaO7AOIp1wU+5OF2q62GCL3yovvgIP1jk3nqWbNOmyoBDCYFvFZA5O9rLmIIp1wX+NSBRL4pGX9fIrSHNpx6q97Q7b7/YKrZuU2bOgGYGe9YeuLI23v8+BotEHiqJwn3k7TyowY1RKrsxUDK3od/Up0O7xZBQk76mZBph+N1tTdLf+ILmVTn0QL78WWQXAEH+CxLH9p2Mr5pd/dzz7TFVYZTVXuy2hYIAd0tR41oLnxsvg0zUbNy0tLV5s0qPFUp0FI0twdgkJqIkW6Bj3/Ha6+23yGW5EOAwuyOOajTHiIHGG3p3Mhu2vTCAPXYwNlzKv0EQ67NjUyfugnq01mBT1kAs06Ak6YwZQAfkrpIaC+HmmWqJYE2AV+TNHFceG9oZvuDqZkgST8DSk3EpOM4fPOg1zmjvye+eU9rolieWgcJ/pjb5ivMxMx9st85K39e/A3TgJQZYjUEgDhJ4bYwcVqH2dkXEiT95I1OROv3gkjb2fySlu4PSqZJJKT2B7N+P3Sqc4AOwACIGy+rCRBiHXsGSIAAjieI60c8BD6aIvABT8cIPEcE6o1q27YNM3mzUZtH8OnnVDVAADUArAKqvXq0wJBu31624FsTxepIJFDfgm/bK4U9+Hqu62+piQ3LmyoB+mIFveWtBswNWuCl344GIrSDZkm5zU3KlAVAXASfrzdlvtoUCyX+SFvmCXh1c2ICPOhquMuXduADUATfzQe0AYk6Wm6/W0bGABLmEXiGgBtMgAWcBuz7O8Sti0vH8C1G1txWCzz4to4NC3zSIEFfa+JLHftf+0X8kT9eDOtyMjW5b1uq/iz2A70JEPD+aPjUW+p+ty/gc/NCdwu1OdofCkobxr76mmlAwOtrrPEMKV22vVPYLDI6CcgBr/6z/GOlkdMEaQHlMTWYgxQBfjmq9r2vc/+xb1r6Qi4u4F3ymqj9GZ7N2pwVN2KAj8R7qfc91zEwJiP1wQTwYckICWhCHwd5moBT5e33ylL5pCEYmgNURudHinufn2OQ2fJ5045nNUDg2wfaHSi21xID8H07LU3AH+pEiH9+qZ2ohUHzup4H8Li+4yg9s29eUQPUCMDrMIzB2IkP80OHuzotU6Y2u8BQOa8FmCAPfu6klDY4mMPRjtcE0gFdnz7joM40XVIDrPQDPANGlRlM/TJu/S4oHZH5SXXKgq45Quf1qfJKs8cKnAudCcfXgCT7r3KjDdva1+BVJuVHIprvd3cJTqr+NNOSRxEioAQ+5of81AAEvEC3HYbE3K0VE7EH365YZCJ4BxXwMXs4+06qtMGaR7tIGGIqbb8V1tgU974E1Kfn4kkCdKYDuHqgbdjm24ZVlsGPpNOWqMM5EjwBtiaaABmQAOCQj0YwJ4gAgOZCh0nWnhF5AuxdgJ5RWnZqXJTVhRHnVbowsuEf7b5RTbbWok1IBJImyEq1BV71bb7S6KSVOqXLv3jndxWsqrAaSrn4jmjiO8MCP1UnlQZREGAdks88gNOy1GpXSF6zBxDwFvQqA7xIAAMRU+2+MbaZwjB2JPxJEqDMPr46acG30j8GfNNgzgSRTeeRYPvmhO6A43wQvnG5s1mt2P5J+pUGaIeCNNp+KS/l2z1AyI/A3R1+hDCezBrQqRvTmkZS4TVkBCJyJExEQEnqU8A3fe70kMwToZQlQfcEVObkVPOBGmMxcLghhhWWlW7ySLujx1KU9kSGzB1pFmjiXc6Wr4VgOUlCr2Vo6mE58JH+vuDbZaEN87xIQrD7cgzIbqAgQXsClWFOiEcU4aDOE0QZu/S1BKm+fOrywWRZbVa+9ZmLUh+VERFopKyF8vDXTYBtROGh4Ps7AQswbXqQ0AiV0cAAXROy+oEP2KUlsi1LWKALeM0X5DEuS4QFnPkw9VEZ6uPU3zo2+ptcBY2y06GU9A8Bn9UOk6LOhOzRhC5m9GQ/HyhdvgdfP3+jn0JDsyT5+sEn6vof8LCAq23va9mbWoT4soprxWhXanY+mJgAu8TjoTnzo8M27UyRThGgzooIT0JOeqhnCfDgq13vo1n61V/71p4vp/h6gFdd+RABCeBlCZhoElbj1hfQNk2gk6bNGf4d7spShGAGkFpvguh831WNfX4qrIm2iwjAHyLxqWeRRhs7zVJX5dalAVTGDAlMNYZvwSaeKkM6zpqhOmX0V9og1SUnRwBaoPsBmR7/Q01q2ZOqdIiw2jANqVfbJX/dBKBSJbspyfFEQZAlxZMg4KUNiouIIglBa6yTzdfGi7wcAeRBguaGaUg9bXa5dRNAwx5c/zCR4MmyJEjSVFfAKy4fIkSC0rwPOX6TZ3+izM8tvj5xSCgdS6TqTJI20TK0a5mHhgA+0mSBjva/OUiTFgF8Dvy+A6RdfwQh6adtu9Ts2+ZGl5v6JJzrcCQhTEICHB9S8GPYTci2HZkhm5YKc5J6uj7+H8tmQmc5agmGjJTbLNOjZ09kgmjEmxc1bH2ZIpXHFxHk6b5BWiKgBLyNd5kh2k6ZIhGgNjcbaPqVcptOgDoBcYSlCSKB+UGmTcCrTp95QGVzJMwL8OrnRHOAGunyAVmAqyxA8JHUszkhrBUSeQBuP6rb1/fnS33rbWa5iQmwIK6n4yKCur4t5Vkfye7j2LChVfNOwqZNwn1Aowxgl8pinu6txr/UUSpPe4GEaO662i61s1F5E2tA346lzFDfurYcIA7RAvYq1JlH8BnXujXA2nStaCxQGxkeqgUb2ZdJ2x5MABLFQ3UohjTq/EcT6KSd6qofteCK7cU7aNuG+mxPIW3+LMODCGAgFng6rng9iNHXSTeLjBx4ukC5d+w/A6yFZ56I6E2AB38c+BoGtGGUPvoynpaa07LDkmiBD9j2fSLSFdd8Qb9GfUvfz6q9zfSLKw7bEdl8lnYaCMfAcjadNJs3LeBp1woC8RT4pHsHEdJKyCE+D5rQWwME4uGlavXwS2/G8SktRq7dHucGAT+W59FYZ9yDTzPMP6kfjSVPgqLwoXOjXXZ9pDF7TehNAIPA5YBlZQIxufy69nT+IvUya2ieHFKtl6i4Sz7UvJwlIqIf/oNvJH9n4nZK7WymP5iAXOc2A3g9G/Db5zWaB/j2LoCLFz6eiJqM2Uu+xjI1AtTgRvolLYt54ci5at56TvYjSL+0IZn/TuJwBFgcaIHQp/bQ8n3afKfMAiPwfwfRZxhx2llEAAAAAElFTkSuQmCC","1008":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAABGdBTUEAALGPC/xhBQAACjBpQ0NQSUNDIFByb2ZpbGUAAEiJnZZ3VFTXFofPvXd6oc0wFClD770NIL03qdJEYZgZYCgDDjM0sSGiAhFFRAQVQYIiBoyGIrEiioWAYMEekCCgxGAUUVF5M7JWdOXlvZeX3x9nfWufvfc9Z+991roAkLz9ubx0WAqANJ6AH+LlSo+MiqZj+wEM8AADzABgsjIzAkI9w4BIPh5u9EyRE/giCIA3d8QrADeNvIPodPD/SZqVwReI0gSJ2ILNyWSJuFDEqdmCDLF9RsTU+BQxwygx80UHFLG8mBMX2fCzzyI7i5mdxmOLWHzmDHYaW8w9It6aJeSIGPEXcVEWl5Mt4lsi1kwVpnFF/FYcm8ZhZgKAIontAg4rScSmIibxw0LcRLwUABwp8SuO/4oFnByB+FJu6Rm5fG5ikoCuy9Kjm9naMujenOxUjkBgFMRkpTD5bLpbeloGk5cLwOKdP0tGXFu6qMjWZrbW1kbmxmZfFeq/bv5NiXu7SK+CP/cMovV9sf2VX3o9AIxZUW12fLHF7wWgYzMA8ve/2DQPAiAp6lv7wFf3oYnnJUkgyLAzMcnOzjbmcljG4oL+of/p8Df01feMxen+KA/dnZPAFKYK6OK6sdJT04V8emYGk8WhG/15iP9x4F+fwzCEk8Dhc3iiiHDRlHF5iaJ289hcATedR+fy/lMT/2HYn7Q41yJRGj4BaqwxkBqgAuTXPoCiEAESc0C0A/3RN398OBC/vAjVicW5/yzo37PCZeIlk5v4Oc4tJIzOEvKzFvfEzxKgAQFIAipQACpAA+gCI2AObIA9cAYewBcEgjAQBVYBFkgCaYAPskE+2AiKQAnYAXaDalALGkATaAEnQAc4DS6Ay+A6uAFugwdgBIyD52AGvAHzEARhITJEgRQgVUgLMoDMIQbkCHlA/lAIFAXFQYkQDxJC+dAmqAQqh6qhOqgJ+h46BV2ArkKD0D1oFJqCfofewwhMgqmwMqwNm8AM2AX2g8PglXAivBrOgwvh7XAVXA8fg9vhC/B1+DY8Aj+HZxGAEBEaooYYIQzEDQlEopEEhI+sQ4qRSqQeaUG6kF7kJjKCTCPvUBgUBUVHGaHsUd6o5SgWajVqHaoUVY06gmpH9aBuokZRM6hPaDJaCW2AtkP7oCPRiehsdBG6Et2IbkNfQt9Gj6PfYDAYGkYHY4PxxkRhkjFrMKWY/ZhWzHnMIGYMM4vFYhWwBlgHbCCWiRVgi7B7scew57BD2HHsWxwRp4ozx3nionE8XAGuEncUdxY3hJvAzeOl8Fp4O3wgno3PxZfhG/Bd+AH8OH6eIE3QITgQwgjJhI2EKkIL4RLhIeEVkUhUJ9oSg4lc4gZiFfE48QpxlPiOJEPSJ7mRYkhC0nbSYdJ50j3SKzKZrE12JkeTBeTt5CbyRfJj8lsJioSxhI8EW2K9RI1Eu8SQxAtJvKSWpIvkKsk8yUrJk5IDktNSeCltKTcpptQ6qRqpU1LDUrPSFGkz6UDpNOlS6aPSV6UnZbAy2jIeMmyZQplDMhdlxigIRYPiRmFRNlEaKJco41QMVYfqQ02mllC/o/ZTZ2RlZC1lw2VzZGtkz8iO0BCaNs2Hlkoro52g3aG9l1OWc5HjyG2Ta5EbkpuTXyLvLM+RL5Zvlb8t/16BruChkKKwU6FD4ZEiSlFfMVgxW/GA4iXF6SXUJfZLWEuKl5xYcl8JVtJXClFao3RIqU9pVllF2Us5Q3mv8kXlaRWairNKskqFylmVKVWKqqMqV7VC9ZzqM7os3YWeSq+i99Bn1JTUvNWEanVq/Wrz6jrqy9UL1FvVH2kQNBgaCRoVGt0aM5qqmgGa+ZrNmve18FoMrSStPVq9WnPaOtoR2lu0O7QndeR1fHTydJp1HuqSdZ10V+vW697Sw+gx9FL09uvd0If1rfST9Gv0BwxgA2sDrsF+g0FDtKGtIc+w3nDYiGTkYpRl1Gw0akwz9jcuMO4wfmGiaRJtstOk1+STqZVpqmmD6QMzGTNfswKzLrPfzfXNWeY15rcsyBaeFustOi1eWhpYciwPWN61olgFWG2x6rb6aG1jzbdusZ6y0bSJs9lnM8ygMoIYpYwrtmhbV9v1tqdt39lZ2wnsTtj9Zm9kn2J/1H5yqc5SztKGpWMO6g5MhzqHEUe6Y5zjQccRJzUnplO90xNnDWe2c6PzhIueS7LLMZcXrqaufNc21zk3O7e1bufdEXcv92L3fg8Zj+Ue1R6PPdU9Ez2bPWe8rLzWeJ33Rnv7ee/0HvZR9mH5NPnM+Nr4rvXt8SP5hfpV+z3x1/fn+3cFwAG+AbsCHi7TWsZb1hEIAn0CdwU+CtIJWh30YzAmOCi4JvhpiFlIfkhvKCU0NvRo6Jsw17CysAfLdZcLl3eHS4bHhDeFz0W4R5RHjESaRK6NvB6lGMWN6ozGRodHN0bPrvBYsXvFeIxVTFHMnZU6K3NWXl2luCp11ZlYyVhm7Mk4dFxE3NG4D8xAZj1zNt4nfl/8DMuNtYf1nO3MrmBPcRw45ZyJBIeE8oTJRIfEXYlTSU5JlUnTXDduNfdlsndybfJcSmDK4ZSF1IjU1jRcWlzaKZ4ML4XXk66SnpM+mGGQUZQxstpu9e7VM3w/fmMmlLkys1NAFf1M9Ql1hZuFo1mOWTVZb7PDs0/mSOfwcvpy9XO35U7keeZ9uwa1hrWmO18tf2P+6FqXtXXroHXx67rXa6wvXD++wWvDkY2EjSkbfyowLSgveL0pYlNXoXLhhsKxzV6bm4skivhFw1vst9RuRW3lbu3fZrFt77ZPxeziayWmJZUlH0pZpde+Mfum6puF7Qnb+8usyw7swOzg7biz02nnkXLp8rzysV0Bu9or6BXFFa93x+6+WmlZWbuHsEe4Z6TKv6pzr+beHXs/VCdV365xrWndp7Rv2765/ez9QwecD7TUKteW1L4/yD14t86rrr1eu77yEOZQ1qGnDeENvd8yvm1qVGwsafx4mHd45EjIkZ4mm6amo0pHy5rhZmHz1LGYYze+c/+us8Wopa6V1lpyHBwXHn/2fdz3d074neg+yTjZ8oPWD/vaKG3F7VB7bvtMR1LHSGdU5+Ap31PdXfZdbT8a/3j4tNrpmjOyZ8rOEs4Wnl04l3du9nzG+ekLiRfGumO7H1yMvHirJ7in/5LfpSuXPS9f7HXpPXfF4crpq3ZXT11jXOu4bn29vc+qr+0nq5/a+q372wdsBjpv2N7oGlw6eHbIaejCTfebl2/53Lp+e9ntwTvL79wdjhkeucu+O3kv9d7L+1n35x9seIh+WPxI6lHlY6XH9T/r/dw6Yj1yZtR9tO9J6JMHY6yx579k/vJhvPAp+WnlhOpE06T55Okpz6kbz1Y8G3+e8Xx+uuhX6V/3vdB98cNvzr/1zUTOjL/kv1z4vfSVwqvDry1fd88GzT5+k/Zmfq74rcLbI+8Y73rfR7yfmM/+gP1Q9VHvY9cnv08PF9IWFv4FA5jz/KrHar4AAAAgY0hSTQAAeiYAAICEAAD6AAAAgOgAAHUwAADqYAAAOpgAABdwnLpRPAAAADBQTFRFAAAADw8PEA9PIiJrKiwzPTqRRkVjXVS/e2yMenTLLJzgoJWwqJ/ywbfM9Oh89fn8oAUydwAAAAF0Uk5TAEDm2GYAAAABYktHRACIBR1IAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH5AoFCwM5RBIvjQAABRNJREFUWMPtl09o21Ycx6WcjE5SYoWsTUpnI7p2J1sISsglQ4cQyEEWjzSG3ULvLQTDTgmjIHC9nkLozVm2y+NVojsZDIO0hwzxUpO1B7NWGUtuJn1htyGyaD/Jzt/G8stug71DUOL3ye/7/f1+76dnQfiPLKl+vf1173qAFIbnfsODAS+qn6c5gHOKMIc6KTpTgSOOAFKrfsaGHPYlGm+qdwGudBH/xGv8JPCF6AFcAeoASHFyJG7AjzOryLjrZqAgH5R7kWLO+uSIC6AgxFs3TeJTn6szSAtcZM3ZD0fghaczJOpLm4vm7AH1L3RJ3+X+hsmoabqM1CWezhDcjrT5EIAOqXs8lZZYXRpdBKCOpZbHBXTcUXMWMwydIfEUzmPrD83Zw85HTPlOqsTWIUfMPWhxA6OLcyFjmPqcQwAs/B4dd95O8s4OadT8+6/jF5OvlzkB0TSfffcsmHrd4AecG3PtqQ1+YObdD0HtbfFLmZMwa7WgHQyj0gVAwn1bHbY7tZ29eSRfHIh9OysT1IKdW+zuknVxvvU/TDPBzvg221+1+k3cT2wr45SyvVMAw0o/GhLF9HDvRJL0kR5RmgJAPjDdZnvoBGCUpnUihnyE9A3bN3qAyz5QH/cFMIVPI7LLNPsEODzovx3kU0woDg/Z3V4dJMY6aQcOFIXUD9neQg/IvE8DpCheZDdk2lpPUe1nllICDIax94K5ewu9rGbe4xQHAvFCEgtiRdRTVHs5YE4SGgP6qtZT5AwAoER0191fWNJOLMsDAApFZsYa+lzgAUAP9d1DZpw2XqadDhxR3wvZvn16eDLVQRGgk9x9VDg9TemSMIU28lxjyRrK3e4BqVny4KDQzrGxOpzXi90/VVfSrz4R2WausZqfxHo3hNOUU4GwFWe1pBO60Q1RTQXAQVyGYl7XN0cAGLotZJppJkhyfJiWn9yQRf32UF4WMo00E/donNfvQdGmIOrFfJzdp7/IaUDLj1ytpG/A1hG9ICcNnApAq+5qYEGXYTwlO6WjP/oDeUK98BXK6zk93izKSUNeAsaWM84pgLtAESXys9PJ/Wb9IpBt14ITAuoVkVdoREOlQvymSADvz4vAxBwQvffZkO5F3is7BuDfZk35Kg/iOyDa3WctVw5pDBi2L4jT2Ss9iAEQXychhtCUiimMvOLrKVrPyglA8OUsjdWC4EkuF3+mU6WENcMqkhb95qtcYhpHl4EJ8PArQrn4wG0Kag4ZSIWCbOWL2WkHRtuby4UTg/aTEgLi3hZ9JIjIhudh0tp6XMw6tWVCdz+p9ETQ1hAq6ZOVLVnIjRjIUhp3aKWS+2Ku1g7xp4UWJ0ARRMjdeQS+P1tCN6uNnyqVivbgXbsdRVd0hjg8/3wJEHgza8hasxyn0cxVHiMAdrbZVb0novnnawgpEAB+jjUb1ao6rD2oBTPKratbT4GNliIkABprNqsNVUVwI5gprPdpbkVJmlmLAavadF4iANoA+Ok3Dk0HwFac5gqyHsCN48kgIA9Vg0IoN1/aBQAcdONHKz1CXDY79mPYqvMtsjbOpuaVayips4Fsy0AFFRXGfX0QkGjSDVlFhqWo5dZGOtDVVPYtQU1iIeIPAMR5CFGG1PSA8iBAUNdsg6wrUPxYHCqHg25+4sKard9fiUPZQJQ3B94RFSBW5DgUmNcJx9Wy1yUQCiQVFP5v4srC8yXbWbnGd3dFRfdX5GsAMI6Va+3/f/3L9Q9dAZAqq1Jn8QAAAABJRU5ErkJggg==","10136":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAHlBMVEX///8QEBCjMES6HVTAHVbFHVfQK1TxnLPyYZHz8/P2sWMkAAAAAXRSTlMAQObYZgAAASNJREFUeNrtlVWCxDAMxcaFyLn/hdfp2+F+OovWYEkq91K8URRFURRFURTLbH+32QFsrr/36QHsFwcWws+yLNMCDngwqbEsLtSYqlfiSo6/OfiNzd3pwlL87oDvweFXINXv4H71K0CGXyzrunpw+Al8AGl+l9/3644BFSzDHrj8QvtmFJpl6IeL4K7HVcgILNofXcKB3CiQULAwfSaQX7HxlRKIAvIdBbpQYM8IXJDuJLDPCzjDnxjgOQAaalkBXP5AhcTr4FoAVZwjweHPC2iF0Q+BD+TPKagBehSIRkJAwNCL7RpokFYwWmtXvwKtjWpegKaEaIPwpxWsw7I0IcxyAx0wW272EJvlFYZKTnEdbYmBc9GIZZDlKYqiKIqiKIqi+ADXixPSAja0xAAAAABJRU5ErkJggg=="});
 const EMBEDDED_POKEMON_BACK_SPRITES = Object.freeze({"25":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAAJ1BMVEUAAAAAAAApKSlBQUpiMQhzc4OcUgDFIBjelADmWkH2vSD25lL/9qT3LU8WAAAAAXRSTlMAQObYZgAAAZFJREFUWMPt1sFqwkAQBuAEQs7ZaoPoU0joPadS4iP00oIsEp8iUMriraeeA8Ha2ZPFimT6BvWhOtnVeswstLf9DzGH+dwZk2wMAh8fH5+/SZg4gsHUFWTJvwPHnq5dweSTB8S58wl+cOqvsqmwZzNsc9aoWWbFHSIHhFl2g7I7i3iAlrjHw4MDCAeIeAhiKWc8EIRjEnJJigWo/VDoVh+/kdVSjF37Yvl1PBLY9YMl7g1DswILdEvQ0Sbv7whx6wowic/12LDA1gHYXuS5vn3PWWCvTwDeEhZoSyNagNc+IGzhGrTWQHnpf97MF0MBbfcBNeMJNYUF2HA2GkF1zam+5u0ClwV4ICgbKRcGNKz6qLyVlBUfQKXUs5QAax4oYDMG2FBXa83ajocr9WRnbpAFIqFUunABMKpSM7QuWaCopaCZaWg95w2dPlI7iobWWyaQ49OVZoI6lW4A6pHTvRTBb3ggvADme3dIv5FSVF8xX5+RlJUQw4Wa50ygFPUSKnXYMZcQwh6F6/8ZHx8fHx+THzxrDZ32C2htAAAAAElFTkSuQmCC","133":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAAG1BMVEUAAAAAAABSMSBzSkqkYkq9nHvVnErmxZT/5qwNaA6oAAAAAXRSTlMAQObYZgAAAYFJREFUWMPt1r1uwjAUBeAkDF0JMuoaaBQ6ogbBHLiEtRKN0pWA/AD8NMxIqHnsXtuha46nSpXP7E+HxNcOnufi4uLyjxNZru/tbYGc2oG5PajsQAKCXvoLZB8BgWxFcgBB3oqEcgyQNCIhgoAnWEy1hAHJvQ3wiUVkAVQF8Rb0Zhm4Y6qCord5jAIvZPBSyZiAYUqnRiyllCsCBvz1rvcg5LmQ/OzdFcG12baDdCDKAbBoGvVKdQHRshtsr81NDxRhYMiAKwIy6X6xw6L85gorcL9+RX4LqOuq8YuiOJeysgF03sjqSbSga/z8daFmVU7EKk1nwFsS6w8DTou6PqXd8y1IgVzueD0nhY6CqtjVNSYez7orDWjeQUDPBnxagzsO9I+6WIMbcv41mBgQoWAwOvLyuoTBjEYXBmN05xiQmJyOHgpW+nweB+Ct14Is7ntwhcoIuip98SggUUH/BfyQMl2zjNHvbigycynl6Ic6GA80CPsenJBjsdzFxcXl7/IDKXyYnUvwY+AAAAAASUVORK5CYII=","774":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAJ1BMVEX///8ICAgbHyE4FhZhJydubm5zODd5LxqRS0ibPCCysrK0eGvz8/MBjXeVAAAAAXRSTlMAQObYZgAAAWZJREFUeNrt0kF6nEAQQ2EEoqTp9v3PmzIMDHayo/myqf8AekAxlVJKKaWUUv6yTs/C18MFtGcLaK2RfDBA0vZjBdJJEp9J0JLskHrnEw2G5CS7J34bu2/5o0d/vfrABP1T2NGJNY3fPwNA+/rCA/tkOCkDbcQ+f+97IxEAB+x3X5DnvjpBDt4PX716vx1YeUyTse3LJ71eNwvrSr33lbb9a0D9XgCtHQEq0daPgH0nkLBStNIeWGjLHzcDCTRtyaHEGYt/wXQPvRUIpnmewcGBLITtZT4s4wMOB84A/MGI+wHYOXMJhHcRtBUjAv75BmGTGU2ShwQoXW4QpHeSMN2GLYB5BzppY3tQwMFlL2CxjoIJENOQQsoEsNDWu2AiDQnAbzye/RuBta1DAj6EL773BwWkfwdaGhPwgX6TTazroAD2xRSf/9993JEbLOFasLRvD4HD+Y36vj4cTtP/UEoppZRSSvkDE6YXFHOMTiUAAAAASUVORK5CYII=","1007":"data:image/png;base64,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","1008":"data:image/png;base64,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","10136":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAJFBMVEX///8QEBCDJ0mFH02HIVKJHz+RIEKjMETQK1TxnLPyYZHz8/N1tU6/AAAAAXRSTlMAQObYZgAAAO9JREFUeNrt1EGOAkEMQ9Ey0Diuuv99B9S0IpieFcliJL8D+CubDPvFzMzMzIyjF1ZzAeotQFJ7YLE5IDbvi2xLICRFzNnUAONlSmTHfJpTPNSkOOPD1Nqhdj9JvfshqWp/8HY7L6hoP+IsEBJUsP4Q5ybX0tfzWszAFm+obwOU1mLub+UnQBJz/whcnkoCAxBzf4ssxEMGip5EusQTKgID8Sfk/v8MEBrNgVGCzfsDcc/VaxxUF+A9C9ejIKkuEOn6KqgyIManqcICJJFv80B1QAKOBoAx9gTKAvvmbuyAugDPh4CiQNGOmZmZmZnZD7GaFeowelyJAAAAAElFTkSuQmCC"});
 let battleActionSerial = 0;
@@ -1498,60 +1607,81 @@ async function runExclusiveAction(task, context = 'battle-action') {
     }
 }
 function isGamePokemonSpriteUrl(value) {
-    if (typeof value !== 'string') return false;
-    if (/^data:image\/png;base64,/i.test(value)) return true;
-    if (!/^https?:\/\//i.test(value)) return false;
-    const lower = value.toLowerCase().split(/[?#]/)[0];
-
-    // Pokémon Showdownの第5世代風スプライトは /sprites/pokemon/ 配下ではないため、
-    // PokeAPI用のパス検査より先に許可する。
-    if (lower.startsWith('https://play.pokemonshowdown.com/sprites/gen5/') ||
-        lower.startsWith('https://play.pokemonshowdown.com/sprites/gen5-back/')) return true;
-
-    if (!lower.includes('/sprites/pokemon/')) return false;
-    // PokeAPI公式リポジトリのraw、jsDelivrミラー、公式GitHub Pagesを許可する。
-    return lower.startsWith('https://raw.githubusercontent.com/pokeapi/sprites/') ||
-        lower.startsWith('https://cdn.jsdelivr.net/gh/pokeapi/sprites@') ||
-        lower.startsWith('https://pokeapi.github.io/sprites/');
+    if(typeof value!=='string')return false;
+    if(/^data:image\/png;base64,[a-z0-9+/=]+$/i.test(value))return true;
+    const url=value.toLowerCase().split(/[?#]/)[0];
+    if(/^https:\/\/play\.pokemonshowdown\.com\/sprites\/gen5(?:-back)?\/[a-z0-9-]+\.png$/.test(url))return true;
+    return /^https:\/\/(?:raw\.githubusercontent\.com\/pokeapi\/sprites\/(?:master|[a-f0-9]+)|cdn\.jsdelivr\.net\/gh\/pokeapi\/sprites@(?:master|[a-f0-9]+)|pokeapi\.github\.io\/sprites)\/sprites\/pokemon\/(?:versions\/generation-v\/black-white\/)?(?:back\/)?(?:female\/)?[0-9]+\.png$/.test(url);
 }
-function uniqueSpriteUrls(values) {
-    return [...new Set((values || []).filter(isGamePokemonSpriteUrl))];
-}
-const CRITICAL_SPRITE_DEX_IDS = Object.freeze({
-    koraidon: 1007,
-    miraidon: 1008
+function uniqueSpriteUrls(values){return [...new Set((values||[]).filter(isGamePokemonSpriteUrl))];}
+// API slug と画像配信側の命名差。省略は同じ姿だと確認できるものだけ。
+const V34_SPRITE_ALIASES=Object.freeze({
+ 'aegislash-shield':'aegislash','eiscue-ice':'eiscue','mimikyu-disguised':'mimikyu','cherrim-overcast':'cherrim',
+ 'darmanitan-standard':'darmanitan','darmanitan-galar-standard':'darmanitan-galar','wishiwashi-solo':'wishiwashi','morpeko-full-belly':'morpeko',
+ 'terapagos-normal':'terapagos','palafin-zero':'palafin','tatsugiri-curly':'tatsugiri','gastrodon-west':'gastrodon','shellos-west':'shellos',
+ 'giratina-altered':'giratina','shaymin-land':'shaymin','deoxys-normal':'deoxys','wormadam-plant':'wormadam','basculin-red-striped':'basculin',
+ 'tornadus-incarnate':'tornadus','thundurus-incarnate':'thundurus','landorus-incarnate':'landorus','enamorus-incarnate':'enamorus',
+ 'keldeo-ordinary':'keldeo','meloetta-aria':'meloetta','meowstic-male':'meowstic','meowstic-female':'meowstic-f',
+ 'meowstic-male-mega':'meowstic-mmega','meowstic-female-mega':'meowstic-fmega','indeedee-male':'indeedee','indeedee-female':'indeedee-f',
+ 'oinkologne-male':'oinkologne','oinkologne-female':'oinkologne-f','basculegion-male':'basculegion','basculegion-female':'basculegion-f',
+ 'urshifu-single-strike':'urshifu','urshifu-rapid-strike':'urshifu-rapidstrike','urshifu-single-strike-gmax':'urshifu-gmax','urshifu-rapid-strike-gmax':'urshifu-rapidstrikegmax',
+ 'zygarde-50':'zygarde','zygarde-50-power-construct':'zygarde','zygarde-10-power-construct':'zygarde-10','zygarde-complete-mega':'zygarde-mega',
+ 'lycanroc-midday':'lycanroc','oricorio-baile':'oricorio','type-null':'typenull','minior-red-meteor':'minior-meteor',
+ 'flabebe-red':'flabebe','floette-red':'floette','florges-red':'florges','pumpkaboo-average':'pumpkaboo','gourgeist-average':'gourgeist',
+ 'tauros-paldea-combat-breed':'tauros-paldeacombat','tauros-paldea-blaze-breed':'tauros-paldeablaze','tauros-paldea-aqua-breed':'tauros-paldeaaqua',
+ 'ogerpon-wellspring-mask':'ogerpon-wellspring','ogerpon-hearthflame-mask':'ogerpon-hearthflame','ogerpon-cornerstone-mask':'ogerpon-cornerstone',
+ 'toxtricity-amped':'toxtricity','toxtricity-low-key':'toxtricity-lowkey','toxtricity-amped-gmax':'toxtricity-gmax','toxtricity-low-key-gmax':'toxtricity-lowkeygmax',
+ 'oricorio-pom-pom':'oricorio-pompom','squawkabilly-green-plumage':'squawkabilly','squawkabilly-blue-plumage':'squawkabilly-blue','squawkabilly-yellow-plumage':'squawkabilly-yellow','squawkabilly-white-plumage':'squawkabilly-white',
 });
-function resolveSpriteDexId(pokemon) {
-    const slug = String(pokemon?.apiName || pokemon?.speciesKey || '').toLowerCase();
-    const criticalId = CRITICAL_SPRITE_DEX_IDS[slug];
-    if (criticalId) return criticalId;
-    const formId = Number(pokemon?.spriteFormId);
-    if (Number.isFinite(formId) && formId > 0) return formId;
-    const id = Number(pokemon?.id);
-    return Number.isFinite(id) && id > 0 ? id : null;
+const V34_COMPOUND_SPECIES=['mr-mime','mr-rime','mime-jr','ho-oh','porygon-z','jangmo-o','hakamo-o','kommo-o','tapu-koko','tapu-lele','tapu-bulu','tapu-fini','great-tusk','scream-tail','brute-bonnet','flutter-mane','slither-wing','sandy-shocks','iron-treads','iron-bundle','iron-hands','iron-jugulis','iron-moth','iron-thorns','roaring-moon','iron-valiant','walking-wake','iron-leaves','gouging-fire','raging-bolt','iron-boulder','iron-crown','wo-chien','chien-pao','ting-lu','chi-yu'];
+const V34_FEMALE_SPECIES=new Set('venusaur butterfree rattata raticate pikachu raichu zubat golbat gloom vileplume kadabra alakazam doduo dodrio hypno rhyhorn rhydon goldeen seaking scyther magikarp gyarados eevee meganium ledyba ledian xatu sudowoodo politoed aipom wooper quagsire murkrow wobbuffet girafarig gligar steelix scizor heracross sneasel ursaring piloswine octillery houndoom donphan torchic combusken blaziken beautifly dustox ludicolo nuzleaf shiftry meditite medicham roselia gulpin swalot numel camerupt cacnea cacturne milotic relicanth starly staravia staraptor bidoof bibarel kricketot kricketune shinx luxio luxray roserade combee pachirisu buizel floatzel ambipom gible gabite garchomp hippopotas hippowdon croagunk toxicroak finneon lumineon snover abomasnow weavile rhyperior tangrowth mamoswine unfezant frillish jellicent pyroar'.split(' '));
+const CRITICAL_SPRITE_DEX_IDS=Object.freeze({pikachu:25,eevee:133,koraidon:1007,miraidon:1008,castform:351,'cherrim-overcast':421,'darmanitan-standard':555,'wishiwashi-solo':746,'morpeko-full-belly':877,cramorant:845,terapagos:1024,'aegislash-shield':681,'eiscue-ice':875,'mimikyu-disguised':778,palafin:964,'palafin-hero':10256});
+function showdownGen5SpriteSlugs(apiSlug){
+    const slug=String(apiSlug||'').trim().toLowerCase();if(!/^[a-z0-9-]+$/.test(slug))return [];
+    const alias=V34_SPRITE_ALIASES[slug];
+    const compound=V34_COMPOUND_SPECIES.find(x=>slug===x||slug.startsWith(x+'-'));
+    const normalized=compound?compound.replace(/-/g,'')+slug.slice(compound.length):slug;
+    const names=[alias,normalized,normalized.replace(/-mega-([xyz])$/,'-mega$1'),normalized.replace(/-(eternal|original)-mega$/,'-$1mega'),slug];
+    if(/^minior-(red|orange|yellow|green|blue|indigo|violet)-meteor$/.test(slug))names.unshift('minior-meteor');
+    if(slug==='minior-red')names.push('minior');
+    return [...new Set(names.filter(Boolean))];
 }
-function showdownGen5SpriteSlugs(apiSlug) {
-    const slug = String(apiSlug || '').trim().toLowerCase();
-    if (!slug || !/^[a-z0-9-]+$/.test(slug)) return [];
-    const aliases = [slug];
-    aliases.push(slug.replace(/-mega-([xyz])$/, '-mega$1'));
-    aliases.push(slug.replace(/-(eternal|original)-mega$/, '-$1mega'));
-    if (slug === 'cherrim-overcast') aliases.push('cherrim');
-    if (slug === 'aegislash-shield') aliases.push('aegislash');
-    if (slug === 'darmanitan-standard') aliases.push('darmanitan');
-    if (slug === 'darmanitan-galar-standard') aliases.push('darmanitan-galar');
-    if (slug === 'wishiwashi-solo') aliases.push('wishiwashi');
-    if (slug === 'morpeko-full-belly') aliases.push('morpeko');
-    if (slug === 'terapagos-normal') aliases.push('terapagos');
-    return [...new Set(aliases.filter(Boolean))];
+function showdownGen5SpriteUrls(apiSlug){
+    const slugs=showdownGen5SpriteSlugs(apiSlug);
+    return {front:slugs.map(x=>`https://play.pokemonshowdown.com/sprites/gen5/${x}.png`),back:slugs.map(x=>`https://play.pokemonshowdown.com/sprites/gen5-back/${x}.png`)};
 }
-function showdownGen5SpriteUrls(apiSlug) {
-    const slugs = showdownGen5SpriteSlugs(apiSlug);
-    return {
-        front: slugs.map(slug => `https://play.pokemonshowdown.com/sprites/gen5/${slug}.png`),
-        back: slugs.map(slug => `https://play.pokemonshowdown.com/sprites/gen5-back/${slug}.png`)
-    };
+function v34Identity(slug,id,gender,visualSlug){return {slug:String(slug||''),id:Number(id)>0?Number(id):null,gender:gender||null,visualSlug:visualSlug||null};}
+function v34ProfileIdentity(pk,profile){
+    const slug=profile?.apiName||pk.apiName;
+    const visual=profile?.definition?.spriteSlug||profile?.spriteSlug||null;
+    // 特殊な色・性別のメガは共通API画像へ戻さない。
+    const id=visual&&visual!==slug?(V36_FORM_IDS[visual]||v36CatalogId(visual)||null):(profile?.spriteFormId||v36CatalogId(slug)||CRITICAL_SPRITE_DEX_IDS[slug]||null);
+    return v34Identity(slug,id,pk.gender,visual);
 }
+function v34SetProfileSprite(pk,profile){
+    pk.spriteIdentity=v34ProfileIdentity(pk,profile);pk.spriteFormId=pk.spriteIdentity.id;
+    pk.spriteCandidatesFormOnly=true;pk.spriteFrontCandidates=[];pk.spriteBackCandidates=[];pk.spriteF='';pk.spriteB='';
+    return ensurePokemonSpriteCandidates(pk);
+}
+function v34RestoreSprite(pk,snapshot){
+    pk.spriteIdentity=snapshot?.spriteIdentity&&snapshot.spriteIdentity.slug===pk.apiName?{...snapshot.spriteIdentity}:pk.spriteIdentity?.slug===pk.apiName?{...pk.spriteIdentity}:v34Identity(pk.apiName,CRITICAL_SPRITE_DEX_IDS[pk.apiName]||snapshot?.spriteFormId||(pk.apiName===pk.speciesKey?pk.id:null),pk.gender);
+    pk.spriteFormId=pk.spriteIdentity.id;pk.spriteCandidatesFormOnly=true;
+    return ensurePokemonSpriteCandidates(pk);
+}
+function v34CurrentIdentity(pk,apiData=null){
+    if(pk.spriteVisualOverride)return pk.spriteVisualOverride;
+    const slug=pk.apiName||pk.speciesKey||'';
+    if(pk.spriteIdentity?.slug===slug){const ident=pk.spriteIdentity;const exact=V36_FORM_IDS[ident.visualSlug||ident.slug];return exact?{...ident,id:exact}:ident;}
+    if(pk.isMega||pk.megaProfile?.apiName===slug)return v34ProfileIdentity(pk,pk.megaProfile||{apiName:slug});
+    if(apiData?.name===slug)return v34Identity(slug,apiData.id,pk.gender);
+    // 旧セーブ: 形態変更履歴のある個体に元の図鑑IDを流用しない。
+    const profiles=['stanceProfile','iceFaceProfile','shieldsDownProfile','palafinProfile','disguiseProfile','forecastProfile','flowerGiftProfile','zenModeProfile','schoolingProfile','powerConstructProfile','hungerSwitchProfile','gulpMissileProfile','teraShiftProfile'];
+    const profile=profiles.flatMap(k=>Object.values(pk[k]||{})).find(x=>x?.apiName===slug);
+    if(profile)return v34ProfileIdentity(pk,profile);
+    if(pk.heldForm||pk.spriteCandidatesFormOnly)return v34Identity(slug,CRITICAL_SPRITE_DEX_IDS[slug]||null,pk.gender);
+    return v34Identity(slug,CRITICAL_SPRITE_DEX_IDS[slug]||pk.id,pk.gender);
+}
+function resolveSpriteDexId(pk){return pk?v34CurrentIdentity(pk).id:null;}
 function repositorySpriteUrls(id) {
     const numericId = Number(id);
     if (!Number.isFinite(numericId) || numericId <= 0) return { front: [], back: [] };
@@ -1584,77 +1714,84 @@ function repositorySpriteUrls(id) {
         ])
     };
 }
-function spriteCandidatesFromApi(apiData) {
-    const sprites = apiData?.sprites || {};
-    const bw = sprites?.versions?.['generation-v']?.['black-white'] || {};
-    const repo = repositorySpriteUrls(apiData?.id);
-    return {
-        // HOME画像・公式アートワークは混在させず、B/W基準のピクセル画像だけを使う。
-        front: uniqueSpriteUrls([
-            ...repo.front,
-            bw?.front_default,
-            sprites?.front_default
-        ]),
-        back: uniqueSpriteUrls([
-            ...repo.back,
-            bw?.back_default,
-            sprites?.back_default
-        ])
-    };
+function v34FemaleRepository(id){
+    if(!id)return {front:[],back:[]};
+    const root='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
+    return {front:[`${root}/versions/generation-v/black-white/female/${id}.png`,`${root}/female/${id}.png`],back:[`${root}/versions/generation-v/black-white/back/female/${id}.png`,`${root}/back/female/${id}.png`]};
 }
-function ensurePokemonSpriteCandidates(pk, apiData = null) {
-    if (!pk) return { front: [POKEMON_IMAGE_PLACEHOLDER], back: [] };
-    const apiCandidates = apiData ? spriteCandidatesFromApi(apiData) : { front: [], back: [] };
-    // メガシンカなど戦闘中フォルムでは、旧フォルムのID画像へ戻らないよう候補を固定する。
-    const formOnly = Boolean(pk.spriteCandidatesFormOnly);
-    const resolvedSpriteId = resolveSpriteDexId(pk);
-    const repo = formOnly && !pk.spriteFormId
-        ? { front: [], back: [] }
-        : repositorySpriteUrls(resolvedSpriteId);
-    const showdown = showdownGen5SpriteUrls(pk.apiName || pk.speciesKey);
-    const storedFront = Array.isArray(pk.spriteFrontCandidates) ? pk.spriteFrontCandidates : [];
-    const storedBack = Array.isArray(pk.spriteBackCandidates) ? pk.spriteBackCandidates : [];
-    pk.spriteFrontCandidates = uniqueSpriteUrls([
-        ...showdown.front, ...apiCandidates.front, pk.spriteF, ...storedFront, ...repo.front
-    ]);
-    pk.spriteBackCandidates = uniqueSpriteUrls([
-        ...showdown.back, ...apiCandidates.back, pk.spriteB, ...storedBack, ...repo.back
-    ]);
-    pk.spriteF = pk.spriteFrontCandidates[0] || POKEMON_IMAGE_PLACEHOLDER;
-    pk.spriteB = pk.spriteBackCandidates[0] || '';
-    return { front: pk.spriteFrontCandidates, back: pk.spriteBackCandidates };
+function v34SpriteUrls(identity){
+    const {slug,id,gender,visualSlug}=identity;
+    const repo=repositorySpriteUrls(id),show=showdownGen5SpriteUrls(visualSlug||slug);
+    const female=gender==='female'&&!visualSlug&&V34_FEMALE_SPECIES.has(slug);
+    const fRepo=female?v34FemaleRepository(id):{front:[],back:[]};
+    const fShow=female?showdownGen5SpriteUrls(slug+'-f'):{front:[],back:[]};
+    function side(dir){
+        const embedded=repo[dir].filter(x=>x.startsWith('data:'));
+        const raw=repo[dir].filter(x=>x.includes('raw.githubusercontent.com'));
+        const mirrors=repo[dir].filter(x=>!x.startsWith('data:')&&!x.includes('raw.githubusercontent.com'));
+        return uniqueSpriteUrls([...fRepo[dir],...fShow[dir],...embedded,...raw.slice(0,1),...show[dir],...raw.slice(1),...mirrors]);
+    }
+    return {front:side('front'),back:side('back'),femaleFront:uniqueSpriteUrls([...fRepo.front,...fShow.front]),femaleBack:uniqueSpriteUrls([...fRepo.back,...fShow.back])};
 }
-function assignPokemonImage(image, pokemon, { preferBack = false } = {}) {
-    if (!image) return;
-    const candidates = ensurePokemonSpriteCandidates(pokemon);
-    const back = preferBack ? candidates.back : [];
-    const front = candidates.front;
-    const urls = [...back, ...front, POKEMON_IMAGE_PLACEHOLDER];
-    const key = `${resolveSpriteDexId(pokemon) || 'unknown'}|${pokemon?.apiName || ''}|${pokemon?.spriteFormId || ''}|${pokemon?.isMega ? 'mega' : 'base'}|${preferBack ? 'back' : 'front'}`;
-    // 同じ個体でも前回の読み込みが失敗している場合は、候補の先頭から再試行する。
-    if (image.dataset.spriteKey === key && image.complete && image.naturalWidth > 0) return;
-    image.dataset.spriteKey = key;
-    image.onerror = null;
-    let index = 0;
-    const load = () => {
-        const url = urls[index] || POKEMON_IMAGE_PLACEHOLDER;
-        image.classList.toggle('pokemon-image-placeholder', url === POKEMON_IMAGE_PLACEHOLDER);
-        const mirrorFrontAsBack = preferBack && index >= back.length && url !== POKEMON_IMAGE_PLACEHOLDER;
-        image.style.setProperty('--sprite-facing', mirrorFrontAsBack ? '-1' : '1');
-        image.style.transform = mirrorFrontAsBack ? 'scaleX(-1)' : 'none';
-        image.src = url;
-    };
-    image.onerror = () => {
-        index++;
-        if (index >= urls.length) {
-            image.onerror = null;
-            image.src = POKEMON_IMAGE_PLACEHOLDER;
-            image.classList.add('pokemon-image-placeholder');
+function spriteCandidatesFromApi(apiData){return v34SpriteUrls(v34Identity(apiData?.name,apiData?.id,null));}
+function ensurePokemonSpriteCandidates(pk,apiData=null){
+    if(!pk)return {front:[],back:[]};
+    const ident=v34CurrentIdentity(pk,apiData);
+    if(!pk.spriteVisualOverride)pk.spriteIdentity=ident;
+    // 候補は現在の姿から毎回構築。旧配列や元の個体IDは混ぜない。
+    const urls=v34SpriteUrls(ident);
+    pk.spriteFrontCandidates=urls.front;pk.spriteBackCandidates=urls.back;
+    pk.spriteF=urls.front[0]||POKEMON_IMAGE_PLACEHOLDER;pk.spriteB=urls.back[0]||'';
+    return urls;
+}
+const V34_IMAGE_REQUESTS=new WeakMap();
+function assignPokemonImage(image,pokemon,{preferBack=false}={}){
+    if(!image)return;
+    const candidates=ensurePokemonSpriteCandidates(pokemon);
+    const identity=pokemon?v34CurrentIdentity(pokemon):v34Identity('unknown');
+    // キョダイマックスは専用形態。普通のダイマックスは元の姿を拡大。
+    let display=candidates;
+    if(pokemon?.isGigantamax){const slug=v36CanonicalAuditSlug(identity.slug+'-gmax');display=v34SpriteUrls(v34Identity(slug,v36CatalogId(slug),null));}
+    const back=preferBack?display.back:[];
+    const femaleFront=display.femaleFront||[],femaleBack=preferBack?(display.femaleBack||[]):[];
+    const femaleCandidates=[...femaleBack.map(url=>({url,mirror:false})),...femaleFront.map(url=>({url,mirror:preferBack}))];
+    const distinctFemale=identity.gender==='female'&&['frillish','jellicent','pyroar','unfezant','hippopotas','hippowdon'].includes(identity.slug);
+    const genericCandidates=distinctFemale&&!pokemon?.isGigantamax?[]:[...back.map(url=>({url,mirror:false})),...display.front.map(url=>({url,mirror:preferBack}))];
+    const urls=[...new Map([...femaleCandidates,...genericCandidates].map(x=>[x.url,x])).values()];
+    const key=JSON.stringify([identity.slug,identity.id,identity.gender,identity.visualSlug,!!pokemon?.isGigantamax,preferBack]);
+    const old=V34_IMAGE_REQUESTS.get(image);
+    if(old?.key===key&&(old.state==='loading'||old.state==='loaded'||(old.state==='failed'&&Date.now()<old.retryAt))){old.pokemon=pokemon;return;}
+    if(old?.timer)clearTimeout(old.timer);
+    const request={key,pokemon,state:'loading',retryAt:0,timer:null,attempt:old?.key===key?old.attempt+1:0};V34_IMAGE_REQUESTS.set(image,request);
+    image.dataset.spriteKey=key;
+    function displayImage(url,mirror,missing){
+        image.classList.toggle('pokemon-image-placeholder',missing);
+        image.style.setProperty('--sprite-facing',mirror?'-1':'1');image.style.transform=mirror?'scaleX(-1)':'none';
+        image.title=missing?'ゆうれい：現在の姿の画像を取得できません（未収録または通信失敗）':(mirror?'同じ姿の正面画像を反転表示':'');
+        image.src=url;
+    }
+    displayImage(POKEMON_IMAGE_PLACEHOLDER,false,true);
+    let index=0;
+    function next(){
+        if(V34_IMAGE_REQUESTS.get(image)!==request)return;
+        if(index>=urls.length){
+            request.state='failed';request.retryAt=Date.now()+15000;
+            image.dataset.spriteState='failed';displayImage(POKEMON_IMAGE_PLACEHOLDER,false,true);
+            if(request.attempt<2)request.timer=setTimeout(()=>{if(image.isConnected&&V34_IMAGE_REQUESTS.get(image)===request)assignPokemonImage(image,request.pokemon,{preferBack});},15100);
             return;
         }
-        load();
-    };
-    load();
+        const candidate=urls[index++],probe=new Image();let done=false;
+        const timeout=setTimeout(()=>finish(false),3000);
+        function finish(ok){
+            if(done)return;done=true;clearTimeout(timeout);probe.onload=probe.onerror=null;
+            if(V34_IMAGE_REQUESTS.get(image)!==request)return;
+            if(ok&&probe.naturalWidth>0){request.state='loaded';image.dataset.spriteState='loaded';displayImage(candidate.url,candidate.mirror,false);}
+            else next();
+        }
+        probe.onload=()=>finish(true);probe.onerror=()=>finish(false);probe.src=candidate.url;
+    }
+    image.onerror=()=>{if(V34_IMAGE_REQUESTS.get(image)===request&&request.state==='loaded'){request.state='loading';next();}};
+    image.dataset.spriteState='loading';next();
 }
 
 function waitForDisplayedPokemonImage(image, timeoutMs = 2200) {
@@ -1872,17 +2009,183 @@ function itemName(slug) {
     const api = State.cache.items[`${POKE_API}/item/${slug}`];
     return api ? getJaName(api.names, ITEM_DEFS[slug]?.ja || '道具名未取得') : (ITEM_DEFS[slug]?.ja || '道具名未取得');
 }
+// v31: オプション内もちもの効果ガイド。既存の ITEM_DEFS をそのまま参照する。
+const ITEM_GUIDE_DETAILS = Object.freeze({
+    'leftovers':['回復・防御','毎ターン終了時、最大HPの1/16を回復する。'],
+    'black-sludge':['回復・防御','どくタイプなら毎ターン最大HPの1/16を回復。どくタイプ以外は最大HPの1/8のダメージを受ける。','非どくタイプにはデメリット。'],
+    'choice-band':['攻撃強化','物理攻撃を1.5倍にする。','一度技を使うと、交代するまで同じ技しか選べない。'],
+    'choice-specs':['攻撃強化','特殊攻撃を1.5倍にする。','一度技を使うと、交代するまで同じ技しか選べない。'],
+    'choice-scarf':['行動・制約','素早さを1.5倍にする。','一度技を使うと、交代するまで同じ技しか選べない。'],
+    'life-orb':['攻撃強化','攻撃技のダメージを1.3倍にする。','攻撃後に最大HPの1/10を失う（マジックガードなどの例外あり）。'],
+    'focus-sash':['回復・防御','HP満タンから一撃で倒されるダメージを受けたとき、HP1で耐えて消費する。'],
+    'focus-band':['回復・防御','攻撃で倒されるとき、一定確率でHP1で耐える。','必ず発動する道具ではない。'],
+    'rocky-helmet':['回復・防御','接触技を受けた相手に最大HPの1/6のダメージを与える。'],
+    'assault-vest':['回復・防御','特防を1.5倍にする。','変化技を使えなくなる。'],
+    'weakness-policy':['攻撃強化','効果抜群の攻撃を受けると、攻撃と特攻がそれぞれ2段階上がる。','発動後は消費する。'],
+    'white-herb':['特殊な発動','能力が下がったとき、下がった能力変化を元に戻す。','発動後は消費する。'],
+    'quick-claw':['行動・制約','一定確率で同じ優先度の相手より先に行動する。','先制技の優先度そのものは上がらない。'],
+    'bright-powder':['回復・防御','相手がこちらへ使う技の命中率を下げる。'],
+    'wide-lens':['攻撃強化','使う技の命中率を1.1倍にする。'],
+    'zoom-lens':['攻撃強化','相手より後に攻撃したとき、技の命中率が上がる。'],
+    'scope-lens':['攻撃強化','技が急所に当たりやすくなる。'],
+    'razor-claw':['攻撃強化','技が急所に当たりやすくなる。'],
+    'kings-rock':['特殊な発動','攻撃時に相手をひるませることがある。'],
+    'razor-fang':['特殊な発動','攻撃時に相手をひるませることがある。'],
+    'expert-belt':['攻撃強化','効果抜群の攻撃技の威力を1.2倍にする。'],
+    'muscle-band':['攻撃強化','物理技のダメージを1.1倍にする。'],
+    'wise-glasses':['攻撃強化','特殊技のダメージを1.1倍にする。'],
+    'air-balloon':['回復・防御','じめんタイプの攻撃を受けなくなり、地面にいる判定も変わる。','攻撃を受けると割れる。'],
+    'blunder-policy':['特殊な発動','命中判定のある技を外すと素早さが2段階上がる。','発動後は消費する。'],
+    'light-clay':['回復・防御','リフレクター・ひかりのかべ・オーロラベールの持続を延長する。'],
+    'heavy-duty-boots':['回復・防御','交代で出る際のステルスロック・まきびし・どくびし・ねばねばネットなどの影響を防ぐ。'],
+    'clear-amulet':['回復・防御','相手の技や特性で能力を下げられなくなる。'],
+    'covert-cloak':['回復・防御','攻撃技の追加効果を防ぐ。','技本来のダメージは受ける。'],
+    'loaded-dice':['攻撃強化','複数回攻撃する技のヒット数を増やしやすくする。','対象技に限る。'],
+    'shell-bell':['回復・防御','攻撃技で与えたダメージの1/8を回復する。'],
+    'big-root':['回復・防御','吸収技などで回復する量を1.3倍にする。'],
+    'safety-goggles':['回復・防御','粉・胞子系の技と天候による定数ダメージを防ぐ。'],
+    'flame-orb':['行動・制約','ターン終了時に自分をやけど状態にする。','こんじょう・からげんき・トリック等との組み合わせ向け。'],
+    'toxic-orb':['行動・制約','ターン終了時に自分をもうどく状態にする。','ポイズンヒール・トリック等との組み合わせ向け。'],
+    'iron-ball':['行動・制約','素早さが半分になり、地面にいる扱いになる。','なげつける・トリック・トリックルーム等と相性がある。'],
+    'lagging-tail':['行動・制約','同じ技の優先度では、基本的に後攻になる。','ダブルバトルにも適用。トリックルーム中でも後攻。'],
+    'full-incense':['行動・制約','同じ技の優先度では、基本的に後攻になる。','ダブルバトルにも適用。相手へ渡す戦術にも使える。'],
+    'damp-rock':['特殊な発動','あまごい・雨を降らせる特性による雨の持続ターンを延長する。'],
+    'heat-rock':['特殊な発動','にほんばれ・晴れを起こす特性による晴れの持続ターンを延長する。'],
+    'smooth-rock':['特殊な発動','すなあらし・砂嵐を起こす特性による砂嵐の持続ターンを延長する。'],
+    'icy-rock':['特殊な発動','ゆきげしき・雪を起こす特性による雪の持続ターンを延長する。'],
+    'terrain-extender':['特殊な発動','エレキ・グラス・ミスト・サイコフィールドの持続ターンを延長する。'],
+    'booster-energy':['特殊な発動','こだいかっせい／クォークチャージを条件に応じて発動し、特定の能力を強化する。','発動時に消費する。'],
+    'power-herb':['特殊な発動','本来1ターン溜める技を、溜めなしで使用できる。','発動時に消費する。'],
+    'mental-herb':['特殊な発動','ちょうはつ・アンコールなどの行動制限を解除する。','発動時に消費する。'],
+    'throat-spray':['攻撃強化','音技を使用すると特攻が1段階上がる。','発動後は消費する。'],
+    'punching-glove':['攻撃強化','パンチ技を強化し、接触しない攻撃として扱う。'],
+    'protective-pads':['回復・防御','自分の接触技に対する接触時の反応を受けなくする。'],
+    'utility-umbrella':['回復・防御','天候による技への補正などを受けにくくする。','天候そのものは消さない。'],
+    'shed-shell':['行動・制約','交代を封じる特性などの影響を受けず、交代できる。'],
+    'binding-band':['攻撃強化','しめつける系の継続ダメージを増やす。'],
+    'grip-claw':['攻撃強化','しめつける系の拘束ターンを最大に近づける。'],
+    'electric-seed':['特殊な発動','エレキフィールドにいると防御が1段階上がる。','発動時に消費する。'],
+    'grassy-seed':['特殊な発動','グラスフィールドにいると防御が1段階上がる。','発動時に消費する。'],
+    'misty-seed':['特殊な発動','ミストフィールドにいると特防が1段階上がる。','発動時に消費する。'],
+    'psychic-seed':['特殊な発動','サイコフィールドにいると特防が1段階上がる。','発動時に消費する。'],
+    'absorb-bulb':['特殊な発動','みず技を受けたとき特攻が1段階上がる。','発動時に消費する。'],
+    'cell-battery':['特殊な発動','でんき技を受けたとき攻撃が1段階上がる。','発動時に消費する。'],
+    'luminous-moss':['特殊な発動','みず技を受けたとき特防が1段階上がる。','発動時に消費する。'],
+    'snowball':['特殊な発動','こおり技を受けたとき攻撃が1段階上がる。','発動時に消費する。'],
+    'adrenaline-orb':['特殊な発動','いかくを受けたとき素早さが1段階上がる。','発動時に消費する。'],
+    'room-service':['行動・制約','トリックルームが発動すると素早さが1段階下がる。','発動時に消費する。'],
+    'metronome':['攻撃強化','同じ技を続けて使うほど、その技の威力が上がる。'],
+    'ability-shield':['回復・防御','特性が書き換えられたり、無視されたりするのを防ぐ。'],
+    'eviolite':['回復・防御','進化先のあるポケモンの防御・特防を1.5倍にする。'],
+    'light-ball':['専用・フォルム','ピカチュウの攻撃・特攻を2倍にする。','ピカチュウ以外では効果がない。'],
+    'thick-club':['専用・フォルム','カラカラ／ガラガラの攻撃を2倍にする。','対象種族限定。'],
+    'deep-sea-tooth':['専用・フォルム','パールルの特攻を2倍にする。','対象種族限定。'],
+    'deep-sea-scale':['専用・フォルム','パールルの特防を2倍にする。','対象種族限定。'],
+    'soul-dew':['専用・フォルム','ラティアス／ラティオスのエスパー・ドラゴン技の威力を1.2倍にする。'],
+    'adamant-orb':['専用・フォルム','ディアルガのはがね・ドラゴン技を強化する。'],
+    'lustrous-orb':['専用・フォルム','パルキアのみず・ドラゴン技を強化する。'],
+    'griseous-orb':['専用・フォルム','ギラティナのゴースト・ドラゴン技を強化する。'],
+    'adamant-crystal':['専用・フォルム','ディアルガをオリジンフォルムにし、専用タイプの技を強化する。'],
+    'lustrous-globe':['専用・フォルム','パルキアをオリジンフォルムにし、専用タイプの技を強化する。'],
+    'griseous-core':['専用・フォルム','ギラティナをオリジンフォルムに変化させる。'],
+    'rusted-sword':['専用・フォルム','ザシアンを「けんのおう」の姿に変化させる。'],
+    'rusted-shield':['専用・フォルム','ザマゼンタを「たてのおう」の姿に変化させる。'],
+    'red-orb':['専用・フォルム','グラードンをゲンシグラードンに変化させる。'],
+    'blue-orb':['専用・フォルム','カイオーガをゲンシカイオーガに変化させる。'],
+    'red-card':['特殊な発動','相手の攻撃を受けると、攻撃してきた相手を強制交代させる。','発動後は消費する。'],
+    'eject-button':['特殊な発動','攻撃技を受けると、自分を控えと交代させる。','控えが必要。発動後は消費する。'],
+    'eject-pack':['特殊な発動','自分の能力が下がると、自分を控えと交代させる。','控えが必要。発動後は消費する。'],
+    'mirror-herb':['特殊な発動','相手の能力上昇を自分にもコピーする。','発動後は消費する。'],
+    'sticky-barb':['行動・制約','毎ターン終了時、所持者が最大HPの1/8のダメージを受ける。','接触やトリック等で相手に渡す戦術向け。'],
+    'ring-target':['行動・制約','タイプ相性による「無効」を受けなくなる。','本来無効だった攻撃を受けるデメリットがある。'],
+    'float-stone':['特殊な発動','所持者の体重を半分にする。','体重に関係する技の計算に影響する。'],
+    'lax-incense':['回復・防御','相手の技の命中率を下げる。'],
+    'macho-brace':['行動・制約','素早さが半分になる。','本作の対戦では努力値育成効果は使用しない。'],
+    'power-weight':['行動・制約','素早さが半分になる。','本作の対戦では努力値育成効果は使用しない。'],
+    'power-bracer':['行動・制約','素早さが半分になる。','本作の対戦では努力値育成効果は使用しない。'],
+    'power-belt':['行動・制約','素早さが半分になる。','本作の対戦では努力値育成効果は使用しない。'],
+    'power-lens':['行動・制約','素早さが半分になる。','本作の対戦では努力値育成効果は使用しない。'],
+    'power-band':['行動・制約','素早さが半分になる。','本作の対戦では努力値育成効果は使用しない。'],
+    'power-anklet':['行動・制約','素早さが半分になる。','本作の対戦では努力値育成効果は使用しない。'],
+    'quick-powder':['専用・フォルム','未変身のメタモンの素早さを2倍にする。'],
+    'metal-powder':['専用・フォルム','未変身のメタモンの防御を上げる。'],
+    'lucky-punch':['専用・フォルム','ラッキーの急所率を上げる。'],
+    'leek':['専用・フォルム','カモネギ系統の急所率を上げる。'],
+    'wellspring-mask':['専用・フォルム','オーガポンを「いどのめん」の姿に変化させ、みずタイプを追加する。'],
+    'hearthflame-mask':['専用・フォルム','オーガポンを「かまどのめん」の姿に変化させ、ほのおタイプを追加する。'],
+    'cornerstone-mask':['専用・フォルム','オーガポンを「いしずえのめん」の姿に変化させ、いわタイプを追加する。'],
+    'sitrus-berry':['きのみ','HPが半分以下になると、最大HPの1/4を回復する。'],
+    'oran-berry':['きのみ','HPが一定以下になると、HPを10回復する。'],
+    'lum-berry':['きのみ','状態異常やこんらんを回復する。','使用時に消費する。'],
+    'chesto-berry':['きのみ','ねむり状態を回復する。','「ねむる」との組み合わせにも使える。'],
+    'cheri-berry':['きのみ','まひ状態を回復する。'],
+    'rawst-berry':['きのみ','やけど状態を回復する。'],
+    'pecha-berry':['きのみ','どく・もうどく状態を回復する。'],
+    'aspear-berry':['きのみ','こおり状態を回復する。'],
+    'persim-berry':['きのみ','こんらん状態を回復する。'],
+    'leppa-berry':['きのみ','PPがなくなった技のPPを回復する。'],
+    'enigma-berry':['きのみ','効果抜群の技を受けると最大HPの1/4を回復する。'],
+    'lansat-berry':['きのみ','HPが少なくなると急所率を上げる。'],
+    'starf-berry':['きのみ','HPが少なくなるといずれかの能力を2段階上げる。'],
+    'micle-berry':['きのみ','HPが少なくなると次の技の命中率を上げる。'],
+    'custap-berry':['きのみ','HPが少なくなると、次の行動で先制しやすくなる。'],
+    'kee-berry':['きのみ','物理技を受けると防御が1段階上がる。'],
+    'maranga-berry':['きのみ','特殊技を受けると特防が1段階上がる。'],
+    'jaboca-berry':['きのみ','物理技を受けると攻撃した相手にダメージを与える。'],
+    'rowap-berry':['きのみ','特殊技を受けると攻撃した相手にダメージを与える。'],
+    'chilan-berry':['きのみ','ノーマルタイプの技を受けると、そのダメージを半減する。'],
+});
+
+function getItemGuideEntry(slug) {
+    const direct = ITEM_GUIDE_DETAILS[slug];
+    if (direct) return { group:direct[0], effect:direct[1], note:direct[2] || '' };
+    if (isMegaStone(slug)) return { group:'メガストーン', effect:'対応するポケモンが、バトル中にメガシンカするための専用石。', note:'対応種族のみ使用可能。メガシンカの使用権を消費する。' };
+    if (isZCrystal(slug)) {
+        const id = slug.slice('z-crystal:'.length);
+        const signature = SIGNATURE_Z_DEFS[id];
+        return signature
+            ? { group:'Zクリスタル',effect:`条件を満たすと「${signature.name}」を使用できる。`,note:'対象ポケモンと元技が必要。Zワザの使用権を消費する。' }
+            : { group:'Zクリスタル',effect:`${TYPE_NAMES[id] || id}タイプの対応技をZワザに変換する。`,note:'同じタイプの技が必要。Zワザの使用権を消費する。' };
+    }
+    if (TYPE_PLATE_ITEMS[slug]) return { group:'専用・フォルム',effect:`${TYPE_NAMES[TYPE_PLATE_ITEMS[slug]]}タイプの技を強化する。`,note:'アルセウスが持つと自身のタイプも変更する。' };
+    if (TYPE_GEM_ITEMS[slug]) return { group:'攻撃強化',effect:`${TYPE_NAMES[TYPE_GEM_ITEMS[slug]]}タイプの攻撃技を1回強化する。`,note:'攻撃時に消費する。' };
+    if (TYPE_BOOST_ITEMS[slug]) return { group:'攻撃強化',effect:`${TYPE_NAMES[TYPE_BOOST_ITEMS[slug]]}タイプの技のダメージを1.2倍にする。` };
+    if (TYPE_MEMORY_ITEMS[slug]) return { group:'専用・フォルム',effect:`シルヴァディのタイプと「マルチアタック」のタイプを${TYPE_NAMES[TYPE_MEMORY_ITEMS[slug]]}に変更する。`,note:'対象種族限定。' };
+    if (TYPE_DRIVE_ITEMS[slug]) return { group:'専用・フォルム',effect:`ゲノセクトの「テクノバスター」を${TYPE_NAMES[TYPE_DRIVE_ITEMS[slug]]}タイプにする。`,note:'対象種族・技限定。' };
+    if (PINCH_HEAL_BERRIES.has(slug)) return { group:'きのみ',effect:'HPが1/4以下になると最大HPの1/3を回復する。', note:'苦手な味の場合、こんらんすることがある。' };
+    if (PINCH_STAT_BERRIES[slug]) {
+        const statNames = { attack:'攻撃',defense:'防御',speed:'素早さ','special-attack':'特攻','special-defense':'特防' };
+        return { group:'きのみ',effect:`HPが少なくなると${statNames[PINCH_STAT_BERRIES[slug]]}が1段階上がる。` };
+    }
+    for (const [type, berry] of Object.entries(RESIST_BERRIES)) {
+        if (berry === slug) return { group:'きのみ', effect:`${TYPE_NAMES[type]}タイプの攻撃を受けたとき、そのダメージを半減する。`,note: type==='normal' ? 'ノーマルタイプは例外的に通常の命中時に発動。' : '原則、効果抜群の攻撃を受けると発動する。' };
+    }
+    return { group:'その他', effect:'ゲーム内のもちものとして登録されています。',note:'この道具の効果の個別説明は未登録です。' };
+}
+
 function renderImplementedItemList() {
     const list = document.getElementById('implemented-items-list');
     const meta = document.getElementById('implemented-items-meta');
     if (!list || !meta) return;
-    const items = Object.entries(ITEM_DEFS)
-        .filter(([slug]) => !isMegaStone(slug))
-        .map(([slug, definition]) => ({ slug, name: definition?.ja || itemName(slug) }))
-        .sort((a, b) => a.name.localeCompare(b.name, 'ja'));
-    meta.textContent = `メガストーンを除く ${items.length} 種類を、抽選・効果処理の対象として登録しています。専用道具・フォルム変化道具・ジュエル・プレートなども含みます。`;
-    list.innerHTML = items.map(item => `<div class="implemented-item-chip">${escapeHTML(item.name)}</div>`).join('');
+    const search = document.getElementById('item-guide-search');
+    const groupSelect = document.getElementById('item-guide-category');
+    const query = (search?.value || '').normalize('NFKC').trim().toLocaleLowerCase('ja');
+    const chosenGroup = groupSelect?.value || 'all';
+    const catalog = Object.entries(ITEM_DEFS).map(([slug, definition]) => {
+        const info = getItemGuideEntry(slug);
+        return { slug, name: definition?.ja || itemName(slug), ...info };
+    }).sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+    const items = catalog.filter(item =>
+        (chosenGroup === 'all' || item.group === chosenGroup) &&
+        (!query || [item.name, item.slug, item.effect, item.note, item.group]
+            .join(' ').normalize('NFKC').toLocaleLowerCase('ja').includes(query))
+    );
+    meta.textContent = `${items.length} / ${catalog.length} 種類を表示中。名称・効果・発動条件で検索できます。`;
+    list.innerHTML = items.length
+        ? items.map(item => `<article class="implemented-item-chip"><div class="item-guide-heading"><strong>${escapeHTML(item.name)}</strong><span class="item-guide-type">${escapeHTML(item.group)}</span></div><p>${escapeHTML(item.effect)}</p>${item.note ? `<small>${escapeHTML(item.note)}</small>` : ''}</article>`).join('')
+        : '<p class="item-guide-empty">条件に一致するもちものがありません。</p>';
 }
+
 function abilityName(slug) {
     if (!slug) return '特性データ未登録';
     return ABILITY_NAMES[slug] || '特性名を取得できませんでした';
@@ -2168,18 +2471,11 @@ function normalizeRestoredPokemon(pk) {
         pk.megaProfile.definition.displayName = 'メガジガルデ';
         pk.megaProfile.apiName = 'zygarde-mega';
     }
-    // 旧チェックポイントでメガ形態の候補配列が未保存でも、原種画像へ巻き戻らないよう再構築する。
-    if (pk.isMega) {
-        const restoredMegaSprites = showdownGen5SpriteUrls(pk.apiName || pk.megaProfile?.apiName);
-        pk.spriteCandidatesFormOnly = true;
-        pk.spriteFormId = pk.megaProfile?.spriteFormId || pk.spriteFormId || null;
-        pk.spriteFrontCandidates = uniqueSpriteUrls([
-            ...restoredMegaSprites.front, ...(pk.megaProfile?.spriteFrontCandidates || []), pk.megaProfile?.spriteF, pk.spriteF
-        ]);
-        pk.spriteBackCandidates = uniqueSpriteUrls([
-            ...restoredMegaSprites.back, ...(pk.megaProfile?.spriteBackCandidates || []), pk.megaProfile?.spriteB, pk.spriteB
-        ]);
-    }
+    // v37: バトル開始／交換チェックポイントでは一時的な姿を復元する。
+    v37RestoreTransientAppearance(pk);
+    // v34: 古い保存データの画像候補は捨て、現在の姿の識別子から再生成。
+    if(pk.isMega&&pk.megaProfile)v34SetProfileSprite(pk,pk.megaProfile);
+    delete pk.spriteVisualOverride;
     ensurePokemonTypeIntegrity(pk, 'checkpoint-restore');
     ensurePokemonSpriteCandidates(pk);
     for (const move of pk.moves || []) {
@@ -2486,8 +2782,9 @@ async function prepareStanceChangeProfile(pokemon) {
         apiName: shieldData?.name || AEGISLASH_STANCE_FALLBACK.shield.apiName,
         types: resolvePokemonTypes(shieldData, ['steel', 'ghost']),
         baseStats: Object.keys(shieldStats).length ? shieldStats : { ...AEGISLASH_STANCE_FALLBACK.shield.baseStats },
-        spriteF: spriteCandidatesFromApi(shieldData).front[0] || pokemon.spriteF,
-        spriteB: spriteCandidatesFromApi(shieldData).back[0] || pokemon.spriteB,
+        spriteFormId: shieldData?.id || 681,
+        spriteF: spriteCandidatesFromApi(shieldData).front[0] || '',
+        spriteB: spriteCandidatesFromApi(shieldData).back[0] || '',
         weight: shieldData?.weight || pokemon.weight
     };
     const bladeProfile = {
@@ -2495,8 +2792,9 @@ async function prepareStanceChangeProfile(pokemon) {
         apiName: bladeData?.name || AEGISLASH_STANCE_FALLBACK.blade.apiName,
         types: resolvePokemonTypes(bladeData, ['steel', 'ghost']),
         baseStats: Object.keys(bladeStats).length ? bladeStats : { ...AEGISLASH_STANCE_FALLBACK.blade.baseStats },
-        spriteF: spriteCandidatesFromApi(bladeData).front[0] || pokemon.spriteF,
-        spriteB: spriteCandidatesFromApi(bladeData).back[0] || pokemon.spriteB,
+        spriteFormId: bladeData?.id || null,
+        spriteF: spriteCandidatesFromApi(bladeData).front[0] || '',
+        spriteB: spriteCandidatesFromApi(bladeData).back[0] || '',
         weight: bladeData?.weight || pokemon.weight
     };
     pokemon.stanceProfile = { shield: shieldProfile, blade: bladeProfile };
@@ -2508,8 +2806,7 @@ async function prepareStanceChangeProfile(pokemon) {
     pokemon.originalTypes = [...pokemon.types];
     pokemon.battleBaseTypes = [...pokemon.types];
     pokemon.baseStats = { ...shieldProfile.baseStats };
-    pokemon.spriteF = shieldProfile.spriteF;
-    pokemon.spriteB = shieldProfile.spriteB;
+    v34SetProfileSprite(pokemon,shieldProfile);
     pokemon.weight = shieldProfile.weight;
     const currentHp = pokemon.stats.hp;
     const currentMaxHp = pokemon.stats.maxHp;
@@ -2528,9 +2825,7 @@ function applyStanceForm(pk, form, isPlayer = null, announce = true) {
     pk.apiName = profile.apiName;
     pk.types = normalizeTypeList(profile.types, pk.battleBaseTypes, profile.apiName);
     pk.baseStats = { ...profile.baseStats };
-    pk.spriteF = profile.spriteF || pk.spriteF;
-    pk.spriteB = profile.spriteB || pk.spriteB;
-    ensurePokemonSpriteCandidates(pk);
+    v34SetProfileSprite(pk,profile);
     pk.weight = profile.weight || pk.weight;
     pk.stats = calculateStatsFromBase(pk.baseStats, pk);
     pk.stats.hp = currentHp;
@@ -2542,7 +2837,7 @@ function applyStanceForm(pk, form, isPlayer = null, announce = true) {
             : `🛡️ ${escapeHTML(pk.name)} は バトルスイッチ でシールドフォルムに戻った！`);
     }
     const resolvedIsPlayer = isPlayer ?? (State.playerTeam?.[State.activePlayerIdx] === pk);
-    const image = document.getElementById(resolvedIsPlayer ? 'player-img' : 'enemy-img');
+    const image = v37ActiveFormImage(pk);
     image?.classList.remove('stance-flash');
     void image?.offsetWidth;
     image?.classList.add('stance-flash');
@@ -2587,8 +2882,9 @@ async function prepareIceFaceProfile(pokemon) {
             apiName: data?.name || fallback.apiName,
             types: resolvePokemonTypes(data, ['ice']),
             baseStats: Object.keys(stats).length ? stats : { ...fallback.baseStats },
-            spriteF: spriteCandidatesFromApi(data).front[0] || pokemon.spriteF,
-            spriteB: spriteCandidatesFromApi(data).back[0] || pokemon.spriteB,
+            spriteFormId: data?.id || CRITICAL_SPRITE_DEX_IDS[fallback.apiName] || null,
+            spriteF: spriteCandidatesFromApi(data).front[0] || '',
+            spriteB: spriteCandidatesFromApi(data).back[0] || '',
             weight: data?.weight || pokemon.weight
         };
     };
@@ -2610,9 +2906,7 @@ function applyIceFaceForm(pk, form, isPlayer = null, announce = true, force = fa
     pk.originalTypes = [...pk.types];
     pk.battleBaseTypes = [...pk.types];
     pk.baseStats = { ...profile.baseStats };
-    pk.spriteF = profile.spriteF || pk.spriteF;
-    pk.spriteB = profile.spriteB || pk.spriteB;
-    ensurePokemonSpriteCandidates(pk);
+    v34SetProfileSprite(pk,profile);
     pk.weight = profile.weight || pk.weight;
     if (profile.ability) pk.ability = profile.ability;
     pk.stats = calculateStatsFromBase(pk.baseStats, pk);
@@ -2625,7 +2919,7 @@ function applyIceFaceForm(pk, form, isPlayer = null, announce = true, force = fa
             : `❄️ ${escapeHTML(pk.name)} の アイスフェイス が元に戻った！`);
     }
     const resolvedIsPlayer = isPlayer ?? (State.playerTeam?.[State.activePlayerIdx] === pk);
-    const image = document.getElementById(resolvedIsPlayer ? 'player-img' : 'enemy-img');
+    const image = v37ActiveFormImage(pk);
     image?.classList.remove('stance-flash');
     void image?.offsetWidth;
     image?.classList.add('stance-flash');
@@ -2693,6 +2987,7 @@ async function prepareShieldsDownProfile(pokemon) {
         const colorName = MINIOR_CORE_COLORS[color] || MINIOR_CORE_COLORS.red;
         return {
             id: data?.id || fallbackId,
+            spriteFormId: data?.id || fallbackId,
             name: form === 'meteor' ? `メテノ（${colorName}のりゅうせいのすがた）` : `メテノ（${colorName}のコア）`,
             apiName: data?.name || (form === 'meteor' ? meteorSlug : coreSlug),
             types: resolvePokemonTypes(data, ['rock', 'flying']),
@@ -2729,12 +3024,7 @@ function applyShieldsDownForm(pk, form, isPlayer = null, announce = true, force 
     pk.originalTypes = [...pk.types];
     pk.battleBaseTypes = [...pk.types];
     pk.baseStats = { ...profile.baseStats };
-    pk.spriteFormId = profile.id || pk.id;
-    pk.spriteF = profile.spriteF || pk.spriteF;
-    pk.spriteB = profile.spriteB || '';
-    pk.spriteFrontCandidates = uniqueSpriteUrls([profile.spriteF, ...(profile.spriteFrontCandidates || [])]);
-    pk.spriteBackCandidates = uniqueSpriteUrls([profile.spriteB, ...(profile.spriteBackCandidates || [])]);
-    ensurePokemonSpriteCandidates(pk);
+    v34SetProfileSprite(pk,profile);
     pk.weight = profile.weight || pk.weight;
     pk.stats = calculateStatsFromBase(pk.baseStats, pk);
     pk.stats.hp = currentHp;
@@ -2747,7 +3037,7 @@ function applyShieldsDownForm(pk, form, isPlayer = null, announce = true, force 
             : `🛡️ ${escapeHTML(pk.name)} の リミットシールド！ 流星の姿になった！`);
     }
     const resolvedIsPlayer = isPlayer ?? isPlayerPokemon(pk);
-    const image = document.getElementById(resolvedIsPlayer ? 'player-img' : 'enemy-img');
+    const image = v37ActiveFormImage(pk);
     image?.classList.remove('stance-flash');
     void image?.offsetWidth;
     image?.classList.add('stance-flash');
@@ -2796,6 +3086,7 @@ async function prepareZeroToHeroProfile(pokemon) {
         const candidates = spriteCandidatesFromApi(data || { id: fallback.id, sprites: {} });
         return {
             id: data?.id || fallback.id,
+            spriteFormId: data?.id || fallback.id,
             name: fallback.name,
             apiName: data?.name || fallback.apiName,
             types: resolvePokemonTypes(data, ['water']),
@@ -2828,12 +3119,7 @@ function applyPalafinForm(pk, form, isPlayer = null, announce = true, force = fa
     pk.originalTypes = [...pk.types];
     pk.battleBaseTypes = [...pk.types];
     pk.baseStats = { ...profile.baseStats };
-    pk.spriteFormId = profile.id || pk.id;
-    pk.spriteF = profile.spriteF || pk.spriteF;
-    pk.spriteB = profile.spriteB || pk.spriteB;
-    pk.spriteFrontCandidates = uniqueSpriteUrls([profile.spriteF, ...(profile.spriteFrontCandidates || [])]);
-    pk.spriteBackCandidates = uniqueSpriteUrls([profile.spriteB, ...(profile.spriteBackCandidates || [])]);
-    ensurePokemonSpriteCandidates(pk);
+    v34SetProfileSprite(pk,profile);
     pk.weight = profile.weight || pk.weight;
     pk.stats = calculateStatsFromBase(pk.baseStats, pk);
     pk.stats.hp = currentHp;
@@ -2846,7 +3132,7 @@ function applyPalafinForm(pk, form, isPlayer = null, announce = true, force = fa
     }
     if (refreshUI) {
         const resolvedIsPlayer = isPlayer ?? isPlayerPokemon(pk);
-        const image = document.getElementById(resolvedIsPlayer ? 'player-img' : 'enemy-img');
+        const image = v37ActiveFormImage(pk);
         image?.classList.remove('stance-flash');
         void image?.offsetWidth;
         image?.classList.add('stance-flash');
@@ -2875,14 +3161,15 @@ function makeFallbackFormProfile(pokemon, fallback = {}) {
     const showdown = showdownGen5SpriteUrls(apiName);
     return {
         id: fallback.id || pokemon.id,
+        spriteFormId: fallback.id || CRITICAL_SPRITE_DEX_IDS[apiName] || (pokemon.spriteIdentity?.slug===apiName?pokemon.spriteIdentity.id:null),
         name: fallback.name || pokemon.name,
         apiName,
         types: normalizeTypeList(fallback.types || pokemon.types, pokemon.types, apiName),
         baseStats: { ...(fallback.baseStats || pokemon.baseStats) },
-        spriteF: showdown.front[0] || pokemon.spriteF,
-        spriteB: showdown.back[0] || pokemon.spriteB,
-        spriteFrontCandidates: uniqueSpriteUrls([...showdown.front, ...(pokemon.spriteFrontCandidates || []), pokemon.spriteF]),
-        spriteBackCandidates: uniqueSpriteUrls([...showdown.back, ...(pokemon.spriteBackCandidates || []), pokemon.spriteB]),
+        spriteF: showdown.front[0] || '',
+        spriteB: showdown.back[0] || '',
+        spriteFrontCandidates: showdown.front,
+        spriteBackCandidates: showdown.back,
         weight: fallback.weight || pokemon.weight,
         ability: fallback.ability || null
     };
@@ -2897,6 +3184,7 @@ async function loadBattleFormProfile(pokemon, apiSlug, fallback = {}) {
     return {
         ...base,
         id: data?.id || base.id,
+        spriteFormId: data?.id || base.spriteFormId || null,
         apiName: data?.name || base.apiName,
         types: resolvePokemonTypes(data, fallback.types || base.types),
         baseStats: Object.keys(stats).length ? stats : base.baseStats,
@@ -2918,12 +3206,7 @@ function applyAbilityFormProfile(pk, profileMap, stateProperty, form, options = 
     pk.originalTypes = [...pk.types];
     pk.battleBaseTypes = [...pk.types];
     pk.baseStats = { ...profile.baseStats };
-    pk.spriteFormId = profile.id || pk.id;
-    pk.spriteF = profile.spriteF || pk.spriteF;
-    pk.spriteB = profile.spriteB || pk.spriteB;
-    pk.spriteFrontCandidates = uniqueSpriteUrls([profile.spriteF, ...(profile.spriteFrontCandidates || [])]);
-    pk.spriteBackCandidates = uniqueSpriteUrls([profile.spriteB, ...(profile.spriteBackCandidates || [])]);
-    ensurePokemonSpriteCandidates(pk);
+    v34SetProfileSprite(pk,profile);
     pk.weight = profile.weight || pk.weight;
     if (profile.ability) pk.ability = profile.ability;
     pk.stats = calculateStatsFromBase(pk.baseStats, pk);
@@ -2938,7 +3221,7 @@ function applyAbilityFormProfile(pk, profileMap, stateProperty, form, options = 
     if (options.message) logMsg(options.message(pk, form));
     if (options.refreshUI !== false) {
         const isPlayer = options.isPlayer ?? isPlayerPokemon(pk);
-        const image = document.getElementById(isPlayer ? 'player-img' : 'enemy-img');
+        const image = v37ActiveFormImage(pk);
         image?.classList.remove('stance-flash');
         void image?.offsetWidth;
         image?.classList.add('stance-flash');
@@ -3093,7 +3376,7 @@ function triggerGulpMissileOnHit(defender, attacker) {
     if (!defender?.gulpMissileProfile || !['gulping','gorging'].includes(form) || !hasAbility(defender, 'gulp-missile')) return false;
     applyAbilityFormProfile(defender, defender.gulpMissileProfile, 'gulpMissileForm', 'normal', { force:true, refreshUI:false });
     if (attacker?.stats.hp > 0) {
-        const amount = Math.max(1, Math.floor(attacker.stats.maxHp / 4));
+        const amount = Math.max(1, Math.floor(effectMaxHp(attacker) / 4));
         if (hasAbility(attacker, 'magic-guard')) logMsg(`✨ ${escapeHTML(attacker.name)} は マジックガード で うのミサイル のダメージを防いだ！`);
         else {
             attacker.stats.hp = Math.max(0, attacker.stats.hp - Math.min(attacker.stats.hp, amount));
@@ -3156,7 +3439,7 @@ function refreshWeatherDependentForms(announce = true) {
 }
 const HP_FORM_EVENT_POLICY = Object.freeze({
     'zen-mode': new Set([FORM_EVENT.BATTLE_START, FORM_EVENT.END_OF_TURN]),
-    'schooling': new Set([FORM_EVENT.BATTLE_START, FORM_EVENT.END_OF_TURN]),
+    'schooling': new Set([FORM_EVENT.BATTLE_START, FORM_EVENT.ON_ENTRY, FORM_EVENT.END_OF_TURN]),
     'power-construct': new Set([FORM_EVENT.END_OF_TURN])
 });
 function hpFormEventAllowed(pk, event) {
@@ -3193,8 +3476,9 @@ async function prepareDisguiseProfile(pokemon) {
     const makeProfile = (data, fallback) => ({
         name: fallback.name,
         apiName: data?.name || fallback.apiName,
-        spriteF: spriteCandidatesFromApi(data).front[0] || pokemon.spriteF,
-        spriteB: spriteCandidatesFromApi(data).back[0] || pokemon.spriteB
+        spriteFormId: data?.id || CRITICAL_SPRITE_DEX_IDS[fallback.apiName] || null,
+            spriteF: spriteCandidatesFromApi(data).front[0] || '',
+        spriteB: spriteCandidatesFromApi(data).back[0] || ''
     });
     pokemon.disguiseProfile = {
         disguised: makeProfile(disguisedData, MIMIKYU_FORM_FALLBACK.disguised),
@@ -3207,9 +3491,7 @@ function applyDisguiseForm(pk, form, isPlayer = null, announce = true, force = f
     if (!profile || (!force && pk.disguiseForm === form) || !hasAbility(pk, 'disguise')) return false;
     pk.name = profile.name;
     pk.apiName = profile.apiName;
-    pk.spriteF = profile.spriteF || pk.spriteF;
-    pk.spriteB = profile.spriteB || pk.spriteB;
-    ensurePokemonSpriteCandidates(pk);
+    v34SetProfileSprite(pk,profile);
     pk.disguiseForm = form;
     if (announce) logMsg(form === 'busted'
         ? `🎭 ${escapeHTML(pk.name)} の ばけのかわ がはがれた！`
@@ -3226,7 +3508,7 @@ function tryDisguiseBlock(def, atk, move, isPlayer) {
     if (!def?.disguiseProfile || def.disguiseForm !== 'disguised' || !isDamagingMove(move) || (def.volatile?.substitute || 0) > 0) return false;
     if (!hasEffectiveAbility(def, 'disguise', atk)) return false;
     applyDisguiseForm(def, 'busted', !isPlayer, true);
-    const recoil = Math.max(1, Math.floor(def.stats.maxHp / 8));
+    const recoil = Math.max(1, Math.floor(effectMaxHp(def) / 8));
     def.stats.hp = Math.max(0, def.stats.hp - recoil);
     logMsg(`🎭 ${escapeHTML(def.name)} の ばけのかわ！ 最初の攻撃ダメージを無効化し、体力を${recoil}失った！`);
     return true;
@@ -3258,11 +3540,8 @@ async function prepareMegaProfile(pokemon) {
     const verifiedMegaDimension = definition.dlc === 'mega-dimension' && Boolean(definition.stats);
     const showdownMegaSprites = showdownGen5SpriteUrls(definition.spriteSlug || definition.apiSlug);
     const apiSpriteCandidates = spriteCandidatesFromApi(apiData);
-    // 画像がまだ配布されていない新メガは通常姿を最後のフォールバックに使い、空画像にしない。
-    const megaFrontCandidates = uniqueSpriteUrls([...showdownMegaSprites.front, ...apiSpriteCandidates.front,
-        ...(verifiedMegaDimension ? (pokemon.spriteFrontCandidates || []) : [])]);
-    const megaBackCandidates = uniqueSpriteUrls([...showdownMegaSprites.back, ...apiSpriteCandidates.back,
-        ...(verifiedMegaDimension ? (pokemon.spriteBackCandidates || []) : [])]);
+    const megaFrontCandidates = uniqueSpriteUrls([...showdownMegaSprites.front, ...apiSpriteCandidates.front]);
+    const megaBackCandidates = uniqueSpriteUrls([...showdownMegaSprites.back, ...apiSpriteCandidates.back]);
     const hasApiStats = Object.keys(apiStats).length > 0;
     const usesDeclaredCompatibilityStats = !hasApiStats && Boolean(definition.stats);
     const dataStatus = verifiedMegaDimension ? MEGA_DATA_STATUS.COMMUNITY : (hasApiStats
@@ -3303,6 +3582,7 @@ async function applyMegaEvolution(pk, isPlayer) {
 
     pk.baseSnapshot = pk.baseSnapshot || {
         name: pk.name, apiName: pk.apiName, types: [...pk.types], ability: pk.ability, spriteF: pk.spriteF, spriteB: pk.spriteB,
+        spriteIdentity: {...v34CurrentIdentity(pk)},
         spriteFormId: pk.spriteFormId || null,
         spriteCandidatesFormOnly: Boolean(pk.spriteCandidatesFormOnly),
         spriteFrontCandidates: [...(pk.spriteFrontCandidates || [])],
@@ -3316,13 +3596,7 @@ async function applyMegaEvolution(pk, isPlayer) {
     pk.apiName = profile.apiName;
     pk.types = normalizeTypeList(profile.types, pk.battleBaseTypes, profile.apiName);
     pk.ability = profile.ability;
-    pk.spriteFormId = profile.spriteFormId || null;
-    pk.spriteCandidatesFormOnly = true;
-    pk.spriteFrontCandidates = [...(profile.spriteFrontCandidates || [])];
-    pk.spriteBackCandidates = [...(profile.spriteBackCandidates || [])];
-    pk.spriteF = profile.spriteF || POKEMON_IMAGE_PLACEHOLDER;
-    pk.spriteB = profile.spriteB || '';
-    ensurePokemonSpriteCandidates(pk);
+    v34SetProfileSprite(pk,profile);
     pk.baseStats = { ...profile.baseStats };
     pk.weight = profile.weight;
     const hp = pk.stats.hp;
@@ -3335,7 +3609,7 @@ async function applyMegaEvolution(pk, isPlayer) {
     markSpecialUsed(pk,isPlayer,'mega');
 
     // 他の戦闘中フォームチェンジと同じ軽量な表示更新を使う。
-    const image = document.getElementById(isPlayer ? 'player-img' : 'enemy-img');
+    const image = v37ActiveFormImage(pk);
     if (image) image.dataset.spriteKey = '';
     image?.classList.remove('stance-flash');
     void image?.offsetWidth;
@@ -3362,7 +3636,7 @@ function revertMegaEvolution(pk) {
     pk.spriteFrontCandidates = [...(snap.spriteFrontCandidates || [])];
     pk.spriteBackCandidates = [...(snap.spriteBackCandidates || [])];
     pk.spriteF = snap.spriteF; pk.spriteB = snap.spriteB; pk.baseStats = { ...snap.baseStats }; pk.weight = snap.weight;
-    ensurePokemonSpriteCandidates(pk);
+    v34RestoreSprite(pk,snap);
     pk.stats = { ...snap.stats, hp: Math.min(hp, snap.stats.maxHp), maxHp: snap.stats.maxHp };
     pk.isMega = false; pk.megaPending = false; pk.baseSnapshot = null;
 }
@@ -4077,27 +4351,58 @@ function zBasePower(base) {
     if(n<=95)return 175;if(n<=100)return 180;if(n<=110)return 185;if(n<=125)return 190;
     if(n<=130)return 195;return 200;
 }
+// v33: ダイマックスの割合処理は変身前の最大HP、発動しきい値は現在の最大HP。
+function effectMaxHp(pk){return pk?.isDynamaxed ? Math.max(1,pk.dynamaxBaseMaxHp||Math.ceil(pk.stats.maxHp/2)) : pk.stats.maxHp;}
+const V33_WEIGHT_MOVES=new Set(['low-kick','grass-knot','heavy-slam','heat-crash']);
+const V33_ANTI_MAX_MOVES=new Set(['dynamax-cannon','behemoth-blade','behemoth-bash']);
+const V33_MAX_BLOCKED_STATUS=new Set(['disable','encore','torment','instruct','skill-swap','entrainment']);
+function maxDamageImmune(def,move){return Boolean(def?.isDynamaxed&&!move?.isMaxMove&&!move?.isZMove&&(OHKO_MOVES.has(move.origName)||V33_WEIGHT_MOVES.has(move.origName)));}
+// 剣盾の元技別例外。固定・変動威力・連続技をその場の実効威力で換算しない。
+const V33_MAX_POWER_OVERRIDES=Object.freeze({
+    'guillotine':130,'horn-drill':130,'fissure':130,'sheer-cold':130,
+    'low-kick':100,'grass-knot':130,'heavy-slam':130,'heat-crash':130,
+    'counter':75,'seismic-toss':75,'night-shade':100,'mirror-coat':100,'metal-burst':100,
+    'super-fang':100,'natures-madness':100,'endeavor':130,'final-gambit':100,
+    'flail':130,'reversal':100,'gyro-ball':130,'electro-ball':130,'crush-grip':140,
+    'beat-up':100,'present':100,'spit-up':100,'fling':100,'stored-power':130,'power-trip':130,
+    'pin-missile':130,'bullet-seed':130,'icicle-spear':130,'bone-rush':130,'rock-blast':130,'tail-slap':130,'scale-shot':130,
+    'double-kick':80,'triple-kick':80,'double-hit':120,'dual-chop':130,'gear-grind':130,'dual-wingbeat':130,
+    'double-iron-bash':140,'dragon-darts':130,'triple-axel':140,'surging-strikes':130,'water-shuriken':90,
+    'weather-ball':130,'terrain-pulse':130,'rising-voltage':140,'dynamax-cannon':140,'multi-attack':95,
+    'eruption':150,'water-spout':150,'dragon-energy':150,'grassy-glide':120,'wicked-blow':130,
+    'glacial-lance':140,'luster-purge':120,'mist-ball':120,'struggle':1
+});
+function maxPowerForMove(move){
+    if(Object.prototype.hasOwnProperty.call(V33_MAX_POWER_OVERRIDES,move.origName))return V33_MAX_POWER_OVERRIDES[move.origName];
+    // 第9世代以降の技には公式の最大技威力がないため、元の威力から互換換算する。
+    return maxBasePower(move.power||60,move.type);
+}
 function maxBasePower(base, type) {
     const n=Math.max(1,Number(base)||1);
-    if(['fighting','poison'].includes(type))return n<45?70:n<65?75:n<75?80:n<85?85:n<95?90:n<105?95:100;
+    if(['fighting','poison'].includes(type))return n<=40?70:n<=50?75:n<=60?80:n<=70?85:n<=100?90:n<=140?95:100;
     if(n<=40)return 90;if(n<=50)return 100;if(n<=60)return 110;if(n<=70)return 120;
     if(n<=100)return 130;if(n<=140)return 140;return 150;
 }
 function transformedSpecialMove(pk,move) {
     if(!pk||!move||move.isMaxMove||move.isZMove||move.origName==='__recharge__')return move;
     const type=effectiveMoveType(pk,move),source=move.sourceMove||move;
-    if(pk.isDynamaxed) {
+    if(pk.isDynamaxed && move.origName!=='struggle') {
         const status=move.category==='status';
         const gmax=!status?getGigantamaxDefinition(pk):null;
         const unique=gmax?.type===type?gmax:null;
         return {...move,sourceMove:source,origName:status?'__max-guard__':(unique?`__gmax-${unique.effect}__`:`__max-${type}__`),
-            name:status?'ダイウォール':(unique?.name||MAX_MOVE_NAMES[type]||'ダイアタック'),type,
+            name:status?'ダイウォール':(unique?.name||MAX_MOVE_NAMES[type]||'ダイアタック'),type:status?'normal':type,
             gmaxEffect:unique?.effect||null,isGigantamaxMove:Boolean(unique),ignoreDefenderAbilities:Boolean(unique?.bypassAbility),gmaxBypassGuard:Boolean(unique?.bypassGuard),
-            category:status?'status':move.category,power:status?0:(unique?.fixedPower||maxBasePower(expectedVariablePower(pk,activeOpponentOf(pk),move,isPlayerPokemon(pk))||move.power,type)),
+            category:status?'status':move.category,power:status?0:(unique?.fixedPower||maxPowerForMove(source)),
             // 全ダイマックス攻撃技は元技がじしん/なみのり等でも相手1体を対象とする。
             accuracy:null,priority:status?4:0,target:status?'user':'selected-pokemon',
             maxHits:1,minHits:1,critRate:0,statChanges:[],ailmentChance:0,statChance:0,flinchChance:0,
-            isMaxMove:true,isMaxGuard:status,flags:{},requiresRecharge:false};
+            isMaxMove:true,isMaxGuard:status,flags:[],requiresRecharge:false,
+            // 元技の効果や溜め・反動・接触判定を最大技に引き継がない。PP参照だけは元技。
+            effect:'none',metaCategory:status?'unique':'damage',effectChance:0,drain:0,healing:0,minTurns:0,maxTurns:0,
+            isChargeSetup:false,isChargeRelease:false,usePowerHerb:false,chargeSkipReason:null,
+            isRolloutContinuation:false,isRampageContinuation:false,forceCritical:false,priorityOverride:undefined,
+            runtimePower:undefined,runtimeDoubleSpread:false};
     }
     if(specialPending(pk)==='zmove'&&isZEligibleMove(pk,move)){
         const unique=getSignatureZDefinition(pk,move);
@@ -4120,8 +4425,10 @@ function activateDynamax(pk,isPlayer) {
     if(!canDynamax(pk,isPlayer)||!markSpecialUsed(pk,isPlayer,'dynamax'))return false;
     pk.dynamaxBaseMaxHp=Math.max(1,pk.stats.maxHp);pk.isDynamaxed=true;pk.dynamaxTurns=3;
     pk.isGigantamax=Boolean(getGigantamaxDefinition(pk));
-    pk.stats.maxHp*=2;pk.stats.hp=Math.min(pk.stats.maxHp,Math.ceil(pk.stats.hp*2));
-    pk.lockedMove=null;clearChargeState(pk);clearRolloutState(pk);clearRampageState(pk);
+    if(pk.speciesKey!=='shedinja'&&pk.stats.maxHp!==1){pk.stats.maxHp*=2;pk.stats.hp=Math.min(pk.stats.maxHp,Math.ceil(pk.stats.hp*2));}
+    pk.volatile.substitute=0;pk.volatile.flinch=false;pk.volatile.torment=0;
+    pk.volatile.encoreMove=null;pk.volatile.encoreTurns=0;
+    clearChargeState(pk);clearRolloutState(pk);clearRampageState(pk);
     logMsg(pk.isGigantamax
         ? `🟣 <b>${escapeHTML(pk.name)}</b> がキョダイマックス！ 専用技が解禁された！`
         : `🔴 <b>${escapeHTML(pk.name)}</b> がダイマックス！ 体力が倍になり、3ターンの勝負が始まった！`);
@@ -4226,7 +4533,7 @@ function applyGigantamaxMoveEffect(atk,def,move,isPlayer){
  case'cuddle':for(const pk of foes)if(pk.gender&&atk.gender&&pk.gender!==atk.gender&&pk.gender!=='genderless'&&atk.gender!=='genderless')pk.volatile.infatuatedBy=atk;break;
  case'replenish':for(const pk of own)if(!pk.item&&pk.volatile?.lastConsumedItem?.endsWith('-berry')&&Math.random()<.5){pk.item=pk.volatile.lastConsumedItem;logMsg(`🍇 ${escapeHTML(pk.name)} のきのみが戻ってきた！`);}break;
  case'malodor':allStatus('psn');break;
- case'meltdown':for(const pk of foes)pk.volatile.torment=3;break;
+ case'meltdown':for(const pk of foes)if(!pk.isDynamaxed)pk.volatile.torment=3;break;
  case'wind-rage':{
    const enemy=sideField(!isPlayer);for(const key of ['reflect','lightScreen','auroraVeil','rocks','spikes','toxicSpikes','stickyWeb','steelSurge'])enemy[key]=typeof enemy[key]==='boolean'?false:0;
    const self=sideField(isPlayer);for(const key of ['rocks','spikes','toxicSpikes','stickyWeb','steelSurge'])self[key]=typeof self[key]==='boolean'?false:0;
@@ -4236,11 +4543,15 @@ function applyGigantamaxMoveEffect(atk,def,move,isPlayer){
  case'stonesurge':sideField(!isPlayer).rocks=true;logMsg('🪨 相手の場にステルスロックが展開された！');break;
  case'tartness':for(const pk of foes)changeStat(pk,'evasion',-1,atk);break;
  case'sweetness':for(const pk of own){pk.status='none';pk.statusTurns=0;pk.toxicCounter=0;pk.volatile.nightmare=false;}break;
- case'sandblast':case'centiferno':def.volatile.trapped=Math.max(def.volatile.trapped||0,4);def.volatile.trappedBy=atk;break;
+ case'sandblast':case'centiferno':for(const pk of foes){
+   if(pk.volatile.trapped>0)continue;
+   pk.volatile.trapped=hasItem(atk,'grip-claw')?7:4+Math.floor(Math.random()*2);
+   pk.volatile.trappedBy=atk;pk.volatile.gmaxBinding=true;
+ }break;
  case'stun-shock':for(const pk of foes)applyMajorStatus(pk,Math.random()<.5?'par':'psn',atk);break;
  case'smite':for(const pk of foes)v20ApplyConfusion(pk);break;
  case'snooze':if(Math.random()<.5)def.volatile.drowsy=2;break;
- case'finale':for(const pk of own)healPokemon(pk,Math.max(1,Math.floor(pk.stats.maxHp/6)),`${pk.name} はキョダイダンエンで回復！`);break;
+ case'finale':for(const pk of own)healPokemon(pk,Math.max(1,Math.floor(effectMaxHp(pk)/6)),`${pk.name} はキョダイダンエンで回復！`);break;
  case'steelsurge':sideField(!isPlayer).steelSurge=true;logMsg('🔩 相手側に鋼のトゲが散らばった！');break;
  case'depletion':for(const pk of foes){const prev=pk.moves?.find(m=>m.origName===pk.lastMove);if(prev&&Number.isFinite(prev.pp))prev.pp=Math.max(0,prev.pp-2);}break;
  case'drum-solo':case'fireball':case'hydrosnipe':case'one-blow':case'rapid-flow':break;
@@ -4263,7 +4574,7 @@ function v20EndTurnGmaxEffects(){
    if(!residual||residual.turns<=0)continue;
    for(const pk of v20ActiveSidePokemon(isPlayer)){
      if(pk.types?.includes(residual.type)||hasAbility(pk,'magic-guard'))continue;
-     const d=Math.min(pk.stats.hp,Math.max(1,Math.floor(pk.stats.maxHp/6)));
+     const d=Math.min(pk.stats.hp,Math.max(1,Math.floor(effectMaxHp(pk)/6)));
      pk.stats.hp-=d;logMsg(`🔥 ${escapeHTML(pk.name)} は キョダイマックス技 の継続ダメージ！ (${d})`);
    }
    if(--residual.turns<=0)side.gmaxResidual=null;
@@ -4466,6 +4777,8 @@ async function applyHeldFormItem(pokemon, options = {}) {
             name: pokemon.name, baseName: pokemon.baseName, apiName: pokemon.apiName,
             types: [...pokemon.types], battleBaseTypes: [...(pokemon.battleBaseTypes || pokemon.types)],
             ability: pokemon.ability, origAbility: pokemon.origAbility,
+            spriteIdentity: {...v34CurrentIdentity(pokemon)},
+            spriteFormId: pokemon.spriteIdentity?.id || null,
             spriteF: pokemon.spriteF, spriteB: pokemon.spriteB,
             spriteFrontCandidates: [...(pokemon.spriteFrontCandidates || [])],
             spriteBackCandidates: [...(pokemon.spriteBackCandidates || [])],
@@ -4485,11 +4798,7 @@ async function applyHeldFormItem(pokemon, options = {}) {
     pokemon.types = resolvePokemonTypes(apiData, definition.types);
     pokemon.baseStats = Object.keys(apiStats).length ? apiStats : { ...definition.stats };
     pokemon.ability = abilityEntry?.name || definition.ability || pokemon.ability;
-    const formSprites = spriteCandidatesFromApi(apiData || { id: definition.id || pokemon.id, name: definition.apiSlug, sprites: {} });
-    pokemon.spriteFrontCandidates = uniqueSpriteUrls([...formSprites.front, ...(pokemon.spriteFrontCandidates || [])]);
-    pokemon.spriteBackCandidates = uniqueSpriteUrls([...formSprites.back, ...(pokemon.spriteBackCandidates || [])]);
-    pokemon.spriteF = pokemon.spriteFrontCandidates[0] || pokemon.spriteF;
-    pokemon.spriteB = pokemon.spriteBackCandidates[0] || pokemon.spriteB;
+    v34SetProfileSprite(pokemon,{apiName:definition.apiSlug,spriteFormId:apiData?.id||definition.id||null});
     pokemon.weight = apiData?.weight || pokemon.weight;
     const recalculated = calculateStatsFromBase(pokemon.baseStats, pokemon);
     recalculated.hp = Math.max(1, Math.min(recalculated.maxHp, Math.round(recalculated.maxHp * oldHp / oldMaxHp)));
@@ -4523,7 +4832,7 @@ function revertEntryForm(pokemon) {
     pokemon.stats = recalculated;
     pokemon.heldForm = null;
     pokemon.heldFormBaseSnapshot = null;
-    ensurePokemonSpriteCandidates(pokemon);
+    v34RestoreSprite(pokemon,snapshot);
     return true;
 }
 // 旧名を残し、既存セーブや周辺処理との互換性を維持する。
@@ -4579,6 +4888,7 @@ async function buildPokemon(apiData) {
         spriteF: spriteCandidates.front[0] || POKEMON_IMAGE_PLACEHOLDER,
         spriteB: spriteCandidates.back[0] || '',
         spriteFormId: null,
+        spriteIdentity: v34Identity(apiData.name,apiData.id, null),
         spriteFrontCandidates: spriteCandidates.front,
         spriteBackCandidates: spriteCandidates.back, types: [...resolvedTypes],
         originalTypes: [...resolvedTypes], weight: apiData.weight || 1,
@@ -4595,6 +4905,7 @@ async function buildPokemon(apiData) {
         itemState: { metronomeMove: null, metronomeCount: 0 },
         volatile: { flinch: false, confused: 0, infatuatedBy: null, taunt: 0, trapped: 0, trappedBy: null, ingrain: false, seeded: false, nightmare: false, saltCure: false, protecting: false, protectMove: null, protectChain: 0, chargingMove: null, semiInvulnerable: false, mustRecharge: false, rampageMove: null, rampageTurns: 0, rampageTotal: 0, rolloutMove: null, rolloutHits: 0, rolloutMax: 5, substitute: 0, perish: 0, micle: false, focusEnergy: 0, flashFire: false, disabledMove: null, disableTurns: 0, faintEventProcessed: false, lastHitCritical: false, pendingItemSwitch: null }
     };
+    pokemon.spriteIdentity.gender=pokemon.gender;
     await prepareStanceChangeProfile(pokemon);
     await prepareIceFaceProfile(pokemon);
     await prepareShieldsDownProfile(pokemon);
@@ -4701,6 +5012,8 @@ function createCardDOM(pokemon, onClick) {
 }
 
 function resetPokemonForNewBattle(pk) {
+    // 一時的な特性・技・能力値・画像を、スナップショットを消す前に戻す。
+    v37RestoreTransientAppearance(pk);
     endDynamax(pk,'次の対戦');pk.specialPending=null;
     ensurePokemonSpriteCandidates(pk);
     revertMegaEvolution(pk);
@@ -4823,12 +5136,13 @@ function renderFieldStatus() {
 
 function getLegalMoves(pk) {
     let moves = pk.moves.filter(move => move.pp > 0);
-    if (pk.volatile?.rolloutMove) moves = moves.filter(move => move.origName === pk.volatile.rolloutMove.origName);
-    if (pk.volatile?.rampageMove) moves = moves.filter(move => move.origName === pk.volatile.rampageMove.origName);
-    if (pk.lockedMove && !pk.isDynamaxed) moves = moves.filter(move => move.origName === pk.lockedMove);
-    if (pk.volatile.disabledMove && pk.volatile.disableTurns > 0) moves = moves.filter(move => move.origName !== pk.volatile.disabledMove);
+    const maxSelecting=pk.isDynamaxed||pk.specialPending==='dynamax';
+    if (!maxSelecting && pk.volatile?.rolloutMove) moves = moves.filter(move => move.origName === pk.volatile.rolloutMove.origName);
+    if (!maxSelecting && pk.volatile?.rampageMove) moves = moves.filter(move => move.origName === pk.volatile.rampageMove.origName);
+    if (pk.lockedMove && !maxSelecting) moves = moves.filter(move => move.origName === pk.lockedMove);
+    if (!maxSelecting && pk.volatile.disabledMove && pk.volatile.disableTurns > 0) moves = moves.filter(move => move.origName !== pk.volatile.disabledMove);
     // キョダイユウゲキ／いちゃもん：前のターンと同じ技は選べない。
-    if (pk.volatile?.torment > 0 && pk.lastMove) moves = moves.filter(move => move.origName !== pk.lastMove);
+    if (!maxSelecting && pk.volatile?.torment > 0 && pk.lastMove) moves = moves.filter(move => move.origName !== pk.lastMove);
     if (hasItem(pk, 'assault-vest') || pk.volatile.taunt > 0) moves = moves.filter(move => move.category !== 'status');
     return moves.length ? moves : [{ ...STRUGGLE_MOVE }];
 }
@@ -4907,12 +5221,12 @@ function updateBattleUI() {
         const shownMove=(player.isDynamaxed||specialPending(player)==='zmove'||specialPending(player)==='dynamax')?transformedSpecialMoveForPreview(player,move):move;
         const shownType=effectiveMoveType(player,shownMove);
         button.innerHTML=`<div>${escapeHTML(shownMove.name)}</div><div class="move-meta">${escapeHTML(TYPE_NAMES[shownType]||'タイプ名未取得')}｜${escapeHTML(MOVE_CATEGORY_NAMES[shownMove.category]||'分類不明')}｜威力:${shownMove.isMaxMove||shownMove.isZMove?shownMove.power:displayedMovePower(player,move)}／命中:${shownMove.accuracy??'-'}／残り:${pp}</div><div class="move-description">${escapeHTML(shownMove.isGigantamaxMove?'キョダイマックス専用技。固有の追加効果を持つ。':shownMove.isMaxMove?'ダイマックス技。タイプに応じた追加効果を持つ。':shownMove.isSignatureZMove?'専用Zワザ。持ち物と種族・元技が一致。':shownMove.isZMove?'1戦1回のタイプ対応Zワザ。':moveDescription(player,move))}</div>`;
-        const batonTargets = move.origName === 'baton-pass' ? availableBatonPassTargets(true) : [];
-        const pivotTargets = PIVOT_MOVES.has(move.origName) ? availablePivotTargets(true) : [];
-        button.disabled = !legalNames.has(move.origName) || isAnimating || (move.origName === 'baton-pass' && !batonTargets.length);
+        const batonTargets = !shownMove.isMaxMove && move.origName === 'baton-pass' ? availableBatonPassTargets(true) : [];
+        const pivotTargets = !shownMove.isMaxMove && PIVOT_MOVES.has(move.origName) ? availablePivotTargets(true) : [];
+        button.disabled = !legalNames.has(move.origName) || isAnimating || (!shownMove.isMaxMove && move.origName === 'baton-pass' && !batonTargets.length);
         button.onclick = async () => {
             if (isAnimating) return;
-            if (move.origName === 'baton-pass') {
+            if (!shownMove.isMaxMove && move.origName === 'baton-pass') {
                 renderBatonPassPanel(move, batonTargets);
                 return;
             }
@@ -5342,6 +5656,7 @@ function activateEntryAbility(pk, isPlayer, fromMega = false) {
     syncForecastForm(pk, true);
     syncFlowerGiftForm(pk, true);
     activateTeraShift(pk, true);
+    if (!fromMega && hasAbility(pk, 'schooling')) syncHpDependentAbilityForms(pk, true, FORM_EVENT.ON_ENTRY);
 }
 
 function triggerFaintAbilities(fainted, source = null, move = null) {
@@ -5908,7 +6223,7 @@ function scoreEnemyMove(enemy, player, move, context = {}) {
             else score -= threatDamage >= enemy.stats.hp ? 26 : threatDamage >= enemy.stats.hp * 0.6 ? 13 : threatDamage >= enemy.stats.hp * 0.35 ? 5 : 1.5;
         }
         if (isFixedMaxHpRecoilMove(move)) {
-            const recoil = Math.ceil(enemy.stats.maxHp / 2);
+            const recoil = Math.ceil(effectMaxHp(enemy) / 2);
             if (!hasAbility(enemy, 'magic-guard')) {
                 score -= enemy.stats.hp <= recoil ? (damage >= player.stats.hp ? 4 : 22) : 6;
             }
@@ -6045,7 +6360,7 @@ function isDirectPokemonTarget(move) {
     return !['user', 'users-field', 'opponents-field', 'user-and-allies', 'all-allies', 'entire-field', 'all-pokemon'].includes(move.target);
 }
 function canAct(pk, selectedMove = null) {
-    if (pk.volatile?.torment > 0 && selectedMove?.origName === pk.lastMove) {
+    if (!pk.isDynamaxed && pk.volatile?.torment > 0 && selectedMove?.origName === pk.lastMove) {
         logMsg(`🚫 ${escapeHTML(pk.name)} は いちゃもん で同じ技を続けて使えない！`);
         return false;
     }
@@ -6526,9 +6841,9 @@ function applyFlingBerryEffect(target, berry) {
         target.volatile.confused = 0; logMsg(`✨ ${escapeHTML(target.name)} の混乱が治った！`); return;
     }
     if (berry === 'oran-berry') { healPokemon(target, 10, `${target.name} は オレンのみ の効果で回復した！`); return; }
-    if (berry === 'sitrus-berry') { healPokemon(target, Math.max(1, Math.floor(target.stats.maxHp / 4)), `${target.name} は オボンのみ の効果で回復した！`); return; }
+    if (berry === 'sitrus-berry') { healPokemon(target, Math.max(1, Math.floor(effectMaxHp(target) / 4)), `${target.name} は オボンのみ の効果で回復した！`); return; }
     if (PINCH_HEAL_BERRIES.has(berry)) {
-        healPokemon(target, Math.max(1, Math.floor(target.stats.maxHp / 3)), `${target.name} は ${itemName(berry)} の効果で回復した！`);
+        healPokemon(target, Math.max(1, Math.floor(effectMaxHp(target) / 3)), `${target.name} は ${itemName(berry)} の効果で回復した！`);
         applyPinchBerryConfusion(target, berry);
         return;
     }
@@ -6877,6 +7192,9 @@ async function performAction(atk, def, move, isPlayer) {
         updateBattleUI(); return;
     }
 
+    if(maxDamageImmune(def,move)||(def.isDynamaxed&&V33_MAX_BLOCKED_STATUS.has(move.origName))){
+        logMsg(`❌ ${escapeHTML(def.name)} には ダイマックス中のため効かなかった！`);updateBattleUI();return;
+    }
     const accuracyResult = checkAccuracy(atk, def, move);
     if (!accuracyResult) {
         logMsg('💨 攻撃は外れた！');
@@ -6891,8 +7209,9 @@ async function performAction(atk, def, move, isPlayer) {
         updateBattleUI(); await sleep(450); return;
     }
 
-    const compatProtectBypass = Boolean(move.gmaxBypassGuard) || (isTargetingOpponent(move) && def.volatile.protecting && makesEffectiveContact(atk, move) && (hasAbility(atk, 'unseen-fist') || hasAbility(atk, 'piercing-drill')));
-    if (isTargetingOpponent(move) && def.volatile.protecting && !compatProtectBypass && !['feint', 'hyperspace-fury', 'hyperspace-hole', 'phantom-force', 'shadow-force'].includes(move.origName)) {
+    const maxGuardActive=def.volatile.protecting&&def.volatile.protectMove==='max-guard';
+    const compatProtectBypass = Boolean(move.gmaxBypassGuard) || (isTargetingOpponent(move) && def.volatile.protecting && !maxGuardActive && makesEffectiveContact(atk, move) && (hasAbility(atk, 'unseen-fist') || hasAbility(atk, 'piercing-drill')));
+    if (isTargetingOpponent(move) && def.volatile.protecting && !compatProtectBypass && !(maxGuardActive?['feint','hyperspace-fury','hyperspace-hole']:['feint','hyperspace-fury','hyperspace-hole','phantom-force','shadow-force']).includes(move.origName)) {
         if((move.isMaxMove||move.isZMove)&&def.volatile.protectMove!=='max-guard'&&isDamagingMove(move)){
             move.runtimeProtectMultiplier=.25;logMsg(`🛡️ ${escapeHTML(def.name)} は守ったが、切り札の威力を完全には防げない！`);
         } else {
@@ -6910,7 +7229,7 @@ async function performAction(atk, def, move, isPlayer) {
             ? `🛠️ ${escapeHTML(atk.name)} の かんつうドリル が守りを貫いた！（ダメージ1/4）`
             : `👊 ${escapeHTML(atk.name)} の ふかしのこぶし が守りを貫いた！`);
     }
-    if (move.origName === 'feint' && def.volatile.protecting) { def.volatile.protecting = false; def.volatile.protectMove = null; }
+    if (move.origName === 'feint' && def.volatile.protecting && !maxGuardActive) { def.volatile.protecting = false; def.volatile.protectMove = null; }
 
     if (effectiveMoveType(atk, move) === 'ground' && !(State.field.gravity>0) && hasItem(def, 'air-balloon')) {
         logMsg(`🎈 ${escapeHTML(def.name)} は ふうせんで浮いているため当たらない！`);
@@ -6991,7 +7310,7 @@ async function performAction(atk, def, move, isPlayer) {
         const healingTarget = ['user', 'user-and-allies', 'all-allies'].includes(move.target) ? atk : def;
         let healingRate = move.healing;
         if (hasAbility(atk, 'mega-launcher') && moveHasFlag(move, 'pulse')) healingRate = Math.floor(healingRate * 1.5);
-        const amount = Math.max(1, Math.floor(healingTarget.stats.maxHp * healingRate / 100));
+        const amount = Math.max(1, Math.floor(effectMaxHp(healingTarget) * healingRate / 100));
         healPokemon(healingTarget, amount, `${healingTarget.name} は体力を回復した！`);
     }
 
@@ -7100,13 +7419,13 @@ function handleAbilityImmunity(atk, def, move) {
     if (moveHasFlag(move, 'bullet') && hasAbility(def, 'bulletproof')) return immunity(abilityName(def.ability));
     if (moveHasFlag(move, 'powder') && hasAbility(def, 'overcoat')) return immunity(abilityName(def.ability));
     if (moveType === 'ground' && !(State.field.gravity>0) && hasAbility(def, 'levitate')) return immunity(abilityName(def.ability));
-    if (moveType === 'ground' && hasAbility(def, 'earth-eater')) return immunity(abilityName(def.ability), () => healPokemon(def, Math.floor(def.stats.maxHp / 4), `${def.name} は地面の力を吸収した！`));
+    if (moveType === 'ground' && hasAbility(def, 'earth-eater')) return immunity(abilityName(def.ability), () => healPokemon(def, Math.floor(effectMaxHp(def) / 4), `${def.name} は地面の力を吸収した！`));
     if (moveType === 'fire' && hasAbility(def, 'flash-fire')) return immunity(abilityName(def.ability), () => { def.volatile.flashFire = true; });
     if (moveType === 'fire' && hasAbility(def, 'well-baked-body')) return immunity(abilityName(def.ability), () => changeStat(def, 'defense', 2, def));
     if (moveHasFlag(move, 'wind') && hasAbility(def, 'wind-rider')) return immunity(abilityName(def.ability), () => changeStat(def, 'attack', 1, def));
-    if (moveType === 'water' && ['water-absorb', 'dry-skin'].includes(def.ability)) return immunity(abilityName(def.ability), () => healPokemon(def, Math.floor(def.stats.maxHp / 4), `${def.name} は水を吸収した！`));
+    if (moveType === 'water' && ['water-absorb', 'dry-skin'].includes(def.ability)) return immunity(abilityName(def.ability), () => healPokemon(def, Math.floor(effectMaxHp(def) / 4), `${def.name} は水を吸収した！`));
     if (moveType === 'water' && hasAbility(def, 'storm-drain')) return immunity(abilityName(def.ability), () => changeStat(def, 'special-attack', 1, def));
-    if (moveType === 'electric' && hasAbility(def, 'volt-absorb')) return immunity(abilityName(def.ability), () => healPokemon(def, Math.floor(def.stats.maxHp / 4), `${def.name} は電気を吸収した！`));
+    if (moveType === 'electric' && hasAbility(def, 'volt-absorb')) return immunity(abilityName(def.ability), () => healPokemon(def, Math.floor(effectMaxHp(def) / 4), `${def.name} は電気を吸収した！`));
     if (moveType === 'electric' && hasAbility(def, 'lightning-rod')) return immunity(abilityName(def.ability), () => changeStat(def, 'special-attack', 1, def));
     if (moveType === 'electric' && hasAbility(def, 'motor-drive')) return immunity(abilityName(def.ability), () => changeStat(def, 'speed', 1, def));
     if (moveType === 'grass' && hasAbility(def, 'sap-sipper')) return immunity(abilityName(def.ability), () => changeStat(def, 'attack', 1, def));
@@ -7236,6 +7555,7 @@ function applyDefensiveTypeAbilityMultiplier(atk, def, rawTypeMod) {
 }
 
 function calculateDamage(atk, def, move, isPlayer, hitIndex = 0) {
+    if(maxDamageImmune(def,move))return {damage:0,typeMod:0,isCritical:false,missedByImmunity:true};
     const moveType = effectiveMoveType(atk, move);
     const typeMod = applyDefensiveTypeAbilityMultiplier(atk, def, getAttackTypeMultiplier(atk, moveType, def, move));
     if (typeMod === 0) return { damage: 0, typeMod, isCritical: false, missedByImmunity: true };
@@ -7278,8 +7598,8 @@ function calculateDamage(atk, def, move, isPlayer, hitIndex = 0) {
     if (!physical && hasAbility(atk, 'beads-of-ruin') && !hasAbility(def, 'beads-of-ruin')) defense *= 0.75;
     if (physical && hasAbility(def, 'tablets-of-ruin') && !hasAbility(atk, 'tablets-of-ruin')) attack *= 0.75;
     if (!physical && hasAbility(def, 'vessel-of-ruin') && !hasAbility(atk, 'vessel-of-ruin')) attack *= 0.75;
-    if (hasItem(atk, 'choice-band') && physical) attack *= 1.5;
-    if (hasItem(atk, 'choice-specs') && !physical) attack *= 1.5;
+    if (!atk.isDynamaxed && hasItem(atk, 'choice-band') && physical) attack *= 1.5;
+    if (!atk.isDynamaxed && hasItem(atk, 'choice-specs') && !physical) attack *= 1.5;
     if (hasItem(atk, 'muscle-band') && physical) attack *= 1.1;
     if (hasItem(atk, 'wise-glasses') && !physical) attack *= 1.1;
     if (hasItem(def, 'assault-vest') && !physical) defense *= 1.5;
@@ -7307,7 +7627,7 @@ function calculateDamage(atk, def, move, isPlayer, hitIndex = 0) {
     if (hasAbility(atk, 'sharpness') && moveHasFlag(move, 'slicing')) modifier *= 1.5;
     if (hasAbility(atk, 'punk-rock') && moveHasFlag(move, 'sound')) modifier *= 1.3;
     if (hasAbility(atk, 'reckless') && moveHasFlag(move, 'recoil')) modifier *= 1.2;
-    if (hasAbility(atk, 'sheer-force') && moveHasSecondaryEffect(move)) modifier *= 1.3;
+    if (!atk.isDynamaxed && hasAbility(atk, 'sheer-force') && moveHasSecondaryEffect(move)) modifier *= 1.3;
     if (['aerilate', 'pixilate', 'refrigerate', 'galvanize'].includes(atk.ability) && move.type === 'normal') modifier *= 1.2;
     if (atk.volatile.flashFire && moveType === 'fire') modifier *= 1.5;
     if (['blaze'].includes(atk.ability) && moveType === 'fire' && atk.stats.hp <= atk.stats.maxHp / 3) modifier *= 1.5;
@@ -7428,7 +7748,7 @@ async function applyAbilityOnDamagingHit(atk, def, move, dealt, result, isPlayer
     if (alive && hasItem(def, 'snowball') && moveType === 'ice') { consumeHeldItem(def); changeStat(def, 'attack', 1, def); logMsg(`❄️ ${escapeHTML(def.name)} の ゆきだま が発動した！`); }
 
     if (contact && atk.stats.hp > 0 && hasItem(def, 'rocky-helmet') && !hasAbility(atk, 'magic-guard')) {
-        atk.stats.hp = Math.max(0, atk.stats.hp - Math.max(1, Math.floor(atk.stats.maxHp / 6)));
+        atk.stats.hp = Math.max(0, atk.stats.hp - Math.max(1, Math.floor(effectMaxHp(atk) / 6)));
         logMsg(`🪨 ${escapeHTML(atk.name)} は ゴツゴツメット のダメージを受けた！`);
     }
     if (contact && atk.stats.hp > 0 && hasItem(def, 'sticky-barb') && !atk.item) {
@@ -7438,7 +7758,7 @@ async function applyAbilityOnDamagingHit(atk, def, move, dealt, result, isPlayer
         logMsg(`📌 ${escapeHTML(def.name)} の くっつきバリ が ${escapeHTML(atk.name)} にくっついた！`);
     }
     if (contact && atk.stats.hp > 0 && defenderAbilityActive) {
-        if (['rough-skin','iron-barbs'].includes(def.ability) && !hasAbility(atk, 'magic-guard')) { atk.stats.hp = Math.max(0, atk.stats.hp - Math.max(1, Math.floor(atk.stats.maxHp / 8))); logMsg(`🩹 ${escapeHTML(atk.name)} は ${escapeHTML(abilityName(def.ability))} で傷ついた！`); }
+        if (['rough-skin','iron-barbs'].includes(def.ability) && !hasAbility(atk, 'magic-guard')) { atk.stats.hp = Math.max(0, atk.stats.hp - Math.max(1, Math.floor(effectMaxHp(atk) / 8))); logMsg(`🩹 ${escapeHTML(atk.name)} は ${escapeHTML(abilityName(def.ability))} で傷ついた！`); }
         if (hasAbility(def, 'static') && chance(30)) applyMajorStatus(atk, 'par', def);
         if (hasAbility(def, 'flame-body') && chance(30)) applyMajorStatus(atk, 'brn', def);
         if (hasAbility(def, 'poison-point') && chance(30)) applyMajorStatus(atk, 'psn', def);
@@ -7446,12 +7766,12 @@ async function applyAbilityOnDamagingHit(atk, def, move, dealt, result, isPlayer
         if (hasAbility(def, 'gooey') || hasAbility(def, 'tangling-hair')) changeStat(atk, 'speed', -1, def);
         if (hasAbility(def, 'mummy') && !hasItem(atk, 'ability-shield') && !ABILITY_CANNOT_BE_REPLACED.has(atk.ability) && atk.ability !== 'mummy') { atk.ability = 'mummy'; logMsg(`⚰️ ${escapeHTML(atk.name)} の特性が ミイラ になった！`); }
         if (hasAbility(def, 'lingering-aroma') && !hasItem(atk, 'ability-shield') && !ABILITY_CANNOT_BE_REPLACED.has(atk.ability) && atk.ability !== 'lingering-aroma') { atk.ability = 'lingering-aroma'; logMsg(`🌸 ${escapeHTML(atk.name)} の特性が とれないにおい になった！`); }
-        if (hasAbility(def, 'wandering-spirit') && !hasItem(atk, 'ability-shield') && !hasItem(def, 'ability-shield') && !ABILITY_CANNOT_BE_REPLACED.has(atk.ability) && atk.ability !== 'wandering-spirit' && !ABILITY_CANNOT_BE_REPLACED.has(def.ability)) { [atk.ability, def.ability] = [def.ability, atk.ability]; logMsg(`👻 ${escapeHTML(atk.name)} と ${escapeHTML(def.name)} の特性が入れ替わった！`); }
+        if (!atk.isDynamaxed && !def.isDynamaxed && hasAbility(def, 'wandering-spirit') && !hasItem(atk, 'ability-shield') && !hasItem(def, 'ability-shield') && !ABILITY_CANNOT_BE_REPLACED.has(atk.ability) && atk.ability !== 'wandering-spirit' && !ABILITY_CANNOT_BE_REPLACED.has(def.ability)) { [atk.ability, def.ability] = [def.ability, atk.ability]; logMsg(`👻 ${escapeHTML(atk.name)} と ${escapeHTML(def.name)} の特性が入れ替わった！`); }
         if (hasAbility(def, 'perish-body')) { atk.volatile.perish = def.volatile.perish = 3; logMsg('🎵 ほろびのボディで滅びのカウントが始まった！'); }
         if (alive && hasAbility(def, 'pickpocket') && !def.item && atk.item && canRemoveHeldItem(atk, atk.item)) { const stolen=atk.item; def.item = stolen; atk.item = null; markItemLost(atk, stolen); logMsg(`👜 ${escapeHTML(def.name)} は相手の道具を盗んだ！`); }
     }
     if (hasAbility(atk, 'poison-touch') && contact && alive && chance(30)) applyMajorStatus(def, 'psn', atk);
-    if (defenderAbilityActive && alive && hasAbility(def, 'cursed-body') && chance(30)) { logMsg(`🕯️ ${escapeHTML(atk.name)} の ${escapeHTML(move.name)} が かなしばり された！`); atk.volatile.disabledMove = move.origName; atk.volatile.disableTurns = 4; }
+    if (!atk.isDynamaxed && defenderAbilityActive && alive && hasAbility(def, 'cursed-body') && chance(30)) { logMsg(`🕯️ ${escapeHTML(atk.name)} の ${escapeHTML(move.name)} が かなしばり された！`); atk.volatile.disabledMove = move.origName; atk.volatile.disableTurns = 4; }
 
     const moveFlinchChance = hasAbility(atk, 'serene-grace') ? Math.min(100, (move.flinchChance || 0) * 2) : (move.flinchChance || 0);
     const flinchItem = moveFlinchChance > 0 ? null : (hasItem(atk, 'kings-rock') ? 'kings-rock' : hasItem(atk, 'razor-fang') ? 'razor-fang' : null);
@@ -7498,23 +7818,23 @@ async function applyDamageAftermath(atk, def, move, totalDamage, directDamage, t
         }
     }
     if ((!move.v17SpreadContext || move.v17SpreadFinal) && hasItem(atk, 'life-orb') && move.origName !== 'struggle' && !hasAbility(atk, 'magic-guard') && !(hasAbility(atk, 'sheer-force') && moveHasSecondaryEffect(move))) {
-        atk.stats.hp = Math.max(0, atk.stats.hp - Math.max(1, Math.floor(atk.stats.maxHp / 10)));
+        atk.stats.hp = Math.max(0, atk.stats.hp - Math.max(1, Math.floor(effectMaxHp(atk) / 10)));
         logMsg(`🩸 ${escapeHTML(atk.name)} は いのちのたま の反動を受けた！`);
     }
     if (totalDamage > 0 && hasItem(atk, 'shell-bell')) healPokemon(atk, Math.max(1, Math.floor(totalDamage / 8)), `${atk.name} は かいがらのすず で回復した！`);
     if (directDamage > 0 && hasItem(def, 'jaboca-berry') && move.category === 'physical' && !berryUseBlocked(def)) {
         consumeHeldItem(def);
-        if (!hasAbility(atk, 'magic-guard')) atk.stats.hp = Math.max(0, atk.stats.hp - Math.max(1, Math.floor(atk.stats.maxHp / 8)));
+        if (!hasAbility(atk, 'magic-guard')) atk.stats.hp = Math.max(0, atk.stats.hp - Math.max(1, Math.floor(effectMaxHp(atk) / 8)));
         logMsg(`🍓 ${escapeHTML(def.name)} の ジャポのみ が発動！`);
     }
     if (directDamage > 0 && hasItem(def, 'rowap-berry') && move.category === 'special' && !berryUseBlocked(def)) {
         consumeHeldItem(def);
-        if (!hasAbility(atk, 'magic-guard')) atk.stats.hp = Math.max(0, atk.stats.hp - Math.max(1, Math.floor(atk.stats.maxHp / 8)));
+        if (!hasAbility(atk, 'magic-guard')) atk.stats.hp = Math.max(0, atk.stats.hp - Math.max(1, Math.floor(effectMaxHp(atk) / 8)));
         logMsg(`🍓 ${escapeHTML(def.name)} の レンブのみ が発動！`);
     }
     if (directDamage > 0 && hasItem(def, 'kee-berry') && move.category === 'physical' && def.stats.hp > 0 && !berryUseBlocked(def)) { consumeHeldItem(def); changeStat(def, 'defense', 1, def); }
     if (directDamage > 0 && hasItem(def, 'maranga-berry') && move.category === 'special' && def.stats.hp > 0 && !berryUseBlocked(def)) { consumeHeldItem(def); changeStat(def, 'special-defense', 1, def); }
-    if (directDamage > 0 && hasItem(def, 'enigma-berry') && typeMod > 1 && def.stats.hp > 0 && !berryUseBlocked(def)) { consumeHeldItem(def); healPokemon(def, Math.floor(def.stats.maxHp / 4), `${def.name} は ナゾのみ で回復した！`); }
+    if (directDamage > 0 && hasItem(def, 'enigma-berry') && typeMod > 1 && def.stats.hp > 0 && !berryUseBlocked(def)) { consumeHeldItem(def); healPokemon(def, Math.floor(effectMaxHp(def) / 4), `${def.name} は ナゾのみ で回復した！`); }
     if (directDamage > 0) triggerBerries(def);
     if (directDamage > 0 && def.stats.hp > 0 && atk.stats.hp > 0) {
         if (hasItem(def, 'red-card') && hasAvailableBench(atk)) {
@@ -7738,7 +8058,7 @@ function applyProtectContactEffect(atk, def, move, protectMove) {
     if (!makesEffectiveContact(atk, move) || atk.stats.hp <= 0) return;
     switch (protectMove) {
         case 'spiky-shield':
-            if (!hasAbility(atk, 'magic-guard')) { const damage = Math.max(1, Math.floor(atk.stats.maxHp / 8)); atk.stats.hp = Math.max(0, atk.stats.hp - damage); logMsg(`🌵 ${escapeHTML(atk.name)} はニードルガードで傷ついた！`); }
+            if (!hasAbility(atk, 'magic-guard')) { const damage = Math.max(1, Math.floor(effectMaxHp(atk) / 8)); atk.stats.hp = Math.max(0, atk.stats.hp - damage); logMsg(`🌵 ${escapeHTML(atk.name)} はニードルガードで傷ついた！`); }
             break;
         case 'baneful-bunker': applyMajorStatus(atk, 'psn', def); break;
         case 'kings-shield': changeStat(atk, 'attack', -1, def); break;
@@ -7845,7 +8165,7 @@ async function handleSpecialStatusMove(atk, def, move, isPlayer) {
             const cured = STATUS_NAMES[def.status] || '状態異常';
             def.status = 'none'; def.statusTurns = 0; def.toxicCounter = 0; def.volatile.nightmare = false;
             logMsg(`✨ ${escapeHTML(def.name)} の ${escapeHTML(cured)} が治った！`);
-            healPokemon(atk, Math.max(1, Math.floor(atk.stats.maxHp / 2)), `${atk.name} はじょうかで回復した！`);
+            healPokemon(atk, Math.max(1, Math.floor(effectMaxHp(atk) / 2)), `${atk.name} はじょうかで回復した！`);
             return true;
         }
         case 'psycho-shift': {
@@ -7858,13 +8178,13 @@ async function handleSpecialStatusMove(atk, def, move, isPlayer) {
         }
         case 'leech-seed': if (def.types.includes('grass')) logMsg('🌿 くさタイプには効かなかった！'); else { def.volatile.seeded = true; logMsg(`🌱 ${escapeHTML(def.name)} にやどりぎを植えつけた！`); } return true;
         case 'substitute': {
-            const cost = Math.floor(atk.stats.maxHp / 4);
+            const cost = Math.floor(effectMaxHp(atk) / 4);
             if (atk.volatile.substitute > 0 || atk.stats.hp <= cost) logMsg('❌ みがわりを作れなかった！');
             else { atk.stats.hp -= cost; atk.volatile.substitute = cost; logMsg(`🪆 ${escapeHTML(atk.name)} はみがわりを作った！`); }
             return true;
         }
         case 'belly-drum': {
-            const cost = Math.floor(atk.stats.maxHp / 2);
+            const cost = Math.floor(effectMaxHp(atk) / 2);
             if (atk.stats.hp <= cost) logMsg('❌ しかしうまく決まらなかった！');
             else { atk.stats.hp -= cost; atk.modifiers.attack = 6; logMsg(`🥁 ${escapeHTML(atk.name)} は体力を削って攻撃を最大まで上げた！`); }
             return true;
@@ -8007,12 +8327,12 @@ function triggerBerries(pk) {
     if (hasItem(pk, 'oran-berry') && pk.stats.hp <= pk.stats.maxHp / 2) {
         consumeHeldItem(pk); healPokemon(pk, 10, `${pk.name} は オレンのみ で回復した！`); return true;
     } else if (hasItem(pk, 'sitrus-berry') && pk.stats.hp <= pk.stats.maxHp / 2) {
-        const amount = Math.max(1, Math.floor(pk.stats.maxHp / 4)); consumeHeldItem(pk); healPokemon(pk, amount, `${pk.name} は オボンのみ で回復した！`); return true;
+        const amount = Math.max(1, Math.floor(effectMaxHp(pk) / 4)); consumeHeldItem(pk); healPokemon(pk, amount, `${pk.name} は オボンのみ で回復した！`); return true;
     } else if (PINCH_HEAL_BERRIES.has(pk.item) && pk.stats.hp <= pk.stats.maxHp / 2) {
         const berrySlug = pk.item;
         const berry = itemName(berrySlug);
         consumeHeldItem(pk);
-        healPokemon(pk, Math.max(1, Math.floor(pk.stats.maxHp / 3)), `${pk.name} は ${berry} で回復した！`);
+        healPokemon(pk, Math.max(1, Math.floor(effectMaxHp(pk) / 3)), `${pk.name} は ${berry} で回復した！`);
         applyPinchBerryConfusion(pk, berrySlug);
         return true;
     } else if (PINCH_STAT_BERRIES[pk.item] && pinchBerryThresholdMet(pk)) {
@@ -8103,49 +8423,49 @@ async function applyEndTurnEffects() {
     for (const [pk,isPlayer] of endEntries) {
         if (!pk || pk.stats.hp <= 0) continue;
         if (hasAbility(pk, 'poison-heal') && ['psn', 'tox'].includes(pk.status)) {
-            healPokemon(pk, Math.floor(pk.stats.maxHp / 8), `${pk.name} はポイズンヒールで回復した！`);
+            healPokemon(pk, Math.floor(effectMaxHp(pk) / 8), `${pk.name} はポイズンヒールで回復した！`);
         } else {
-            if (pk.status === 'brn') damageEndTurn(pk, Math.floor(pk.stats.maxHp / (hasAbility(pk, 'heatproof') ? 32 : 16)), 'やけど');
-            if (pk.status === 'psn') damageEndTurn(pk, Math.floor(pk.stats.maxHp / 8), 'どく');
+            if (pk.status === 'brn') damageEndTurn(pk, Math.floor(effectMaxHp(pk) / (hasAbility(pk, 'heatproof') ? 32 : 16)), 'やけど');
+            if (pk.status === 'psn') damageEndTurn(pk, Math.floor(effectMaxHp(pk) / 8), 'どく');
             if (pk.status === 'tox') {
-                damageEndTurn(pk, Math.floor(pk.stats.maxHp * pk.toxicCounter / 16), 'もうどく');
+                damageEndTurn(pk, Math.floor(effectMaxHp(pk) * pk.toxicCounter / 16), 'もうどく');
                 pk.toxicCounter = Math.min(15, pk.toxicCounter + 1);
             }
         }
         if (pk.volatile.trapped > 0) {
             const binder = pk.volatile.trappedBy;
-            damageEndTurn(pk, Math.floor(pk.stats.maxHp * (binder && hasItem(binder, 'binding-band') ? 1 / 6 : 1 / 8)), '拘束');
+            damageEndTurn(pk, Math.floor(effectMaxHp(pk) * (binder && hasItem(binder, 'binding-band') ? 1 / 6 : 1 / 8)), '拘束');
         }
-        if (pk.volatile.saltCure) damageEndTurn(pk, Math.floor(pk.stats.maxHp * (pk.types.some(type => ['water', 'steel'].includes(type)) ? 1 / 4 : 1 / 8)), 'しおづけ');
+        if (pk.volatile.saltCure) damageEndTurn(pk, Math.floor(effectMaxHp(pk) * (pk.types.some(type => ['water', 'steel'].includes(type)) ? 1 / 4 : 1 / 8)), 'しおづけ');
         if (pk.volatile.nightmare) {
-            if (isSleepLike(pk)) damageEndTurn(pk, Math.floor(pk.stats.maxHp / 4), 'あくむ');
+            if (isSleepLike(pk)) damageEndTurn(pk, Math.floor(effectMaxHp(pk) / 4), 'あくむ');
             else { pk.volatile.nightmare = false; logMsg(`🌅 ${escapeHTML(pk.name)} は悪夢から解放された！`); }
         }
         if (pk.volatile.seeded) {
-            const amount = Math.max(1, Math.floor(pk.stats.maxHp / 8));
+            const amount = Math.max(1, Math.floor(effectMaxHp(pk) / 8));
             const drained = damageEndTurn(pk, amount, 'やどりぎ');
             const receiver = isDoubleBattle() ? opponentsOf(pk)[0] : (isPlayer ? enemy : player);
             if (drained > 0 && receiver?.stats.hp > 0) healPokemon(receiver, drained, `${receiver.name} はやどりぎで回復した！`);
         }
         const weather = effectiveWeatherFor(pk);
-        if (hasAbility(pk, 'rain-dish') && weather === 'rain') healPokemon(pk, Math.floor(pk.stats.maxHp / 16), `${pk.name} は あめうけざら で回復した！`);
-        if (hasAbility(pk, 'ice-body') && ['hail','snow'].includes(weather)) healPokemon(pk, Math.floor(pk.stats.maxHp / 16), `${pk.name} は アイスボディ で回復した！`);
-        if (hasAbility(pk, 'dry-skin')) { if (weather === 'rain') healPokemon(pk, Math.floor(pk.stats.maxHp / 8), `${pk.name} は かんそうはだ で回復した！`); if (weather === 'sun') damageEndTurn(pk, Math.floor(pk.stats.maxHp / 8), 'かんそうはだ'); }
-        if (hasAbility(pk, 'solar-power') && weather === 'sun') damageEndTurn(pk, Math.floor(pk.stats.maxHp / 8), 'サンパワー');
+        if (hasAbility(pk, 'rain-dish') && weather === 'rain') healPokemon(pk, Math.floor(effectMaxHp(pk) / 16), `${pk.name} は あめうけざら で回復した！`);
+        if (hasAbility(pk, 'ice-body') && ['hail','snow'].includes(weather)) healPokemon(pk, Math.floor(effectMaxHp(pk) / 16), `${pk.name} は アイスボディ で回復した！`);
+        if (hasAbility(pk, 'dry-skin')) { if (weather === 'rain') healPokemon(pk, Math.floor(effectMaxHp(pk) / 8), `${pk.name} は かんそうはだ で回復した！`); if (weather === 'sun') damageEndTurn(pk, Math.floor(effectMaxHp(pk) / 8), 'かんそうはだ'); }
+        if (hasAbility(pk, 'solar-power') && weather === 'sun') damageEndTurn(pk, Math.floor(effectMaxHp(pk) / 8), 'サンパワー');
         const badDreamTargets=isDoubleBattle()?opponentsOf(pk):[isPlayer?enemy:player];
-        if(hasAbility(pk,'bad-dreams')) for(const foe of badDreamTargets) if(foe?.stats.hp>0&&(foe.status==='slp'||hasAbility(foe,'comatose')))damageEndTurn(foe,Math.floor(foe.stats.maxHp/8),'ナイトメア');
-        if (hasItem(pk, 'leftovers')) healPokemon(pk, Math.floor(pk.stats.maxHp / 16), `${pk.name} はたべのこしで回復した！`);
+        if(hasAbility(pk,'bad-dreams')) for(const foe of badDreamTargets) if(foe?.stats.hp>0&&(foe.status==='slp'||hasAbility(foe,'comatose')))damageEndTurn(foe,Math.floor(effectMaxHp(foe)/8),'ナイトメア');
+        if (hasItem(pk, 'leftovers')) healPokemon(pk, Math.floor(effectMaxHp(pk) / 16), `${pk.name} はたべのこしで回復した！`);
         if (hasItem(pk, 'black-sludge')) {
-            if (pk.types.includes('poison')) healPokemon(pk, Math.floor(pk.stats.maxHp / 16), `${pk.name} はくろいヘドロで回復した！`);
-            else damageEndTurn(pk, Math.floor(pk.stats.maxHp / 8), 'くろいヘドロ');
+            if (pk.types.includes('poison')) healPokemon(pk, Math.floor(effectMaxHp(pk) / 16), `${pk.name} はくろいヘドロで回復した！`);
+            else damageEndTurn(pk, Math.floor(effectMaxHp(pk) / 8), 'くろいヘドロ');
         }
-        if (hasItem(pk, 'sticky-barb')) damageEndTurn(pk, Math.floor(pk.stats.maxHp / 8), 'くっつきバリ');
-        if (pk.volatile.ingrain) healPokemon(pk, Math.max(1, Math.floor(pk.stats.maxHp / 16)), `${pk.name} は ねをはる で回復した！`);
+        if (hasItem(pk, 'sticky-barb')) damageEndTurn(pk, Math.floor(effectMaxHp(pk) / 8), 'くっつきバリ');
+        if (pk.volatile.ingrain) healPokemon(pk, Math.max(1, Math.floor(effectMaxHp(pk) / 16)), `${pk.name} は ねをはる で回復した！`);
         if (hasItem(pk, 'flame-orb')) applyMajorStatus(pk, 'brn');
         if (hasItem(pk, 'toxic-orb')) applyMajorStatus(pk, 'tox');
-        if (State.field.terrain.name === 'grassy' && isGrounded(pk)) healPokemon(pk, Math.floor(pk.stats.maxHp / 16), `${pk.name} はグラスフィールドで回復した！`);
-        if (weather === 'sandstorm' && !hasItem(pk, 'safety-goggles') && !['overcoat','sand-veil','sand-rush','sand-force'].includes(pk.ability) && !pk.types.some(type => ['rock', 'ground', 'steel'].includes(type))) damageEndTurn(pk, Math.floor(pk.stats.maxHp / 16), '砂あらし');
-        if (weather === 'hail' && !hasItem(pk, 'safety-goggles') && !['overcoat','snow-cloak','slush-rush','ice-body'].includes(pk.ability) && !pk.types.includes('ice')) damageEndTurn(pk, Math.floor(pk.stats.maxHp / 16), 'あられ');
+        if (State.field.terrain.name === 'grassy' && isGrounded(pk)) healPokemon(pk, Math.floor(effectMaxHp(pk) / 16), `${pk.name} はグラスフィールドで回復した！`);
+        if (weather === 'sandstorm' && !hasItem(pk, 'safety-goggles') && !['overcoat','sand-veil','sand-rush','sand-force'].includes(pk.ability) && !pk.types.some(type => ['rock', 'ground', 'steel'].includes(type))) damageEndTurn(pk, Math.floor(effectMaxHp(pk) / 16), '砂あらし');
+        if (weather === 'hail' && !hasItem(pk, 'safety-goggles') && !['overcoat','snow-cloak','slush-rush','ice-body'].includes(pk.ability) && !pk.types.includes('ice')) damageEndTurn(pk, Math.floor(effectMaxHp(pk) / 16), 'あられ');
         restoreIceFaceAtTurnEnd(pk);
         if (pk.status !== 'none' && hasAbility(pk, 'shed-skin') && chance(33)) { pk.status='none'; pk.statusTurns=0; pk.toxicCounter=0; pk.volatile.nightmare=false; logMsg(`✨ ${escapeHTML(pk.name)} は だっぴ で状態異常を治した！`); }
         if (pk.status !== 'none' && hasAbility(pk, 'hydration') && weather === 'rain') { pk.status='none'; pk.statusTurns=0; pk.toxicCounter=0; pk.volatile.nightmare=false; logMsg(`💧 ${escapeHTML(pk.name)} は うるおいボディ で状態異常を治した！`); }
@@ -8215,7 +8535,7 @@ async function applyHazards(pk, isPlayer) {
         return;
     }
     if (side.rocks) {
-        const damage = Math.max(1, Math.floor(pk.stats.maxHp / 8 * getMultiplier('rock', pk.types)));
+        const damage = Math.max(1, Math.floor(effectMaxHp(pk) / 8 * getMultiplier('rock', pk.types)));
         if (hasAbility(pk, 'magic-guard')) logMsg(`✨ ${escapeHTML(pk.name)} は マジックガード でステルスロックを防いだ！`);
         else { pk.stats.hp = Math.max(0, pk.stats.hp - damage); logMsg(`🪨 ${escapeHTML(pk.name)} に ステルスロック が食い込んだ！ (${damage})`); }
     }
@@ -8229,7 +8549,7 @@ async function applyHazards(pk, isPlayer) {
     }
     if (pk.stats.hp > 0 && side.spikes > 0 && isGrounded(pk)) {
         const fraction = side.spikes === 1 ? 1 / 8 : side.spikes === 2 ? 1 / 6 : 1 / 4;
-        const damage = Math.max(1, Math.floor(pk.stats.maxHp * fraction));
+        const damage = Math.max(1, Math.floor(effectMaxHp(pk) * fraction));
         if (hasAbility(pk, 'magic-guard')) logMsg(`✨ ${escapeHTML(pk.name)} は マジックガード でまきびしを防いだ！`);
         else { pk.stats.hp = Math.max(0, pk.stats.hp - damage); logMsg(`📌 ${escapeHTML(pk.name)} は まきびし のダメージ！ (${damage})`); }
     }
@@ -8256,7 +8576,7 @@ function resetOnSwitch(pk, isLeaving = true) {
     if (isLeaving) resetTemporaryAbilityFormsOnSwitch(pk);
     if (isLeaving) activateZeroToHeroOnSwitchOut(pk);
     if (isLeaving && hasAbility(pk, 'natural-cure') && pk.status !== 'none') { pk.status = 'none'; pk.statusTurns = 0; pk.toxicCounter = 0; pk.volatile.nightmare = false; }
-    if (isLeaving && hasAbility(pk, 'regenerator') && pk.stats.hp > 0) pk.stats.hp = Math.min(pk.stats.maxHp, pk.stats.hp + Math.floor(pk.stats.maxHp / 3));
+    if (isLeaving && hasAbility(pk, 'regenerator') && pk.stats.hp > 0) pk.stats.hp = Math.min(pk.stats.maxHp, pk.stats.hp + Math.floor(effectMaxHp(pk) / 3));
     pk.types = pk.isMega && pk.megaProfile
         ? normalizeTypeList(pk.megaProfile.types, pk.battleBaseTypes, pk.megaProfile.apiName)
         : normalizeTypeList(pk.battleBaseTypes || pk.originalTypes || pk.types, ['normal'], pk.apiName || pk.speciesKey || '');
@@ -8373,6 +8693,7 @@ function loseBattle(isDraw) {
 function showSwapScreen() {
     // 交換・選出画面では、メガ／ゲンシ／オリジン化前の姿へ戻して表示する。
     [...State.playerTeam, ...State.enemyTeam].forEach(pk => {
+        v37RestoreTransientAppearance(pk);
         revertMegaEvolution(pk);
         revertEntryForm(pk);
     });
@@ -8695,7 +9016,7 @@ calculateDamage = function(atk, def, move, isPlayer, hitIndex = 0) {
     if (hasAbility(atk, 'fire-mane') && moveType === 'fire') mult *= 1.5;
     if (hasAbility(atk, 'rivalry') && atk.gender !== 'genderless' && def.gender !== 'genderless') mult *= atk.gender === def.gender ? 1.25 : 0.75;
     if (result.isCritical && hasAbility(atk, 'sniper')) mult *= 1.5;
-    if (hasAbility(atk, 'gorilla-tactics') && move.category === 'physical') mult *= 1.5;
+    if (!atk.isDynamaxed && hasAbility(atk, 'gorilla-tactics') && move.category === 'physical') mult *= 1.5;
     if ((State.field.mudSport || 0) > 0 && moveType === 'electric') mult /= 3;
     if ((State.field.waterSport || 0) > 0 && moveType === 'fire') mult /= 3;
     if (move.runtimeItemMultiplier) mult *= 1;
@@ -8731,7 +9052,7 @@ consumeHeldItem = function(pk) {
     const result = v14BaseConsumeItem(pk);
     if (old) pk.volatile.lastConsumedItem = old;
     if (old && isBerry(old)) {
-        if (hasAbility(pk, 'cheek-pouch') && pk.stats.hp > 0) healPokemon(pk, Math.max(1, Math.floor(pk.stats.maxHp / 3)), `${pk.name} は ほおぶくろ で回復した！`);
+        if (hasAbility(pk, 'cheek-pouch') && pk.stats.hp > 0) healPokemon(pk, Math.max(1, Math.floor(effectMaxHp(pk) / 3)), `${pk.name} は ほおぶくろ で回復した！`);
         if (hasAbility(pk, 'cud-chew') && !pk.abilityState.cudChewReplaying) { pk.abilityState.cudChewBerry = old; pk.abilityState.cudChewTurns = 2; }
         if (hasAbility(pk, 'ripen')) pk.abilityState.ripenPending = true;
     }
@@ -8833,12 +9154,13 @@ function v14SaveTransformSnapshot(pk) {
     if (pk.abilityState.transformSnapshot) return;
     pk.abilityState.transformSnapshot = {
         name:pk.name, types:[...pk.types], ability:pk.ability, moves:pk.moves.map(move => ({...move})),
+        spriteIdentity:{...v34CurrentIdentity(pk)},
         attack:pk.stats.attack, defense:pk.stats.defense, spa:pk.stats['special-attack'], spd:pk.stats['special-defense'], speed:pk.stats.speed,
         spriteF:pk.spriteF, spriteB:pk.spriteB, spriteFrontCandidates:[...(pk.spriteFrontCandidates || [])], spriteBackCandidates:[...(pk.spriteBackCandidates || [])]
     };
 }
 function v14TransformInto(pk, target) {
-    if (!pk || !target) return false;
+    if (!pk || !target || pk.volatile?.transformed || pk.volatile?.illusionActive || target.volatile?.transformed || target.volatile?.illusionActive || target.volatile?.substitute > 0) return false;
     v14SaveTransformSnapshot(pk);
     pk.types = [...target.types];
     pk.ability = target.ability;
@@ -8851,6 +9173,7 @@ function v14TransformInto(pk, target) {
     pk.spriteF = target.spriteF; pk.spriteB = target.spriteB;
     pk.spriteFrontCandidates = [...(target.spriteFrontCandidates || [target.spriteF])];
     pk.spriteBackCandidates = [...(target.spriteBackCandidates || [target.spriteB])];
+    pk.spriteVisualOverride={...v34CurrentIdentity(target)};
     pk.volatile.transformed = true;
     logMsg(`🧬 ${escapeHTML(pk.name)} は相手と同じ姿になった！`);
     updateBattleUI();
@@ -8861,27 +9184,54 @@ function v14RestoreTransform(pk) {
     if (!snap) return;
     pk.name=snap.name; pk.types=[...snap.types]; pk.ability=snap.ability; pk.moves=snap.moves.map(move=>({...move}));
     pk.stats.attack=snap.attack; pk.stats.defense=snap.defense; pk.stats['special-attack']=snap.spa; pk.stats['special-defense']=snap.spd; pk.stats.speed=snap.speed;
-    pk.spriteF=snap.spriteF; pk.spriteB=snap.spriteB; pk.spriteFrontCandidates=[...snap.spriteFrontCandidates]; pk.spriteBackCandidates=[...snap.spriteBackCandidates];
+    pk.spriteF=snap.spriteF; pk.spriteB=snap.spriteB; pk.spriteFrontCandidates=[...(snap.spriteFrontCandidates||[])]; pk.spriteBackCandidates=[...(snap.spriteBackCandidates||[])];
+    delete pk.spriteVisualOverride;
     pk.abilityState.transformSnapshot=null; pk.volatile.transformed=false;
+    v34RestoreSprite(pk,snap);
 }
+// v37: 通常・ヒスイの双方で、本人の識別子と化けた姿を分離する。
 function v14ApplyIllusion(pk, isPlayer) {
-    if (!hasAbility(pk, 'illusion') || pk.volatile.illusionActive) return;
+    if (!pk || !hasAbility(pk, 'illusion') || pk.volatile?.illusionActive || pk.volatile?.transformed) return;
+    v14EnsureState(pk);
     const team = isPlayer ? State.playerTeam : State.enemyTeam;
-    const activeIndex = isPlayer ? State.activePlayerIdx : State.activeEnemyIdx;
-    const disguise = [...team].map((candidate,index)=>({candidate,index})).reverse().find(entry => entry.index !== activeIndex && entry.candidate.stats.hp > 0)?.candidate;
+    // このゲームの並び順を維持し、ダブルの第2枠でも本人を除外する。
+    const disguise = [...team].reverse().find(candidate => candidate !== pk && candidate?.stats?.hp > 0);
     if (!disguise) return;
-    pk.abilityState.illusionSnapshot = { name:pk.name, spriteF:pk.spriteF, spriteB:pk.spriteB, front:[...(pk.spriteFrontCandidates||[])], back:[...(pk.spriteBackCandidates||[])] };
-    pk.name=disguise.name; pk.spriteF=disguise.spriteF; pk.spriteB=disguise.spriteB;
-    pk.spriteFrontCandidates=[...(disguise.spriteFrontCandidates||[disguise.spriteF])]; pk.spriteBackCandidates=[...(disguise.spriteBackCandidates||[disguise.spriteB])];
+    const ownIdentity={...v34CurrentIdentity(pk)};
+    pk.abilityState.illusionSnapshot = { name:pk.name, spriteIdentity:ownIdentity, spriteF:pk.spriteF, spriteB:pk.spriteB, front:[...(pk.spriteFrontCandidates||[])], back:[...(pk.spriteBackCandidates||[])] };
+    // 味方が既にへんしん／イリュージョン中でも、その仮の外見を二重にコピーしない。
+    const original=disguise.abilityState?.illusionSnapshot||disguise.abilityState?.transformSnapshot;
+    const disguiseIdentity=original?.spriteIdentity||v34CurrentIdentity({...disguise,spriteVisualOverride:null});
+    pk.name=original?.name||disguise.name;
+    pk.spriteVisualOverride={...disguiseIdentity};
     pk.volatile.illusionActive=true;
+    ensurePokemonSpriteCandidates(pk);
     logMsg(`🎭 ${escapeHTML(pk.name)} は イリュージョン で姿を変えている！`);
 }
-function v14BreakIllusion(pk) {
+function v14BreakIllusion(pk, announce=true) {
     const snap = pk?.abilityState?.illusionSnapshot;
-    if (!snap || !pk.volatile.illusionActive) return;
-    pk.name=snap.name; pk.spriteF=snap.spriteF; pk.spriteB=snap.spriteB; pk.spriteFrontCandidates=[...snap.front]; pk.spriteBackCandidates=[...snap.back];
-    pk.volatile.illusionActive=false; pk.abilityState.illusionSnapshot=null;
-    logMsg(`🎭 ${escapeHTML(pk.name)} の イリュージョン が解けた！`);
+    if (!snap) return;
+    pk.name=snap.name; pk.spriteF=snap.spriteF; pk.spriteB=snap.spriteB;
+    pk.spriteFrontCandidates=[...(snap.front||[])]; pk.spriteBackCandidates=[...(snap.back||[])];
+    delete pk.spriteVisualOverride;
+    pk.volatile ||= {};pk.volatile.illusionActive=false; pk.abilityState.illusionSnapshot=null;
+    v34RestoreSprite(pk,snap);
+    if(announce){
+        logMsg(`🎭 ${escapeHTML(pk.name)} の イリュージョン が解けた！`);
+        const image=v37ActiveFormImage(pk);
+        if(image)assignPokemonImage(image,pk,{preferBack:isPlayerPokemon(pk)});
+    }
+}
+function v37RestoreTransientAppearance(pk){
+    if(!pk)return;
+    pk.volatile ||= {};
+    v14BreakIllusion(pk,false);
+    v14RestoreTransform(pk);
+    v14RestoreRawStats(pk);
+    // 旧版の残存表示オーバーライドも破棄。本人のapiNameは変更しない。
+    delete pk.spriteVisualOverride;
+    pk.volatile.illusionActive=false;pk.volatile.transformed=false;
+    ensurePokemonSpriteCandidates(pk);
 }
 function v14SyncMimicry(pk) {
     if (!pk || !hasAbility(pk, 'mimicry')) return;
@@ -8895,6 +9245,7 @@ function v14SyncMimicry(pk) {
 
 const v14BaseActivateEntryAbility = activateEntryAbility;
 activateEntryAbility = function(pk, isPlayer, fromMega = false) {
+    if(!pk||pk.stats.hp<=0)return;
     v14EnsureState(pk);
     const result = v14BaseActivateEntryAbility(pk, isPlayer, fromMega);
     const foe = activeFoe(isPlayer);
@@ -8928,7 +9279,7 @@ activateEntryAbility = function(pk, isPlayer, fromMega = false) {
 
 const v14BaseResetOnSwitch = resetOnSwitch;
 resetOnSwitch = function(pk, isLeaving = true) {
-    if (isLeaving) { v14BreakIllusion(pk); v14RestoreTransform(pk); v14RestoreRawStats(pk); }
+    if (isLeaving) v37RestoreTransientAppearance(pk);
     const result = v14BaseResetOnSwitch(pk, isLeaving);
     v14EnsureState(pk);
     if (isLeaving) {
@@ -8986,12 +9337,12 @@ triggerFaintAbilities = function(fainted, source = null, move = null) {
     if (!fainted || hadProcessed || fainted.stats.hp > 0) return;
     if (source && source.stats.hp > 0 && move) {
         if (hasAbility(fainted,'aftermath') && makesEffectiveContact(source,move) && !v14ActivePokemon().some(pk=>hasAbility(pk,'damp'))) {
-            const damage=Math.max(1,Math.floor(source.stats.maxHp/4)); source.stats.hp=Math.max(0,source.stats.hp-damage); logMsg(`💥 ${escapeHTML(source.name)} は ゆうばく でダメージを受けた！ (${damage})`);
+            const damage=Math.max(1,Math.floor(effectMaxHp(source)/4)); source.stats.hp=Math.max(0,source.stats.hp-damage); logMsg(`💥 ${escapeHTML(source.name)} は ゆうばく でダメージを受けた！ (${damage})`);
         }
         if (hasAbility(fainted,'innards-out')) {
             const damage=Math.min(source.stats.hp,Math.max(1,fainted.lastDamageTaken?.amount||0)); source.stats.hp=Math.max(0,source.stats.hp-damage); logMsg(`💢 ${escapeHTML(source.name)} は とびだすなかみ で ${damage} のダメージ！`);
         }
-        if (fainted.volatile.destinyBond) { source.stats.hp=0; logMsg(`☠️ ${escapeHTML(source.name)} は みちづれ にされた！`); }
+        if (fainted.volatile.destinyBond && !source.isDynamaxed) { source.stats.hp=0; logMsg(`☠️ ${escapeHTML(source.name)} は みちづれ にされた！`); }
         if (fainted.volatile.grudge) { const used=source.moves.find(candidate=>candidate.origName===move.origName); if (used) used.pp=0; logMsg(`👻 ${escapeHTML(move.name)} のPPが おんねん で0になった！`); }
     }
     if (source?.stats.hp>0 && move && hasAbility(source,'eelevate')) {
@@ -9009,14 +9360,14 @@ function v14UseBerryAgain(pk, berry) {
 const v14BaseEndTurn = applyEndTurnEffects;
 applyEndTurnEffects = async function() {
     for (const [isPlayerSide,side] of [[true,State.field.player],[false,State.field.enemy]]) {
-        if ((side.wishTurns||0)>0 && --side.wishTurns===0) { const receiver=isPlayerSide?State.playerTeam[State.activePlayerIdx]:State.enemyTeam[State.activeEnemyIdx]; if(receiver?.stats.hp>0) healPokemon(receiver,side.wishAmount||Math.floor(receiver.stats.maxHp/2),`${receiver.name} の願いがかなった！`); side.wishAmount=0; }
+        if ((side.wishTurns||0)>0 && --side.wishTurns===0) { const receiver=isPlayerSide?State.playerTeam[State.activePlayerIdx]:State.enemyTeam[State.activeEnemyIdx]; if(receiver?.stats.hp>0) healPokemon(receiver,side.wishAmount||Math.floor(effectMaxHp(receiver)/2),`${receiver.name} の願いがかなった！`); side.wishAmount=0; }
     }
     for (const pk of v14ActivePokemon()) {
         v14EnsureState(pk);
-        if (pk.volatile.aquaRing) healPokemon(pk,Math.max(1,Math.floor(pk.stats.maxHp/16)),`${pk.name} は アクアリング で回復した！`);
-        if (pk.volatile.cursed) damageEndTurn(pk,Math.max(1,Math.floor(pk.stats.maxHp/4)),'のろい');
+        if (pk.volatile.aquaRing) healPokemon(pk,Math.max(1,Math.floor(effectMaxHp(pk)/16)),`${pk.name} は アクアリング で回復した！`);
+        if (pk.volatile.cursed) damageEndTurn(pk,Math.max(1,Math.floor(effectMaxHp(pk)/4)),'のろい');
         if (pk.volatile.octolock) { changeStat(pk,'defense',-1,null); changeStat(pk,'special-defense',-1,null); }
-        if (pk.volatile.wishTurns>0 && --pk.volatile.wishTurns===0) { healPokemon(pk,pk.volatile.wishAmount||Math.floor(pk.stats.maxHp/2),`${pk.name} の願いがかなった！`); pk.volatile.wishAmount=0; }
+        if (pk.volatile.wishTurns>0 && --pk.volatile.wishTurns===0) { healPokemon(pk,pk.volatile.wishAmount||Math.floor(effectMaxHp(pk)/2),`${pk.name} の願いがかなった！`); pk.volatile.wishAmount=0; }
         if (pk.abilityState.cudChewTurns>0 && --pk.abilityState.cudChewTurns===0) v14UseBerryAgain(pk,pk.abilityState.cudChewBerry);
         if (hasAbility(pk,'harvest') && !pk.item && pk.itemState?.lastConsumedBerry && (effectiveWeatherName()==='sun' || chance(50))) {
             pk.item=pk.itemState.lastConsumedBerry; logMsg(`🌾 ${escapeHTML(pk.name)} は しゅうかく で ${escapeHTML(itemName(pk.item))} を取り戻した！`);
@@ -9087,12 +9438,12 @@ handleSpecialStatusMove = async function(atk,def,move,isPlayer) {
         case 'metronome': { const pool=v14CallableMoves(new Set(['metronome'])); await v14CallMove(atk,def,pool[Math.floor(Math.random()*pool.length)],isPlayer,'🎲 ゆびをふるで'); return true; }
         case 'mirror-move': case 'copycat': { const slug=def.lastMove||State.field.lastMove; const copied=v14FindKnownMove(slug); await v14CallMove(atk,def,copied,isPlayer,'🦜'); return true; }
         case 'assist': { const team=isPlayer?State.playerTeam:State.enemyTeam; const pool=team.filter(pk=>pk!==atk).flatMap(pk=>pk.moves||[]).filter(m=>!V14_UNCOPYABLE_MOVES.has(m.origName)&&!V14_DOUBLE_ONLY_MOVES.has(m.origName)&&!V15_OMITTED_MOVES.has(m.origName)); await v14CallMove(atk,def,pool[Math.floor(Math.random()*pool.length)],isPlayer,'🐾 ねこのてで'); return true; }
-        case 'transform': v14TransformInto(atk,def); return true;
+        case 'transform': if(!v14TransformInto(atk,def))logMsg('❌ へんしん は うまくきまらなかった！'); return true;
         case 'conversion': { const first=atk.moves.find(m=>m.origName!=='conversion'); if(first){atk.types=[effectiveMoveType(atk,first)];atk.abilityState.typeChangeSource='conversion';logMsg(`🔁 ${escapeHTML(atk.name)} は ${escapeHTML(TYPE_NAMES[atk.types[0]])}タイプになった！`);} return true; }
         case 'conversion-2': { const last=v14FindKnownMove(def.lastMove); if(!last){logMsg('❌ しかし、うまく決まらなかった！');return true;} atk.types=[v14ResistingType(effectiveMoveType(def,last))];atk.abilityState.typeChangeSource='conversion-2';logMsg(`🔁 ${escapeHTML(atk.name)} は ${escapeHTML(TYPE_NAMES[atk.types[0]])}タイプになった！`);return true; }
         case 'spider-web': case 'mean-look': case 'block': def.volatile.trapped=Math.max(def.volatile.trapped,99);def.volatile.trappedBy=atk;logMsg(`🔒 ${escapeHTML(def.name)} は交代できなくなった！`);return true;
         case 'mind-reader': case 'lock-on': atk.volatile.lockOnTarget=def;atk.volatile.lockOnTurns=2;logMsg(`🎯 ${escapeHTML(atk.name)} は ${escapeHTML(def.name)} に狙いを定めた！`);return true;
-        case 'curse': if(atk.types.includes('ghost')){const cost=Math.floor(atk.stats.maxHp/2);if(atk.stats.hp<=cost)logMsg('❌ しかし体力が足りない！');else{atk.stats.hp-=cost;def.volatile.cursed=true;logMsg(`👻 ${escapeHTML(def.name)} にのろいをかけた！`);}}else{changeStat(atk,'attack',1,atk);changeStat(atk,'defense',1,atk);changeStat(atk,'speed',-1,atk);}return true;
+        case 'curse': if(atk.types.includes('ghost')){const cost=Math.floor(effectMaxHp(atk)/2);if(atk.stats.hp<=cost)logMsg('❌ しかし体力が足りない！');else{atk.stats.hp-=cost;def.volatile.cursed=true;logMsg(`👻 ${escapeHTML(def.name)} にのろいをかけた！`);}}else{changeStat(atk,'attack',1,atk);changeStat(atk,'defense',1,atk);changeStat(atk,'speed',-1,atk);}return true;
         case 'spite': { const last=def.moves.find(m=>m.origName===def.lastMove);if(last){last.pp=Math.max(0,last.pp-4);logMsg(`👻 ${escapeHTML(last.name)} のPPを4減らした！`);}else logMsg('❌ しかし、うまく決まらなかった！');return true; }
         case 'destiny-bond': atk.volatile.destinyBond=true;logMsg(`☠️ ${escapeHTML(atk.name)} は相手をみちづれにしようとしている！`);return true;
         case 'grudge': atk.volatile.grudge=true;logMsg(`👻 ${escapeHTML(atk.name)} はおんねんを抱いた！`);return true;
@@ -9102,7 +9453,7 @@ handleSpecialStatusMove = async function(atk,def,move,isPlayer) {
         case 'encore': if(!def.lastMove){logMsg('❌ アンコールできなかった！');}else{def.volatile.encoreMove=def.lastMove;def.volatile.encoreTurns=3;logMsg(`👏 ${escapeHTML(def.name)} は ${escapeHTML(v14FindKnownMove(def.lastMove)?.name||def.lastMove)} しか出せなくなった！`);}return true;
         case 'nature-power': { const map={electric:'thunderbolt',grassy:'energy-ball',misty:'moonblast',psychic:'psychic'};const called=v14FindKnownMove(map[State.field.terrain.name]||'tri-attack')||v14CallableMoves().find(m=>isDamagingMove(m));await v14CallMove(atk,def,called,isPlayer,'🌿 しぜんのちからが');return true; }
         case 'role-play': if(!V14_UNREPLACEABLE_ABILITIES.has(def.ability))v14ReplaceAbility(atk,def.ability,atk);else logMsg('❌ なりきれなかった！');return true;
-        case 'wish': own.wishTurns=2;own.wishAmount=Math.floor(atk.stats.maxHp/2);logMsg(`🌠 ${escapeHTML(atk.name)} は願い事をした！`);return true;
+        case 'wish': own.wishTurns=2;own.wishAmount=Math.floor(effectMaxHp(atk)/2);logMsg(`🌠 ${escapeHTML(atk.name)} は願い事をした！`);return true;
         case 'magic-coat': atk.volatile.magicCoat=true;logMsg(`🪞 ${escapeHTML(atk.name)} は変化技を跳ね返す構え！`);return true;
         case 'recycle': if(!atk.item&&atk.volatile.lastConsumedItem){atk.item=atk.volatile.lastConsumedItem;logMsg(`♻️ ${escapeHTML(atk.name)} は ${escapeHTML(itemName(atk.item))} を再利用した！`);}else logMsg('❌ リサイクルできなかった！');return true;
         case 'skill-swap': if(V14_UNREPLACEABLE_ABILITIES.has(atk.ability)||V14_UNREPLACEABLE_ABILITIES.has(def.ability)||hasItem(atk,'ability-shield')||hasItem(def,'ability-shield'))logMsg('❌ 特性を入れ替えられなかった！');else{[atk.ability,def.ability]=[def.ability,atk.ability];logMsg('🔄 お互いの特性を入れ替えた！');}return true;
@@ -9152,11 +9503,11 @@ handleSpecialStatusMove = async function(atk,def,move,isPlayer) {
         case 'corrosive-gas': if(def.item&&canRemoveHeldItem(def,def.item)){const lost=def.item;def.item=null;markItemLost(def,lost);logMsg(`🧪 ${escapeHTML(def.name)} の ${escapeHTML(itemName(lost))} は溶けた！`);}else logMsg('❌ 溶かせる道具がなかった！');return true;
         case 'victory-dance': changeStat(atk,'attack',1,atk);changeStat(atk,'defense',1,atk);changeStat(atk,'speed',1,atk);return true;
         case 'shelter': changeStat(atk,'defense',2,atk);return true;
-        case 'lunar-blessing': atk.status='none';atk.statusTurns=0;atk.toxicCounter=0;atk.volatile.nightmare=false;healPokemon(atk,Math.max(1,Math.floor(atk.stats.maxHp/4)),`${atk.name} はみかづきのいのりで回復した！`);return true;
+        case 'lunar-blessing': atk.status='none';atk.statusTurns=0;atk.toxicCounter=0;atk.volatile.nightmare=false;healPokemon(atk,Math.max(1,Math.floor(effectMaxHp(atk)/4)),`${atk.name} はみかづきのいのりで回復した！`);return true;
         case 'take-heart': atk.status='none';atk.statusTurns=0;atk.toxicCounter=0;atk.volatile.nightmare=false;changeStat(atk,'special-attack',1,atk);changeStat(atk,'special-defense',1,atk);return true;
-        case 'revival-blessing': { const team=isPlayer?State.playerTeam:State.enemyTeam;const fainted=team.find(pk=>pk.stats.hp<=0);if(!fainted)logMsg('❌ 復活させられる仲間がいない！');else{fainted.stats.hp=Math.max(1,Math.floor(fainted.stats.maxHp/2));fainted.status='none';fainted.statusTurns=0;logMsg(`🙏 ${escapeHTML(fainted.name)} は復活した！`);}return true; }
+        case 'revival-blessing': { const team=isPlayer?State.playerTeam:State.enemyTeam;const fainted=team.find(pk=>pk.stats.hp<=0);if(!fainted)logMsg('❌ 復活させられる仲間がいない！');else{fainted.stats.hp=Math.max(1,Math.floor(effectMaxHp(fainted)/2));fainted.status='none';fainted.statusTurns=0;logMsg(`🙏 ${escapeHTML(fainted.name)} は復活した！`);}return true; }
         case 'doodle': if(!V14_UNREPLACEABLE_ABILITIES.has(def.ability))v14ReplaceAbility(atk,def.ability,atk);else logMsg('❌ うつしえに失敗した！');return true;
-        case 'shed-tail': { const cost=Math.floor(atk.stats.maxHp/2);if(atk.stats.hp<=cost){logMsg('❌ 体力が足りない！');return true;}atk.stats.hp-=cost;const target=(isPlayer?State.playerTeam:State.enemyTeam).map((pk,index)=>({pk,index})).find(entry=>entry.pk!==atk&&entry.pk.stats.hp>0);if(!target){logMsg('❌ 交代先がいない！');return true;}const incoming=isPlayer?await switchPlayerTo(target.index,{pivot:true}):await switchEnemyTo(target.index,'しっぽきり',{pivot:true});if(incoming)incoming.volatile.substitute=Math.max(1,Math.floor(incoming.stats.maxHp/4));return true; }
+        case 'shed-tail': { const cost=Math.floor(effectMaxHp(atk)/2);if(atk.stats.hp<=cost){logMsg('❌ 体力が足りない！');return true;}atk.stats.hp-=cost;const target=(isPlayer?State.playerTeam:State.enemyTeam).map((pk,index)=>({pk,index})).find(entry=>entry.pk!==atk&&entry.pk.stats.hp>0);if(!target){logMsg('❌ 交代先がいない！');return true;}const incoming=isPlayer?await switchPlayerTo(target.index,{pivot:true}):await switchEnemyTo(target.index,'しっぽきり',{pivot:true});if(incoming)incoming.volatile.substitute=Math.max(1,Math.floor(effectMaxHp(incoming)/4));return true; }
         case 'chilly-reception': State.field.weather={name:'snow',turns:5};refreshWeatherDependentForms(true);await v14SwitchUser(atk,isPlayer,'さむいギャグ');return true;
         default: return await v14BaseSpecialStatus(atk,def,move,isPlayer);
     }
@@ -9165,7 +9516,7 @@ handleSpecialStatusMove = async function(atk,def,move,isPlayer) {
 const v14BasePerformAction = performAction;
 performAction = async function(atk,def,move,isPlayer) {
     v14EnsureState(atk);v14EnsureState(def);
-    if (atk.volatile.encoreMove && atk.volatile.encoreTurns>0 && move.origName!==atk.volatile.encoreMove && !move.v14Called) {
+    if (!atk.isDynamaxed && atk.volatile.encoreMove && atk.volatile.encoreTurns>0 && move.origName!==atk.volatile.encoreMove && !move.v14Called) {
         const forced=atk.moves.find(candidate=>candidate.origName===atk.volatile.encoreMove);
         if(forced){logMsg(`👏 ${escapeHTML(atk.name)} はアンコールされている！`);move=forced;}
     }
@@ -9173,7 +9524,7 @@ performAction = async function(atk,def,move,isPlayer) {
     if(imprisoner?.volatile.imprisonMoves.has(move.origName)){logMsg(`🔐 ${escapeHTML(atk.name)} の ${escapeHTML(move.name)} はふういんされている！`);return;}
     const consumeElectrify = Boolean(atk.volatile.electrified);
     if(atk.volatile.powder&&effectiveMoveType(atk,move)==='fire'){
-        atk.volatile.powder=false;const damage=Math.max(1,Math.floor(atk.stats.maxHp/4));atk.stats.hp=Math.max(0,atk.stats.hp-damage);logMsg(`💥 ${escapeHTML(atk.name)} はふんじんに引火して ${damage} のダメージ！`);return;
+        atk.volatile.powder=false;const damage=Math.max(1,Math.floor(effectMaxHp(atk)/4));atk.stats.hp=Math.max(0,atk.stats.hp-damage);logMsg(`💥 ${escapeHTML(atk.name)} はふんじんに引火して ${damage} のダメージ！`);return;
     }
     if(hasAbility(atk,'mycelium-might')&&move.category==='status')atk.abilityState.myceliumActive=true;
     const wasLaser=atk.volatile.laserFocus&&isDamagingMove(move);
@@ -9282,6 +9633,18 @@ function partnerOf(pk) {
     return activePokemonList(isPlayer).find(other => other !== pk) || null;
 }
 function opponentsOf(pk) { return activePokemonList(!State.playerTeam.includes(pk)); }
+// フォーム演出のみ: 控えや未選出個体には演出を付けない。
+function v37ActiveFormImage(pk) {
+    if(!pk || UI.battle?.classList.contains('hidden'))return null;
+    if(isDoubleBattle()){
+        const {isPlayer,slot}=activeSlotForPokemon(pk);
+        if(slot<0)return null;
+        return document.getElementById(`${isPlayer?'player':'enemy'}-img${slot===0?'':'-2'}`);
+    }
+    if(State.playerTeam[State.activePlayerIdx]===pk)return document.getElementById('player-img');
+    if(State.enemyTeam[State.activeEnemyIdx]===pk)return document.getElementById('enemy-img');
+    return null;
+}
 function battleImageIdForPokemon(pk) {
     if (!isDoubleBattle()) return State.playerTeam.includes(pk) ? 'player-img' : 'enemy-img';
     const { isPlayer, slot } = activeSlotForPokemon(pk);
@@ -9578,6 +9941,7 @@ function applyDoubleMoveSpecial(action,remaining){
 }
 async function executeDoubleMove(action,remaining){
     const atk=action.actor;if(!atk||atk.stats.hp<=0||atk.volatile?.commanderHidden)return;
+    updateProtectChainForSelection(atk,action.move);
     const doubleSupport=new Set(['follow-me','rage-powder','helping-hand','after-you','quash','ally-switch','spotlight','dragon-cheer','aromatic-mist','hold-hands','coaching']);
     if(doubleSupport.has(action.move.origName)){
         // Same action gates as normal status moves, then apply double-specific target effect.
@@ -9603,7 +9967,7 @@ async function executeDoubleMove(action,remaining){
     if(['opponent','random-opponent','other'].includes(mode)&&targets.length){targets=[redirectDoubleTarget(action,targets[0])];}
     if(!targets.length&&isTargetingOpponent(action.move))targets=opponentsOf(atk).slice(0,1);
     if(!targets.length)targets=[atk];
-    if(action.move.origName==='pollen-puff'&&State.playerTeam.includes(atk)===State.playerTeam.includes(targets[0])){healPokemon(targets[0],Math.floor(targets[0].stats.maxHp/2),`${targets[0].name} は かふんだんご で回復した！`);decrementPP(action.move,targets[0]);return;}
+    if(action.move.origName==='pollen-puff'&&State.playerTeam.includes(atk)===State.playerTeam.includes(targets[0])){healPokemon(targets[0],Math.floor(effectMaxHp(targets[0])/2),`${targets[0].name} は かふんだんご で回復した！`);decrementPP(action.move,targets[0]);return;}
     const spread=targets.length>1;
     for(let i=0;i<targets.length;i++){
         const target=targets[i];if(!target||target.stats.hp<=0)continue;
@@ -9683,7 +10047,7 @@ async function executeDoubleTurn(){
 function activateDoubleEntryAbility(pk,isPlayer){
     if(!isDoubleBattle()||!pk||pk.stats.hp<=0)return;const ally=partnerOf(pk);if(!ally)return;
     if(hasAbility(pk,'costar')){pk.modifiers={...ally.modifiers};logMsg(`🎭 ${escapeHTML(pk.name)} は きょうえん で味方の能力変化をまねた！`);}
-    if(hasAbility(pk,'hospitality'))healPokemon(ally,Math.max(1,Math.floor(ally.stats.maxHp/4)),`${ally.name} は おもてなし で回復した！`);
+    if(hasAbility(pk,'hospitality'))healPokemon(ally,Math.max(1,Math.floor(effectMaxHp(ally)/4)),`${ally.name} は おもてなし で回復した！`);
     if(hasAbility(pk,'curious-medicine')){ally.modifiers={attack:0,defense:0,'special-attack':0,'special-defense':0,speed:0,accuracy:0,evasion:0};logMsg(`💊 ${escapeHTML(pk.name)} の きみょうなくすり で味方の能力変化が戻った！`);}
     if(hasAbility(pk,'commander')&&speciesIs(ally,'dondozo'))activateCommander(pk,ally);
     else if(speciesIs(pk,'dondozo')&&hasAbility(ally,'commander'))activateCommander(ally,pk);
@@ -9759,7 +10123,7 @@ switchEnemyTo=async function(targetIndex,reason='',options={}){if(!isDoubleBattl
 const v17BaseSwitchByHeldItem=switchByHeldItem;
 switchByHeldItem=async function(target,isPlayerTarget,label){if(!isDoubleBattle())return v17BaseSwitchByHeldItem(target,isPlayerTarget,label);const team=isPlayerTarget?State.playerTeam:State.enemyTeam,indices=isPlayerTarget?State.activePlayerIndices:State.activeEnemyIndices,slot=indices.indexOf(team.indexOf(target));const next=team.findIndex((pk,index)=>pk.stats.hp>0&&!indices.includes(index));return next>=0?Boolean(await doubleSwitchSlot(isPlayerTarget,Math.max(0,slot),next,label)):false;};
 const v17BaseProcessPendingHeldItemSwitches=processPendingHeldItemSwitches;
-processPendingHeldItemSwitches=async function(){if(!isDoubleBattle())return v17BaseProcessPendingHeldItemSwitches();for(const pk of getActivePokemon()){const pending=pk.volatile?.pendingItemSwitch;if(!pending)continue;pk.volatile.pendingItemSwitch=null;await switchByHeldItem(pk,State.playerTeam.includes(pk),pending.kind==='eject-pack'?'だっしゅつパック':'だっしゅつボタン');}};
+processPendingHeldItemSwitches=async function(){if(!isDoubleBattle())return v17BaseProcessPendingHeldItemSwitches();for(const pk of getActivePokemon()){const pending=pk.volatile?.pendingItemSwitch;if(!pending)continue;pk.volatile.pendingItemSwitch=null;if(pending.kind==='red-card'&&pk.isDynamaxed){await forceSwitchTarget(pk,State.playerTeam.includes(pk),pending.source);continue;}await switchByHeldItem(pk,State.playerTeam.includes(pk),pending.kind==='eject-pack'?'だっしゅつパック':pending.kind==='red-card'?'レッドカード':'だっしゅつボタン');}};
 
 const v17BaseActivateEntryAbility=activateEntryAbility;
 activateEntryAbility=function(pk,isPlayer,fromMega=false){
@@ -9867,6 +10231,7 @@ const v17BaseDoubleSpecial = applyDoubleMoveSpecial;
 applyDoubleMoveSpecial = function(action, remaining) {
     const atk = action.actor, move = action.move, target = action.targets?.[0];
     if (move?.origName === 'instruct') {
+        if(target?.isDynamaxed){logMsg('❌ ダイマックス中の相手にはさいはいできない！');return true;}
         if (!target?.lastMove) { logMsg('❌ さいはいできる技がない！'); return true; }
         const repeated = target.moves.find(candidate => candidate.origName === target.lastMove);
         const foe = opponentsOf(target)[0];
@@ -9887,7 +10252,7 @@ applyDoubleMoveSpecial = function(action, remaining) {
     if (['life-dew','jungle-healing','lunar-blessing'].includes(move?.origName)) {
         for (const ally of activePokemonList(action.isPlayer)) {
             if (move.origName !== 'life-dew') { ally.status='none'; ally.statusTurns=0; ally.toxicCounter=0; ally.volatile.nightmare=false; }
-            healPokemon(ally, Math.max(1, Math.floor(ally.stats.maxHp/4)), `${ally.name} は ${move.name} で回復した！`);
+            healPokemon(ally, Math.max(1, Math.floor(effectMaxHp(ally)/4)), `${ally.name} は ${move.name} で回復した！`);
         }
         return true;
     }
@@ -9906,6 +10271,7 @@ activateDoubleEntryAbility = function(pk, isPlayer) {
 const v17BaseCalculateDamage2 = calculateDamage;
 calculateDamage = function(atk, def, move, isPlayer, hitIndex=0) {
     const result = v17BaseCalculateDamage2(atk, def, move, isPlayer, hitIndex);
+    if (!result.missedByImmunity && def.isDynamaxed && V33_ANTI_MAX_MOVES.has(move.origName))result.damage*=2;
     if (!isDoubleBattle() || result.missedByImmunity) return result;
     let mult = 1;
     const atkSide = activePokemonList(State.playerTeam.includes(atk));
@@ -9932,7 +10298,7 @@ const v20BaseApplyHazards=applyHazards;
 applyHazards=async function(pk,isPlayer){
  await v20BaseApplyHazards(pk,isPlayer);
  if(!pk||pk.stats.hp<=0||!sideField(isPlayer).steelSurge||hasItem(pk,'heavy-duty-boots')||hasAbility(pk,'magic-guard'))return;
- const rate=getMultiplier('steel',pk.types);const d=Math.floor(pk.stats.maxHp*rate/8);
+ const rate=getMultiplier('steel',pk.types);const d=Math.floor(effectMaxHp(pk)*rate/8);
  if(d>0){pk.stats.hp=Math.max(0,pk.stats.hp-d);logMsg(`🔩 ${escapeHTML(pk.name)} はキョダイコウジンのダメージ！（${d}）`);updateBattleUI();}
 };
 window.addEventListener('error', event => {
@@ -9944,12 +10310,210 @@ window.addEventListener('unhandledrejection', event => {
     recoverInteractionAfterError(event.reason || new Error('未処理の非同期エラー'), 'unhandled-rejection');
 });
 
+
+// v32: 公式YouTubeプレーヤー。OFFではiframeを生成せず、停止時には確実に破棄する。
+// 保存領域にはON状態を記録しない。再起動後も必ずOFFで開始する。
+const BGM_YOUTUBE_VIDEO_ID = 'QyEPPNCLnAk';
+let bgmIsEnabled = false;
+let bgmDockPosition = 0;
+const BGM_DOCK_POSITION_CLASSES = ['', 'position-top-right', 'position-top-left', 'position-bottom-left'];
+function setYouTubeBgmEnabled(enabled) {
+    const dock = document.getElementById('bgm-player-dock');
+    const host = document.getElementById('bgm-frame-host');
+    const button = document.getElementById('btn-bgm-toggle');
+    const status = document.getElementById('bgm-status');
+    if (!dock || !host || !button || !status) return;
+    if (enabled === bgmIsEnabled) return;
+    if (enabled) {
+        // 必ずONボタンのクリック操作内で生成して、ユーザー主導の再生を試みる。
+        const player = document.createElement('iframe');
+        player.title = 'BGM：YouTube動画プレーヤー';
+        player.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+        player.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        player.setAttribute('allowfullscreen', '');
+        player.src = `https://www.youtube.com/embed/${BGM_YOUTUBE_VIDEO_ID}?autoplay=1&loop=1&playlist=${BGM_YOUTUBE_VIDEO_ID}&playsinline=1&controls=1&rel=0`;
+        host.replaceChildren(player);
+        dock.classList.remove('hidden');
+        bgmIsEnabled = true;
+        button.textContent = 'BGM：ON';
+        button.setAttribute('aria-pressed', 'true');
+        status.textContent = 'ON：再生をリクエストしました。音が出ない場合はプレーヤーの再生ボタンを押してください。';
+    } else {
+        // DOMごと削除し、YouTube動画・音声の再生を停止する。
+        host.replaceChildren();
+        dock.classList.add('hidden');
+        bgmIsEnabled = false;
+        button.textContent = 'BGM：OFF';
+        button.setAttribute('aria-pressed', 'false');
+        status.textContent = 'OFF：YouTubeには接続しません。';
+    }
+}
+function moveYouTubeBgmDock() {
+    const dock = document.getElementById('bgm-player-dock');
+    if (!dock) return;
+    dock.classList.remove(...BGM_DOCK_POSITION_CLASSES.filter(Boolean));
+    bgmDockPosition = (bgmDockPosition + 1) % BGM_DOCK_POSITION_CLASSES.length;
+    if (BGM_DOCK_POSITION_CLASSES[bgmDockPosition]) dock.classList.add(BGM_DOCK_POSITION_CLASSES[bgmDockPosition]);
+}
+function initializeYouTubeBgmControl() {
+    document.getElementById('btn-bgm-toggle')?.addEventListener('click', () => setYouTubeBgmEnabled(!bgmIsEnabled));
+    document.getElementById('btn-bgm-off')?.addEventListener('click', () => setYouTubeBgmEnabled(false));
+    document.getElementById('btn-bgm-move')?.addEventListener('click', moveYouTubeBgmDock);
+    if (window.location.protocol === 'file:') document.getElementById('bgm-local-warning')?.classList.remove('hidden');
+}
+
+// v36: independent, national, opt-in sprite inspection. No battle state or rental generation is used.
+const V36_FORM_IDS=Object.freeze({'zoroark':571,'zoroark-hisui':10239,'magearna-original-mega':10318,'tatsugiri-curly-mega':10322,'tatsugiri-droopy-mega':10323,'tatsugiri-stretchy-mega':10324});
+const V36_AUDIT_LABELS={pending:'未検査',ok:'正常',partial:'一部欠損候補',missing:'両面取得不可',uncertain:'通信未確認',excluded:'対象外'};
+const V36_EXTRA_NAMES={'spinda':'パッチール','unown':'アンノーン','vivillon':'ビビヨン','alcremie':'マホイップ','minior':'メテノ','minior-red':'メテノ（コア）','minior-red-meteor':'メテノ（りゅうせい）','koraidon':'コライドン','miraidon':'ミライドン','zygarde-mega':'メガジガルデ','magearna-original-mega':'メガマギアナ（500ねんまえのいろ）','tatsugiri-curly-mega':'メガシャリタツ（そったすがた）','tatsugiri-droopy-mega':'メガシャリタツ（たれたすがた）','tatsugiri-stretchy-mega':'メガシャリタツ（のびたすがた）','scrafty-mega':'メガズルズキン','baxcalibur-mega':'メガセグレイブ'};
+// A representative is retained for cosmetic groups. Forms that change stats, type,
+// abilities, learned moves or battle-specific mechanics remain separate.
+function v36CanonicalAuditSlug(slug){
+    if(slug==='zygarde-complete-mega')return 'zygarde-mega';
+    if(slug==='tatsugiri-mega')return 'tatsugiri-curly-mega';
+    if(slug==='meowstic-mega')return 'meowstic-male-mega';
+    if(slug==='urshifu-gmax')return 'urshifu-single-strike-gmax';
+    if(slug==='toxtricity-gmax')return 'toxtricity-amped-gmax';
+    return slug;
+}
+function v36ExcludeForm(slug){
+    if(/^(?:koraidon|miraidon)-(?:limited|low-power|sprinting|swimming|gliding|walking|ride|drive|aquatic|glide|float|restricted|speed|swim)(?:-|$)/.test(slug))return 'ライド専用';
+    if(/^(?:pikachu|eevee)-(?:starter|partner)$/.test(slug))return ''; // distinct base stats
+    if(/^(?:pikachu)-(?:original|hoenn|sinnoh|unova|kalos|alola|partner|world)-cap$/.test(slug)&&slug!=='pikachu-original-cap')return '帽子違い（専用Z技は代表を検査）';
+    if(/^(?:pikachu|eevee)-(?:gmax|rock-star|belle|pop-star|phd|libre)$/.test(slug))return '';
+    if(slug==='pikachu-cosplay')return 'コスプレの共通形態（専用技のある姿は検査）';
+    if(/^(?:spinda|unown|furfrou|vivillon|deerling|sawsbuck|shellos|gastrodon|burmy)-/.test(slug)){
+        if(!['unown-a','furfrou-natural','vivillon-meadow','deerling-spring','sawsbuck-spring','shellos-west','gastrodon-west','burmy-plant'].includes(slug))return '模様・季節・外見のみ';
+    }
+    if(/^(?:flabebe|floette|florges)-(?:yellow|orange|blue|white)$/.test(slug))return '花の色のみ';
+    if(/^minior-(?:orange|yellow|green|blue|indigo|violet)(?:-meteor)?$/.test(slug))return 'コアの色のみ（赤で代表）';
+    if(/^alcremie-/.test(slug)&&!['alcremie-vanilla-cream','alcremie-gmax'].includes(slug))return 'クリーム・飾りのみ';
+    if(/^(?:sinistea|polteageist)-(?:antique|phony)$/.test(slug)&&slug!=='sinistea-phony'&&slug!=='polteageist-phony')return '真作・贋作の違いのみ';
+    if(/^(?:poltchageist|sinistcha)-(?:artisan|masterpiece)$/.test(slug))return '真作・贋作の違いのみ';
+    if(/^magearna-original(?:-mega)?$/.test(slug))return '色のみ（通常色の同じ形態を代表検査）';
+    if(/(?:^|-)totem(?:-|$)/.test(slug))return ''; // weight / battle mechanics can differ
+    if(/(?:-shiny|-shadow|-costume|-event|-hat|-pattern)(?:-|$)/.test(slug))return '色・装飾・イベント専用';
+    return '';
+}
+function v36CatalogId(slug){
+    if(V36_FORM_IDS[slug])return V36_FORM_IDS[slug];
+    const resource=State.catalog?.pokemon?.find(x=>x.name===slug);
+    return parseIdFromUrl(State.catalog?.megaResources?.[slug]||resource?.url||'')||null;
+}
+function v36AuditBuild(resources){
+    const bySlug=new Map(),excluded=[];const excludedSlugs=new Set();
+    const cachedBySlug=new Map(Object.values(State.cache?.pokemon||{}).filter(p=>p?.name).map(p=>[p.name,p]));
+    function add(raw,id=null,source='PokeAPI',label=''){
+        if(!raw||! /^[a-z0-9-]+$/.test(raw))return;
+        const reason=v36ExcludeForm(raw);if(reason){if(!excludedSlugs.has(raw)){excluded.push({slug:raw,reason});excludedSlugs.add(raw);}return;}
+        const slug=v36CanonicalAuditSlug(raw),existing=bySlug.get(slug);
+        const exactId=V36_FORM_IDS[slug]||(raw===slug?id:null);
+        if(existing){if(exactId&&!existing.id)existing.id=exactId;return;}
+        const cached=cachedBySlug.get(raw);
+        bySlug.set(slug,{slug,id:exactId||null,label:label||V36_EXTRA_NAMES[slug]||cached?.nameJa||slug,source,state:'pending',front:null,back:null,frontUrl:'',backUrl:''});
+    }
+    for(const resource of resources)add(resource.name,parseIdFromUrl(resource.url));
+    add('zoroark',571,'フォーム補完','ゾロアーク');
+    add('zoroark-hisui',10239,'フォーム補完','ゾロアーク（ヒスイ）');
+    for(const [base,defs] of Object.entries(ZA_MEGA_DEFS))for(const def of defs)add(def.apiSlug,null,'内蔵メガ定義',def.displayName||'');
+    for(const defs of Object.values(MEGA_DIMENSION_DEFS))for(const def of defs)add(def.apiSlug,null,'M次元ラッシュ');
+    for(const slug of ['magearna-original-mega','tatsugiri-curly-mega','tatsugiri-droopy-mega','tatsugiri-stretchy-mega','meowstic-male-mega','meowstic-female-mega'])add(slug,V36_FORM_IDS[slug]||null,'個別メガ形態');
+    // Additional form resources whose visual/type changes may be stored only in pokemon-form.
+    for(const type of Object.keys(TYPE_NAMES))if(type!=='normal')for(const base of ['arceus','silvally'])add(`${base}-${type}`,null,'タイプ変化');
+    for(const slug of ['genesect-burn','genesect-chill','genesect-douse','genesect-shock'])add(slug,null,'専用道具形態');
+    for(const def of Object.values(HELD_FORM_ITEMS))if(def?.apiSlug)add(def.apiSlug,def.id||null,'専用道具形態');
+    for(const slug of ['castform-sunny','castform-rainy','castform-snowy','cherrim-sunshine','darmanitan-zen','darmanitan-galar-zen','aegislash-blade','wishiwashi-school','zygarde-complete','cramorant-gulping','cramorant-gorging','morpeko-hangry','eiscue-noice','mimikyu-busted','palafin-hero','terapagos-terastal','terapagos-stellar','minior-red','minior-red-meteor','xerneas-active','greninja-ash','necrozma-ultra','meloetta-pirouette'])add(slug,null,'戦闘中の形態');
+    for(const slug of Object.keys(GMAX_MOVE_DEFS))add((slug==='toxtricity'?'toxtricity-amped':slug)+'-gmax',null,'キョダイマックス定義');
+    add('toxtricity-low-key-gmax',null,'キョダイマックス定義');
+    // Sex-specific battle stats/abilities have separate variety slugs in PokeAPI.
+    // A distinct female-only sprite is needed for species that can look very different;
+    // cosmetic-only sex differences are not scanned (ordinary species remains represented).
+    return {rows:[...bySlug.values()].sort((a,b)=>(a.id||999999)-(b.id||999999)||a.slug.localeCompare(b.slug)),excluded};
+}
+function v36AuditCandidates(row){
+    // The same form-specific providers are used as battle UI; never probe the base form as a substitute.
+    return v34SpriteUrls(v34Identity(row.slug,row.id,null));
+}
+let V36_SPRITE_AUDIT={rows:[],excluded:[],run:null,phase:'idle',source:'',message:'未実行。ボタンを押すと全国一括検査を開始します。',page:0};
+const V36_AUDIT_PAGE_SIZE=80;
+function v36AuditElement(id){return document.getElementById(id);}
+function v36AuditRender(){
+    const a=V36_SPRITE_AUDIT;if(!v36AuditElement('sprite-audit-start'))return;
+    const counts={pending:0,ok:0,partial:0,missing:0,uncertain:0};for(const row of a.rows)counts[row.state]++;
+    const done=a.rows.length-counts.pending;
+    v36AuditElement('sprite-audit-progress').max=Math.max(1,a.rows.length);v36AuditElement('sprite-audit-progress').value=done;
+    v36AuditElement('sprite-audit-status').textContent=`${a.message} ${done}/${a.rows.length}形態｜正常 ${counts.ok}｜一部 ${counts.partial}｜両面不可 ${counts.missing}｜通信未確認 ${counts.uncertain}｜除外 ${a.excluded.length}`;
+    v36AuditElement('sprite-audit-start').disabled=!!a.run;
+    v36AuditElement('sprite-audit-stop').disabled=!a.run;
+    v36AuditElement('sprite-audit-export').disabled=!a.rows.length;
+    const filter=v36AuditElement('sprite-audit-filter').value,q=v36AuditElement('sprite-audit-search').value.normalize('NFKC').trim().toLowerCase();
+    let list=filter==='excluded'?a.excluded.map(x=>({...x,label:x.slug,state:'excluded'})):a.rows.filter(x=>filter==='all'||(filter==='problem'?['partial','missing','uncertain'].includes(x.state):x.state===filter));
+    list=list.filter(x=>!q||`${x.slug} ${x.label||''} ${x.id||''} ${x.reason||''}`.normalize('NFKC').toLowerCase().includes(q));
+    a.page=Math.max(0,Math.min(a.page,Math.ceil(list.length/V36_AUDIT_PAGE_SIZE)-1));
+    const start=a.page*V36_AUDIT_PAGE_SIZE,part=list.slice(start,start+V36_AUDIT_PAGE_SIZE);
+    v36AuditElement('sprite-audit-page').textContent=`${list.length?start+1:0}–${Math.min(start+part.length,list.length)} / ${list.length}`;
+    v36AuditElement('sprite-audit-prev').disabled=a.page===0;v36AuditElement('sprite-audit-next').disabled=start+part.length>=list.length;
+    const out=v36AuditElement('sprite-audit-results');out.replaceChildren();
+    for(const row of part){const tr=document.createElement('tr');for(const value of [row.label===row.slug?row.slug:`${row.label} (${row.slug})`,row.id||'—',V36_AUDIT_LABELS[row.state],row.state==='excluded'?row.reason:(row.front===null?'—':row.front?'○':'×'),row.state==='excluded'?'—':(row.back===null?'—':row.back?'○':'×')]){const td=document.createElement('td');td.textContent=value;tr.append(td);}out.append(tr);}
+}
+function v36AbortError(){return new DOMException('検査を中止しました','AbortError');}
+async function v36FetchNationalCatalog(signal){
+    // Do not use the game's filtered rental cache; it omits multiple battle-only forms.
+    const resource=[];let url=`${POKE_API}/pokemon?limit=2000&offset=0`,count=null;const seen=new Set();
+    while(url){if(signal.aborted)throw v36AbortError();if(seen.has(url)||seen.size>100)throw new Error('一覧ページが循環しました');seen.add(url);
+        const ctrl=new AbortController(),abort=()=>ctrl.abort();signal.addEventListener('abort',abort,{once:true});const timer=setTimeout(abort,20000);
+        try{const response=await fetch(url,{signal:ctrl.signal});if(!response.ok)throw new Error(`全国一覧 HTTP ${response.status}`);const json=await response.json();if(!Array.isArray(json.results)||!Number.isInteger(json.count))throw new Error('全国一覧の形式が不正');count=json.count;resource.push(...json.results);url=json.next;if(url&&!url.startsWith(POKE_API+'/pokemon?'))throw new Error('一覧URLが不正');}
+        finally{clearTimeout(timer);signal.removeEventListener('abort',abort);}
+    }
+    const unique=new Map(resource.map(x=>[x.name,x]));if(unique.size!==count||count===0)throw new Error('全国一覧が途中までしか取得できませんでした');return [...unique.values()];
+}
+function v36ProbeImage(url,signal){
+    return new Promise(resolve=>{if(signal.aborted){resolve('cancel');return;}const img=new Image();let done=false;let timer;
+        const abort=()=>finish('cancel');function finish(result){if(done)return;done=true;clearTimeout(timer);img.onload=img.onerror=null;signal.removeEventListener('abort',abort);if(result==='cancel'||result==='timeout')img.removeAttribute('src');resolve(result);}
+        signal.addEventListener('abort',abort,{once:true});timer=setTimeout(()=>finish('timeout'),4500);img.onload=()=>finish(img.naturalWidth>0?'ok':'error');img.onerror=()=>finish('error');img.src=url;
+    });
+}
+async function v36AuditSide(urls,signal,probe=v36ProbeImage){
+    let timeout=false;for(const url of urls){if(signal.aborted)throw v36AbortError();const result=await probe(url,signal);if(result==='cancel'||signal.aborted)throw v36AbortError();if(result==='ok')return {ok:true,url:url.startsWith('data:')?'内蔵画像':url,timeout};if(result==='timeout')timeout=true;}
+    return {ok:false,url:'',timeout};
+}
+async function v36AuditRow(row,signal,probe=v36ProbeImage){
+    const candidates=v36AuditCandidates(row);const [f,b]=await Promise.all([v36AuditSide(candidates.front,signal,probe),v36AuditSide(candidates.back,signal,probe)]);
+    if(signal.aborted)throw v36AbortError();row.front=f.ok;row.back=b.ok;row.frontUrl=f.url;row.backUrl=b.url;row.state=f.ok&&b.ok?'ok':(f.timeout&&!f.ok||b.timeout&&!b.ok)?'uncertain':f.ok||b.ok?'partial':'missing';
+}
+async function v36StartSpriteAudit(){
+    const a=V36_SPRITE_AUDIT;if(a.run)return;const run=new AbortController();a.run=run;a.rows=[];a.excluded=[];a.page=0;a.phase='catalog';a.message='全国一覧を取得中…';v36AuditRender();
+    let lastRender=0;try{const resources=await v36FetchNationalCatalog(run.signal);if(run.signal.aborted)throw v36AbortError();const plan=v36AuditBuild(resources);a.rows=plan.rows;a.excluded=plan.excluded;a.phase='scanning';a.message='全国の画像を検査中（画面を閉じてもこのページ内で継続）';v36AuditRender();let index=0;
+        // Four workers, at most eight active image requests. Each side stops at the first valid sprite.
+        const worker=async()=>{while(!run.signal.aborted){const i=index++;if(i>=a.rows.length)return;try{await v36AuditRow(a.rows[i],run.signal);}catch(e){if(run.signal.aborted)return;a.rows[i].state='uncertain';}if(Date.now()-lastRender>250){lastRender=Date.now();v36AuditRender();}}};
+        await Promise.all(Array.from({length:4},worker));a.phase=run.signal.aborted?'cancelled':'complete';a.message=run.signal.aborted?'中止しました。未検査の形態は未検査のままです。':'全国検査完了。取得不可は欠損候補であり、通信遮断と区別できない場合があります。';
+    }catch(e){a.phase=run.signal.aborted?'cancelled':'error';a.message=run.signal.aborted?'検査を中止しました。':`全国一覧を取得できませんでした。再実行してください（${e.message||e}）。`;}
+    finally{if(a.run===run)a.run=null;v36AuditRender();}
+}
+function v36ExportSpriteAudit(){
+    const a=V36_SPRITE_AUDIT;const quote=x=>'"'+String(x??'').replace(/"/g,'""')+'"';const lines=[['形態','表示名','画像ID','検査結果','正面','背面','正面取得元','背面取得元','除外理由']];
+    for(const x of a.rows)lines.push([x.slug,x.label,x.id,V36_AUDIT_LABELS[x.state],x.front===null?'未検査':x.front?'取得':'不可',x.back===null?'未検査':x.back?'取得':'不可',x.frontUrl,x.backUrl,'']);
+    for(const x of a.excluded)lines.push([x.slug,'','',V36_AUDIT_LABELS.excluded,'','','','',x.reason]);
+    const url=URL.createObjectURL(new Blob(['\uFEFF'+lines.map(x=>x.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='battle_factory_sprite_audit.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function v36InitializeSpriteAudit(){
+    v36AuditElement('sprite-audit-start').addEventListener('click',v36StartSpriteAudit);v36AuditElement('sprite-audit-stop').addEventListener('click',()=>V36_SPRITE_AUDIT.run?.abort());v36AuditElement('sprite-audit-export').addEventListener('click',v36ExportSpriteAudit);
+    for(const id of ['sprite-audit-filter','sprite-audit-search'])v36AuditElement(id).addEventListener(id.endsWith('search')?'input':'change',()=>{V36_SPRITE_AUDIT.page=0;v36AuditRender();});v36AuditElement('sprite-audit-prev').addEventListener('click',()=>{V36_SPRITE_AUDIT.page--;v36AuditRender();});v36AuditElement('sprite-audit-next').addEventListener('click',()=>{V36_SPRITE_AUDIT.page++;v36AuditRender();});v36AuditRender();
+}
+
 window.addEventListener('load', () => {
+    v36InitializeSpriteAudit();
     State.audit.coreSelfCheckErrors = [...runCoreRegressionSelfCheck(), ...runV14CompatibilitySelfCheck()];
     const rulesetLabel = document.getElementById('current-ruleset-label');
     if (rulesetLabel) rulesetLabel.textContent = `ルール: ${RULESET.label}`;
     applyTheme(getSelectedThemeKey());
     renderImplementedItemList();
+    document.getElementById('item-guide-search')?.addEventListener('input', renderImplementedItemList);
+    document.getElementById('item-guide-category')?.addEventListener('change', renderImplementedItemList);
+    document.getElementById('implemented-items-details')?.addEventListener('toggle', event => {
+        if (event.target.open) renderImplementedItemList();
+    });
+    initializeYouTubeBgmControl();
     renderFactorySymbols();
     document.getElementById('max-streak').textContent = State.maxStreak;
     document.getElementById('btn-options').onclick = openOptions;

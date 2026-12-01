@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>バトルファクトリー v38｜ダイウォール改善版</title>
+    <title>バトルファクトリー v40｜世代別バトルインジケーター</title>
     <style>
         :root {
             --primary: #2c3e50;
@@ -492,6 +492,98 @@
         .sprite-audit-pager {display:flex;align-items:center;justify-content:space-between;gap:6px;}
         .sprite-audit-pager button {padding:6px 10px;font-size:12px;min-height:38px;}
 
+
+/* v40: 同一の表示データを共有し、世代ごとの外観だけを切り替える。 */
+.status-board.pixel-indicator {
+  --pi-border:#434b37; --pi-panel:#f8f6de; --pi-text:#34382c;
+  --pi-shadow:#bac1a5; --pi-level:#49513a; --pi-hp-label:#f5c746;
+  --pi-track:#3a4840; --pi-green:#50cb58; --pi-green-dark:#29964a;
+  --pi-yellow:#f3cd43; --pi-yellow-dark:#c39026; --pi-red:#eb624e; --pi-red-dark:#b53233;
+  border:0; border-radius:0; padding:0; background:transparent; box-shadow:none;
+  clip-path:none; text-align:left; min-width:0; color:var(--pi-text); line-height:1.2;
+  font-family:'Courier New','MS Gothic','Noto Sans Mono CJK JP',monospace;
+}
+.pixel-core {position:relative; isolation:isolate; min-width:0; padding:8px 10px 6px;}
+.pixel-core::before,.pixel-core::after {content:'';position:absolute;pointer-events:none;z-index:-1;inset:0;}
+.pixel-core::before {background:var(--pi-border);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);}
+.pixel-core::after {inset:3px;background:var(--pi-panel);box-shadow:inset 0 -3px var(--pi-shadow);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);}
+.pixel-head {display:flex;align-items:flex-start;justify-content:space-between;gap:5px;min-width:0;}
+.pixel-name-wrap {display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0;flex:1;}
+.pixel-name {font-size:15px;font-weight:900;line-height:1.22;color:var(--pi-text);text-shadow:1px 1px 0 var(--pi-shadow);overflow-wrap:anywhere;min-width:0;}
+.pixel-gender {font-size:14px;font-weight:900;line-height:1;flex-shrink:0;}
+.pixel-gender.male {color:#2586c5;}.pixel-gender.female {color:#cb4673;}
+.pixel-level {display:flex;align-items:baseline;gap:1px;flex:0 0 auto;color:var(--pi-level);font-size:16px;font-weight:900;line-height:1.2;}
+.pixel-level-label {font-size:11px;letter-spacing:-.04em;}
+.pixel-hp-row {display:flex;align-items:center;gap:4px;margin-top:4px;min-width:0;}
+.pixel-hp-label {flex:0 0 auto;font-size:11px;font-weight:900;color:var(--pi-hp-label);background:var(--pi-track);padding:1px 3px;line-height:1.1;}
+.pixel-hp-shell {flex:1;min-width:0;height:10px;background:var(--pi-track);border:2px solid var(--pi-border);box-shadow:inset 0 1px rgba(255,255,255,.15);overflow:hidden;}
+.pixel-hp-fill {height:100%;width:0;min-width:0;background:linear-gradient(to bottom,var(--pi-green) 0 66%,var(--pi-green-dark) 66% 100%);}
+.pixel-hp-fill.mid {background:linear-gradient(to bottom,var(--pi-yellow) 0 66%,var(--pi-yellow-dark) 66% 100%);}
+.pixel-hp-fill.low {background:linear-gradient(to bottom,var(--pi-red) 0 66%,var(--pi-red-dark) 66% 100%);}
+.pixel-foot {display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:3px;min-width:0;flex-wrap:wrap;}
+.pixel-hp-numbers {font-size:14px;line-height:1.15;font-weight:900;text-align:right;margin-left:auto;color:var(--pi-text);font-variant-numeric:tabular-nums;letter-spacing:.015em;}
+.pixel-foot .status-ailment {margin:0;min-width:0;padding:2px 4px;border-radius:2px;box-shadow:none;font-size:9px;line-height:1.1;}
+.pixel-details {padding:3px 4px;background:rgba(250,250,246,.95);border:1px solid var(--pi-border);border-top:0;color:#354047;font-family:'Helvetica Neue',Arial,sans-serif;font-size:10px;}
+.pixel-board-tags,.pixel-extra {display:flex;flex-wrap:wrap;gap:3px;align-items:center;min-width:0;}
+.pixel-board-tags:empty,.pixel-extra:empty,.pixel-details .stat-badges:empty {display:none;}
+.pixel-board-tags:not(:empty) {margin-bottom:3px;}
+.pixel-board-tags .mega-tag,.pixel-board-tags .status-tag {margin:0;}
+.pixel-extra-line {font-size:10px;line-height:1.25;overflow-wrap:anywhere;min-width:0;max-width:100%;background:rgba(220,226,227,.5);padding:1px 3px;}
+.pixel-details .stat-badges {margin-top:3px;}
+/* Gen 4: silver-gray DS-style stepped bevel, cool black HP track. */
+[data-battle-indicator="gen4"] .pixel-indicator {--pi-border:#464f5b;--pi-panel:#f7f8fa;--pi-text:#252a36;--pi-shadow:#b5c1cf;--pi-level:#414e60;--pi-track:#444e5c;--pi-hp-label:#f8cf55;--pi-green:#55d478;--pi-green-dark:#2c9a5a;}
+[data-battle-indicator="gen4"] .pixel-core::before {clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);background:linear-gradient(#66717c 0 48%,#343e49 48% 100%);}
+[data-battle-indicator="gen4"] .pixel-core::after {inset:3px;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px);background:linear-gradient(#fff 0 46%,#e4e8ef 46% 100%);box-shadow:inset 0 2px #fff,inset 0 -3px #aab6c4;}
+[data-battle-indicator="gen4"] .pixel-hp-shell {border-color:#626d7a;box-shadow:inset 0 1px #222b37;}
+[data-battle-indicator="gen4"] .pixel-hp-label {background:#485462;color:#ffd36c;}
+/* Gen 5: BW-inspired charcoal plate, white slanted rail, outlined lettering. */
+[data-battle-indicator="gen5"] .pixel-indicator {--pi-border:#292b2d;--pi-panel:#35383a;--pi-text:#fff;--pi-shadow:#151718;--pi-level:#fff;--pi-track:#42474a;--pi-hp-label:#32e66c;--pi-green:#36e66d;--pi-green-dark:#168d3f;}
+[data-battle-indicator="gen5"] .pixel-core {padding:5px 9px 6px;}
+[data-battle-indicator="gen5"] .pixel-core::before {clip-path:polygon(12px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 13px);background:#212325;}
+[data-battle-indicator="gen5"] .pixel-core::after {inset:2px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 10px);background:linear-gradient(#4a4c4d 0 40%,#303234 40% 100%);box-shadow:inset 0 1px #797b7b,inset 0 -2px #1a1c1d;}
+[data-battle-indicator="gen5"] .pixel-head {padding-left:4px;}
+[data-battle-indicator="gen5"] .pixel-name,[data-battle-indicator="gen5"] .pixel-level {text-shadow:-1px 0 #151515,1px 0 #151515,0 -1px #151515,0 1px #151515,1px 2px #111;}
+[data-battle-indicator="gen5"] .pixel-level-label {color:#f1bc3f;}
+[data-battle-indicator="gen5"] .pixel-gender.male {color:#46d7d4;}
+[data-battle-indicator="gen5"] .pixel-gender.female {color:#ff82aa;}
+[data-battle-indicator="gen5"] .pixel-hp-row {position:relative;background:linear-gradient(#fff 0 45%,#d8d9d9 45% 74%,#a4a5a6 74%);clip-path:polygon(8px 0,100% 0,100% 100%,0 100%);padding:2px 5px 2px 10px;gap:5px;}
+[data-battle-indicator="gen5"] .pixel-hp-label {background:transparent;color:#0cd456;text-shadow:1px 1px #155127,-1px -1px #204f2b;}
+[data-battle-indicator="gen5"] .pixel-hp-shell {border-color:#35383a;background:#34383b;}
+[data-battle-indicator="gen5"] .pixel-hp-numbers {letter-spacing:.12em;text-shadow:1px 1px #141414;}
+[data-battle-indicator="gen5"] .pixel-details {border-color:#41474d;background:#f0f2f2;}
+/* Options preview uses the very same renderer and theme variables. */
+.indicator-preview {margin-top:9px;padding:12px;background:linear-gradient(#bdc8b3,#ded4af);border:1px solid var(--container-border);border-radius:6px;display:flex;justify-content:center;}
+.indicator-preview .pixel-indicator {width:min(100%,270px);}
+/* Flexible scene prevents long form names and multiple status rows from clipping or overlapping. */
+.battle-area,.battle-area.double-mode {display:flex;flex-direction:column;gap:9px;height:auto;min-height:350px;padding:9px;}
+.battle-area.double-mode {min-height:430px;}
+.battle-area #field-status-bar {position:static;order:0;align-self:flex-start;max-width:100%;overflow-wrap:anywhere;}
+.battle-area #field-status-bar:empty {display:none;}
+.battle-area .enemy-side,.battle-area .player-side {position:relative;top:auto;bottom:auto;left:auto;right:auto;min-width:0;max-width:100%;flex:0 0 auto;gap:7px;align-items:center;}
+.battle-area .enemy-side {align-self:flex-end;}
+.battle-area .player-side {align-self:flex-start;}
+.battle-area .enemy-side.slot-a {order:1;}.battle-area .enemy-side.slot-b {order:2;}
+.battle-area .player-side.slot-b {order:3;margin-top:auto;}.battle-area .player-side.slot-a {order:4;margin-top:auto;}
+.battle-area.double-mode .player-side.slot-a {margin-top:0;}
+.battle-area .pokemon-img {flex-shrink:0;max-width:34vw;}
+.battle-area .enemy-side .pixel-indicator,.battle-area .player-side .pixel-indicator {width:230px;max-width:100%;min-width:0;flex:0 1 230px;padding:0;}
+.battle-area.double-mode .enemy-side .pixel-indicator,.battle-area.double-mode .player-side .pixel-indicator {width:205px;flex:0 1 205px;min-width:0;padding:0;}
+.battle-area.double-mode .pixel-core {padding:6px 8px 5px;}
+.battle-area.double-mode .pixel-name {font-size:13px;}
+.battle-area.double-mode .pixel-level {font-size:14px;}
+.battle-area.double-mode .pixel-hp-numbers {font-size:12px;}
+.battle-area.double-mode .pixel-extra-line {font-size:9px;}
+/* Override original double slot offsets with equal specificity. */
+.battle-area.double-mode .enemy-side.slot-a,.battle-area.double-mode .enemy-side.slot-b,.battle-area.double-mode .player-side.slot-a,.battle-area.double-mode .player-side.slot-b {top:auto;right:auto;bottom:auto;left:auto;}
+@media(max-width:767px){
+ .battle-area {min-height:350px;padding:6px;gap:7px;}
+ .battle-area.double-mode {min-height:430px;}
+ .battle-area .enemy-side .pixel-indicator,.battle-area .player-side .pixel-indicator {width:min(57vw,220px);flex-basis:min(57vw,220px);}
+ .battle-area.double-mode .enemy-side .pixel-indicator,.battle-area.double-mode .player-side .pixel-indicator {width:min(58vw,205px);flex-basis:min(58vw,205px);}
+ .battle-area .pixel-name {font-size:13px;}.battle-area .pixel-level {font-size:14px;}.battle-area .pixel-hp-numbers {font-size:12px;}
+ .battle-area .pixel-extra-line {font-size:9px;}
+}
+
 </style>
 </head>
 <body>
@@ -622,6 +714,17 @@
             <div class="theme-help">選んだテーマは保存され、次回以降の起動時にも自動で反映されます。</div>
         </div>
 
+        <div class="theme-config" id="indicator-options">
+            <label for="battle-indicator-select">バトルインジケーターの世代</label>
+            <select id="battle-indicator-select" class="theme-select" aria-describedby="battle-indicator-help">
+                <option value="gen3">第3世代風（ルビー・サファイア・エメラルド）</option>
+                <option value="gen4">第4世代風（ダイヤモンド・パール・プラチナ）</option>
+                <option value="gen5">第5世代風（ブラック・ホワイト）</option>
+            </select>
+            <div class="theme-help" id="battle-indicator-help">外観のみを変更します。戦闘中でも切替可能で、テーマとは別に保存されます。</div>
+            <div class="indicator-preview" aria-label="インジケーターの表示例"><div id="battle-indicator-preview" class="status-board pixel-indicator player-indicator"></div></div>
+            <div class="theme-help">表示例（実際の手持ちやHPには影響しません）</div>
+        </div>
         <section class="bgm-option" aria-label="YouTube BGM設定">
             <div class="bgm-option-head">
                 <div class="bgm-option-title"><strong>🎵 動画BGM</strong><small>指定のYouTube動画・繰り返し再生（初期設定OFF）</small></div>
@@ -5158,6 +5261,61 @@ function displayedMovePower(pk, move) {
     return cached?.fling_power ?? fallback.power ?? '-';
 }
 
+
+// v40: cosmetic preferences are independent of the battle state / checkpoint.
+const BATTLE_INDICATOR_STORAGE_KEY='battle-factory-indicator-style-v1';
+const BATTLE_INDICATOR_STYLES=Object.freeze(['gen3','gen4','gen5']);
+function getSelectedBattleIndicator(){
+    const value=safeStorageGet(BATTLE_INDICATOR_STORAGE_KEY,'gen3');
+    return BATTLE_INDICATOR_STYLES.includes(value)?value:'gen3';
+}
+function applyBattleIndicatorStyle(style){
+    const value=BATTLE_INDICATOR_STYLES.includes(style)?style:'gen3';
+    document.body.dataset.battleIndicator=value;
+    const select=document.getElementById('battle-indicator-select');
+    if(select)select.value=value;
+    safeStorageSet(BATTLE_INDICATOR_STORAGE_KEY,value);
+    // CSS updates visible status panels without rebuilding commands or changing State.
+    return value;
+}
+function initializeBattleIndicator(){
+    applyBattleIndicatorStyle(getSelectedBattleIndicator());
+    const select=document.getElementById('battle-indicator-select');
+    select?.addEventListener('change',event=>applyBattleIndicatorStyle(event.target.value));
+    const preview=document.getElementById('battle-indicator-preview');
+    if(preview)preview.innerHTML=renderClassicStatusBoard({name:'ジャローダ',gender:'male',stats:{hp:141,maxHp:141},status:'none',ability:'overgrow',item:'leftovers',volatile:{},modifiers:{}},true,false);
+}
+function classicHpColorClass(pct){ return pct < 20 ? 'low' : pct < 50 ? 'mid' : 'high'; }
+function renderClassicGender(pk){
+    const symbol=pokemonGenderLabel(pk);
+    return symbol?`<span class="pixel-gender ${pk.gender==='male'?'male':'female'}" aria-label="${pk.gender==='male'?'オス':'メス'}">${symbol}</span>`:'';
+}
+function renderClassicStatusBoard(pk, isPlayer, compact=false){
+    if (!pk) return '';
+    const maxHp=Math.max(1,Number(pk.stats.maxHp)||1);
+    const hp=clamp(Number(pk.stats.hp)||0,0,maxHp);
+    const pct=clamp(Math.floor(hp/maxHp*100),0,100);
+    const width=hp>0?Math.max(1,pct):0;
+    const colorClass=classicHpColorClass(pct);
+    const tags = `${pk.isMega ? '<span class="mega-tag">メガ</span>' : ''}${pk.isDynamaxed ? `<span class="status-tag">${pk.isGigantamax?'キョダイ':'ダイマックス'} ${pk.dynamaxTurns}T</span>` : ''}`;
+    const extra = [];
+    const v=pk.volatile||{};
+    extra.push(`<span class="pixel-extra-line">特性:${escapeHTML(abilityName(pk.ability))}</span>`);
+    extra.push(`<span class="pixel-extra-line">${isPlayer ? `もちもの:${escapeHTML(itemName(pk.item))}` : `もちもの:${pk.item ? 'あり' : 'なし'}`}</span>`);
+    if(v.substitute)extra.push(`<span class="pixel-extra-line">みがわり${isPlayer ? `:${v.substitute}` : ''}</span>`);
+    if(v.confused)extra.push('<span class="pixel-extra-line">混乱</span>');
+    if(v.infatuatedBy)extra.push('<span class="pixel-extra-line">メロメロ</span>');
+    if(v.mustRecharge)extra.push('<span class="pixel-extra-line">反動で行動不能</span>');
+    if(v.commanderHidden)extra.push('<span class="pixel-extra-line">しれいとう合流中</span>');
+    if(v.rolloutMove)extra.push(`<span class="pixel-extra-line">${escapeHTML(v.rolloutMove.name)}連続中</span>`);
+    if(v.rampageMove)extra.push(`<span class="pixel-extra-line">${escapeHTML(v.rampageMove.name)}連続中</span>`);
+    return `<div class="pixel-core">
+       <div class="pixel-head"><div class="pixel-name-wrap"><span class="pixel-name">${escapeHTML(pk.name)}</span>${renderClassicGender(pk)}</div><div class="pixel-level"><span class="pixel-level-label">Lv.</span><span>50</span></div></div>
+       <div class="pixel-hp-row"><span class="pixel-hp-label">HP</span><div class="pixel-hp-shell" role="meter" aria-label="HP" aria-valuemin="0" aria-valuemax="${maxHp}" aria-valuenow="${hp}"><div class="pixel-hp-fill ${colorClass}" style="width:${width}%"></div></div></div>
+       <div class="pixel-foot">${renderStatusIndicator(pk)}<div class="pixel-hp-numbers">${hp}/${maxHp}</div></div>
+    </div><div class="pixel-details"><div class="pixel-board-tags">${tags}</div><div class="pixel-extra">${extra.join('')}</div><div class="stat-badges">${renderStatBadges(pk)}</div></div>`;
+}
+
 function updateBattleUI() {
     if (State.gameEnded) return;
     const player = State.playerTeam[State.activePlayerIdx];
@@ -5173,30 +5331,12 @@ function updateBattleUI() {
     assignPokemonImage(enemyImg, enemy, { preferBack: false });
     enemyImg.classList.remove('faint', 'hit');enemyImg.classList.toggle('dynamax-active',Boolean(enemy.isDynamaxed));
 
-    document.getElementById('player-status').innerHTML = `
-        <div class="status-name">${renderPokemonNameWithGender(player)} ${renderStatusIndicator(player)}</div>
-        <div class="hp-bar-bg"><div class="hp-bar" style="width:${playerPct}%;background:${color(playerPct)}"></div></div>
-        <div class="status-meta">体力:${Math.max(0, player.stats.hp)}/${player.stats.maxHp} | 🎒${escapeHTML(itemName(player.item))}</div>
-        <div class="status-meta">特性:${escapeHTML(abilityName(player.ability))}${player.isMega ? '<span class="mega-tag">メガ</span>' : ''}${player.isDynamaxed ? `<span class="status-tag">ダイマックス ${player.dynamaxTurns}T</span>` : ''}</div>
-        ${player.volatile.substitute ? `<div class="volatile-note">みがわり体力:${player.volatile.substitute}</div>` : ''}
-        ${player.volatile.confused ? `<div class="volatile-note">混乱</div>` : ''}
-        ${player.volatile.infatuatedBy ? `<div class="volatile-note">メロメロ</div>` : ''}
-        ${player.volatile.mustRecharge ? `<div class="volatile-note">反動で次のターンは行動不能</div>` : ''}
-        ${player.volatile.rolloutMove ? `<div class="volatile-note">${escapeHTML(player.volatile.rolloutMove.name)}を連続使用中（${Math.min(5, player.volatile.rolloutHits + 1)}回目／威力${displayedMovePower(player, player.volatile.rolloutMove)}）</div>` : ''}
-        ${player.volatile.rampageMove ? `<div class="volatile-note">${escapeHTML(player.volatile.rampageMove.name)}を連続使用中（残り${player.volatile.rampageTurns}ターン）</div>` : ''}
-        <div class="stat-badges">${renderStatBadges(player)}</div>`;
-    document.getElementById('enemy-status').innerHTML = `
-        <div class="status-name">${renderPokemonNameWithGender(enemy)} ${renderStatusIndicator(enemy)}</div>
-        <div class="hp-bar-bg"><div class="hp-bar" style="width:${enemyPct}%;background:${color(enemyPct)}"></div></div>
-        <div class="status-meta">体力:${enemyPct}% | 🎒${enemy.item ? 'あり' : 'なし'}</div>
-        <div class="status-meta">特性:${escapeHTML(abilityName(enemy.ability))}${enemy.isMega ? '<span class="mega-tag">メガ</span>' : ''}${enemy.isDynamaxed ? `<span class="status-tag">ダイマックス ${enemy.dynamaxTurns}T</span>` : ''}</div>
-        ${enemy.volatile.substitute ? `<div class="volatile-note">みがわり</div>` : ''}
-        ${enemy.volatile.confused ? `<div class="volatile-note">混乱</div>` : ''}
-        ${enemy.volatile.infatuatedBy ? `<div class="volatile-note">メロメロ</div>` : ''}
-        ${enemy.volatile.mustRecharge ? `<div class="volatile-note">反動で次のターンは行動不能</div>` : ''}
-        ${enemy.volatile.rolloutMove ? `<div class="volatile-note">${escapeHTML(enemy.volatile.rolloutMove.name)}を連続使用中（${Math.min(5, enemy.volatile.rolloutHits + 1)}回目）</div>` : ''}
-        ${enemy.volatile.rampageMove ? `<div class="volatile-note">${escapeHTML(enemy.volatile.rampageMove.name)}を連続使用中</div>` : ''}
-        <div class="stat-badges">${renderStatBadges(enemy)}</div>`;
+    const playerStatus=document.getElementById('player-status');
+    playerStatus.className='status-board pixel-indicator player-indicator';
+    playerStatus.innerHTML = renderClassicStatusBoard(player,true,false);
+    const enemyStatus=document.getElementById('enemy-status');
+    enemyStatus.className='status-board pixel-indicator enemy-indicator';
+    enemyStatus.innerHTML = renderClassicStatusBoard(enemy,false,false);
     renderFieldStatus();
 
     const moveArea = document.getElementById('battle-moves');
@@ -9704,17 +9844,7 @@ isMoveOperational = function(move) {
 };
 
 function renderCompactBattleStatus(pk, isPlayer) {
-    if (!pk) return '';
-    const pct = clamp(Math.floor(pk.stats.hp / Math.max(1, pk.stats.maxHp) * 100),0,100);
-    const color = pct < 20 ? '#e74c3c' : pct < 50 ? '#f1c40f' : '#2ecc71';
-    return `<div class="status-name">${renderPokemonNameWithGender(pk)} ${renderStatusIndicator(pk)}</div>
-        <div class="hp-bar-bg"><div class="hp-bar" style="width:${pct}%;background:${color}"></div></div>
-        <div class="status-meta">${isPlayer ? `体力:${Math.max(0,pk.stats.hp)}/${pk.stats.maxHp}` : `体力:${pct}%`} | 🎒${isPlayer ? escapeHTML(itemName(pk.item)) : (pk.item?'あり':'なし')}</div>
-        <div class="status-meta">特性:${escapeHTML(abilityName(pk.ability))}${pk.isMega?'<span class="mega-tag">メガ</span>':''}${pk.isDynamaxed?`<span class="status-tag">${pk.isGigantamax?'キョダイ':'ダイマックス'} ${pk.dynamaxTurns}T</span>`:''}</div>
-        ${pk.volatile.substitute?'<div class="volatile-note">みがわり</div>':''}
-        ${pk.volatile.confused?'<div class="volatile-note">混乱</div>':''}
-        ${pk.volatile.commanderHidden?'<div class="volatile-note">しれいとうで味方に合流中</div>':''}
-        <div class="stat-badges">${renderStatBadges(pk)}</div>`;
+    return renderClassicStatusBoard(pk,isPlayer,true);
 }
 function renderDoubleSlot(isPlayer, slot) {
     const indices = isPlayer ? State.activePlayerIndices : State.activeEnemyIndices;
@@ -9734,7 +9864,10 @@ function renderDoubleSlot(isPlayer, slot) {
     side?.classList.remove('hidden');
     assignPokemonImage(img, pk, { preferBack:isPlayer });img?.classList.toggle('dynamax-active',Boolean(pk.isDynamaxed));
     img?.classList.remove('faint','hit');
-    if (status) status.innerHTML=renderCompactBattleStatus(pk,isPlayer);
+    if (status) {
+        status.className=`status-board pixel-indicator ${isPlayer?'player-indicator':'enemy-indicator'}`;
+        status.innerHTML=renderCompactBattleStatus(pk,isPlayer);
+    }
 }
 
 const v17BaseUpdateBattleUI = updateBattleUI;
@@ -10528,6 +10661,7 @@ window.addEventListener('load', () => {
     const rulesetLabel = document.getElementById('current-ruleset-label');
     if (rulesetLabel) rulesetLabel.textContent = `ルール: ${RULESET.label}`;
     applyTheme(getSelectedThemeKey());
+    initializeBattleIndicator();
     renderImplementedItemList();
     document.getElementById('item-guide-search')?.addEventListener('input', renderImplementedItemList);
     document.getElementById('item-guide-category')?.addEventListener('change', renderImplementedItemList);

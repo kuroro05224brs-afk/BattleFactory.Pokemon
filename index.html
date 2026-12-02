@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>バトルファクトリー v40｜世代別バトルインジケーター</title>
+    <title>バトルファクトリー v42｜長時間運用改善</title>
     <style>
         :root {
             --primary: #2c3e50;
@@ -584,6 +584,35 @@
  .battle-area .pixel-extra-line {font-size:9px;}
 }
 
+
+/* v41: メッセージ専用レーン。背後のバトル背景を透かし、HP枠やポケモンと重ならない。 */
+.battle-area .battle-message-lane {order:5;align-self:stretch;flex:0 0 auto;min-width:0;width:100%;margin-top:2px;min-height:78px;pointer-events:none;}
+.battle-message-box {min-height:78px;max-width:100%;border:2px solid transparent;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:left;overflow-wrap:anywhere;line-height:1.5;font-size:14px;font-weight:700;color:#fff;opacity:0;transition:opacity .15s linear;}
+.battle-message-box.is-visible {background:rgba(20,24,27,.69);border-color:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(0,0,0,.38),0 2px 0 rgba(0,0,0,.25);opacity:1;text-shadow:1px 1px 1px #131719;}
+.battle-message-line {display:block;min-width:0;white-space:pre-wrap;}
+.battle-message-line[data-kind="effect"] {color:#ffeb9f;}
+.battle-message-line[data-kind="move"] {color:#fff;}
+.battle-message-box[data-gen="gen3"] {border-radius:3px;}
+body[data-battle-indicator="gen3"] .battle-message-box {border-radius:3px;}
+body[data-battle-indicator="gen4"] .battle-message-box {border-radius:6px;}
+body[data-battle-indicator="gen5"] .battle-message-box {border-radius:0;border-left-width:4px;}
+.battle-message-option {display:flex;align-items:center;gap:9px;font-weight:700;font-size:13px;text-align:left;}
+.battle-message-option input {width:18px;height:18px;accent-color:var(--primary);flex:none;}
+@media(max-width:767px){.battle-area .battle-message-lane {min-height:74px;}.battle-message-box{min-height:74px;padding:7px 8px;font-size:12px;line-height:1.5;}}
+@media(prefers-reduced-motion:reduce){.battle-message-box{transition:none;}}
+
+/* v42 */
+.battle-message-controls{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:30px;margin-top:3px;text-align:left;pointer-events:none;}
+#battle-message-hint{font-size:10px;color:white;background:rgba(20,24,27,.66);padding:2px 5px;border-radius:3px;overflow-wrap:anywhere;min-width:0;}
+#battle-message-hint:empty{background:none;padding:0;}
+#btn-message-next{pointer-events:auto;flex:none;min-height:30px;font-size:11px;padding:4px 9px;border-radius:3px;background:rgba(20,24,27,.78);border:1px solid #fff8;color:#fff;}
+#btn-message-next:disabled{visibility:hidden;}
+.battle-message-box[data-result="1"]{border-color:#ffe49c;}
+.log-tools{display:flex;align-items:center;gap:5px;padding:4px 7px;background:#242a2e;color:#eee;flex:0 0 auto;text-align:left;font-size:10px;}
+.log-tools span{flex:1;min-width:0;overflow-wrap:anywhere;}
+.log-tools button{flex:none;min-height:26px;padding:4px 7px;font-size:10px;background:#476582;}
+.last-battle-log{margin:8px auto 14px;max-width:520px;padding:8px 10px;border:1px solid var(--container-border);background:var(--container-bg);border-radius:6px;font-size:13px;}
+.last-battle-log button{font-size:12px;padding:6px 10px;min-height:32px;margin-top:6px;}
 </style>
 </head>
 <body>
@@ -645,6 +674,10 @@
                         <img id="player-img-2" class="pokemon-img" src="" alt="自分のポケモン2">
                         <div class="status-board" id="player-status-2"></div>
                     </div>
+                    <div id="battle-message-lane" class="battle-message-lane">
+                        <div id="battle-message-box" class="battle-message-box" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="battle-message-controls"><span id="battle-message-hint"></span><button id="btn-message-next" type="button" disabled aria-label="次のバトルメッセージを表示">早送り ▶</button></div>
+                    </div>
                 </div>
                 <div class="moves-grid" id="battle-moves"></div>
                 <div id="special-gauge" class="special-gauge" aria-live="polite">切り札：未使用</div>
@@ -655,7 +688,7 @@
             </div>
             <div class="right-pane">
                 <div class="log-header">バトルメッセージ</div>
-                <div id="log-window"></div>
+                <div class="log-tools"><span id="detail-log-info">直近300件を表示</span><button id="btn-export-battle-log" type="button" disabled>ログ保存</button></div><div id="log-window"></div>
             </div>
         </div>
     </div>
@@ -665,7 +698,7 @@
         <button id="btn-restart-game" type="button">もう一度遊ぶ</button>
     </div>
     <div id="swap-screen" class="hidden">
-        <h3>勝利！相手のパーティから1匹奪いますか？</h3>
+        <h3>勝利！相手のパーティから1匹奪いますか？</h3><div id="swap-last-battle-log" class="last-battle-log hidden"><div id="swap-last-battle-result"></div><button type="button" id="btn-export-swap-log">直前の詳細ログを保存</button></div>
         <p>相手のパーティ（欲しいポケモンを選択）</p>
         <div id="enemy-pool" class="flex"></div>
         <p>自分のパーティ（外すポケモンを選択）</p>
@@ -724,6 +757,10 @@
             <div class="theme-help" id="battle-indicator-help">外観のみを変更します。戦闘中でも切替可能で、テーマとは別に保存されます。</div>
             <div class="indicator-preview" aria-label="インジケーターの表示例"><div id="battle-indicator-preview" class="status-board pixel-indicator player-indicator"></div></div>
             <div class="theme-help">表示例（実際の手持ちやHPには影響しません）</div>
+        </div>
+        <div class="theme-config" id="battle-message-options">
+            <label class="battle-message-option" for="battle-message-enabled"><input type="checkbox" id="battle-message-enabled" checked> バトルエリア内のメッセージを表示</label>
+            <div class="theme-help">技・相性・道具・特性・能力変化などを順番に表示。早送り可能。集中発動時は自動加速し、次ターンへ古い表示を持ち越しません。省略分やダメージ数値は詳細ログで確認できます。</div>
         </div>
         <section class="bgm-option" aria-label="YouTube BGM設定">
             <div class="bgm-option-head">
@@ -2400,8 +2437,10 @@ function showLoader(show, text = 'ポケモンデータと同期中...') {
     UI.loader?.classList.toggle('hidden', !show);
 }
 function switchScreen(id) {
+    clearBattleMessages();
     [UI.draft, UI.battle, UI.swap, UI.end].forEach(el => el?.classList.add('hidden'));
     document.getElementById(id)?.classList.remove('hidden');
+    if(id==='swap-screen')refreshSwapBattleLog();
 }
 function openOptions() {
     if (isAnimating || State.gameEnded || !UI.loader?.classList.contains('hidden')) return;
@@ -2670,14 +2709,91 @@ function endCurrentGame() {
     showLoader(false);
     switchScreen('end-screen');
 }
-function logMsg(message, isTurn = false) {
-    if (!UI.log) return;
-    const className = isTurn ? 'log-turn' : 'log-msg';
-    UI.log.insertAdjacentHTML('beforeend', `<div class="${className}">${message}</div>`);
-    UI.log.scrollTop = UI.log.scrollHeight;
+// v42: 表示のみ。戦闘の待ち時間・乱数・選択済み行動を変更しない。
+const BATTLE_MESSAGE_STORAGE_KEY='battle-factory-battle-message-v1';
+const BATTLE_MESSAGE_LIMIT=12, DETAIL_LOG_DOM_LIMIT=300, DETAIL_LOG_ARCHIVE_LIMIT=10000;
+let battleMessageEnabled=true,battleMessageTimer=null,battleMessageQueue=[],battleMessageShowing=false;
+let battleMessageDelay=0,battleMessageOmitted=0,battleMessageResult=null,battleMessageTurn=0;
+let detailLogArchive=[],detailLogTotal=0,detailLogOutcome=null;
+function updateBattleMessageControls(){
+ const hint=document.getElementById('battle-message-hint');if(hint)hint.textContent=battleMessageOmitted?`省略 ${battleMessageOmitted}件：詳細ログ・ログ保存で確認`:(battleMessageQueue.length?`表示待ち ${battleMessageQueue.length}件`:'');
+ const btn=document.getElementById('btn-message-next');if(btn)btn.disabled=!battleMessageEnabled||!battleMessageShowing||Boolean(battleMessageResult);
+}
+function cancelBattleMessageTimer(){if(battleMessageTimer!==null)clearTimeout(battleMessageTimer);battleMessageTimer=null;battleMessageDelay=0;}
+function hideBattleMessageBox(){const box=document.getElementById('battle-message-box');if(box){box.replaceChildren();box.classList.remove('is-visible');delete box.dataset.result;delete box.dataset.turn;}}
+function clearBattleMessages(){cancelBattleMessageTimer();battleMessageQueue=[];battleMessageShowing=false;battleMessageOmitted=0;battleMessageResult=null;battleMessageTurn=0;hideBattleMessageBox();updateBattleMessageControls();}
+function applyBattleMessageSetting(enabled){
+ battleMessageEnabled=Boolean(enabled);safeStorageSet(BATTLE_MESSAGE_STORAGE_KEY,battleMessageEnabled?'1':'0');
+ const input=document.getElementById('battle-message-enabled');if(input)input.checked=battleMessageEnabled;
+ const lane=document.getElementById('battle-message-lane');if(lane)lane.classList.toggle('hidden',!battleMessageEnabled);
+ if(!battleMessageEnabled)clearBattleMessages();else if(detailLogOutcome&&State.battleResolved&&!UI.battle?.classList.contains('hidden'))showBattleOutcome(detailLogOutcome);
+}
+function initializeBattleMessages(){
+ applyBattleMessageSetting(safeStorageGet(BATTLE_MESSAGE_STORAGE_KEY)!=='0');
+ document.getElementById('battle-message-enabled')?.addEventListener('change',e=>applyBattleMessageSetting(e.target.checked));
+ document.getElementById('btn-message-next')?.addEventListener('click',()=>{if(battleMessageShowing&&!battleMessageResult){cancelBattleMessageTimer();showNextBattleMessage();}});
+ document.getElementById('btn-export-battle-log')?.addEventListener('click',exportDetailedBattleLog);
+ document.getElementById('btn-export-swap-log')?.addEventListener('click',exportDetailedBattleLog);
+}
+function formatBattleMessage(raw,isTurn=false){
+    if(typeof raw!=='string')return null;
+    const original=raw.trim();
+    if(!original||/^[\s\-]*ターン\s*[0-9０-９]+/.test(original))return null;
+    // 普通の被ダメージの行は省略。道具・特性・設置技・状態異常等による効果は名称を残す。
+    if(/^👉/u.test(original)||/^[📚ℹ]/u.test(original))return null;
+    let text=original.replace(/^[\p{Extended_Pictographic}\p{Emoji_Presentation}\uFE0F\u200D\s]+/u,'').trim();
+    if(!text||/^(?:データ区分:|次の .* の威力は )/.test(text)||/(?:を選択中|の選択を解除した)[！!]$/.test(text))return null;
+    // 既存ログの数値ダメージ／回復量のみ除去。名前・ターン・段階・攻撃回数は保持。
+    if(/^(?:[^！!]+) に\s*[0-9０-９,，]+\s*のダメージ[！!]$/.test(text)&&!text.includes('みがわり'))return null;
+    text=text.replace(/\s*[0-9０-９,，]+\s*のダメージ/g,' ダメージ')
+      .replace(/体力を\s*[0-9０-９,，]+\s*失った/g,'体力を失った')
+      .replace(/[（(]\s*[+＋\-−]?\s*[0-9０-９,，]+\s*[）)]/g,'')
+      .replace(/[（(]威力\s*[0-9０-９,，]+[）)]/g,'')
+      .replace(/\s+([！!。])/g,'$1').trim();
+    if(text.includes('みがわりに ダメージ'))text=text.replace('みがわりに ダメージ','みがわりがダメージを受けた');
+    if(!text)return null;
+    const kind=/^▶/u.test(original)?'move':/効果はばつぐん|効果はいまひとつ|効果がない|急所に当たった/.test(text)?'effect':'normal';
+    return {text,kind};
 }
 
-
+function paintBattleMessage(page){
+ const box=document.getElementById('battle-message-box');if(!box)return;
+ box.replaceChildren(...page.map(entry=>{const line=document.createElement('div');line.className='battle-message-line';line.dataset.kind=entry.kind;line.textContent=entry.text;return line;}));
+ box.dataset.turn=String(battleMessageTurn);box.dataset.result=battleMessageResult?'1':'0';box.classList.add('is-visible');
+}
+function scheduleBattleMessage(fn,delay){cancelBattleMessageTimer();battleMessageDelay=delay;battleMessageTimer=setTimeout(()=>{battleMessageTimer=null;battleMessageDelay=0;fn();},delay);}
+function showNextBattleMessage(){
+ cancelBattleMessageTimer();if(!battleMessageEnabled||UI.battle?.classList.contains('hidden')){clearBattleMessages();return;}if(battleMessageResult)return;
+ if(!battleMessageQueue.length){battleMessageShowing=false;updateBattleMessageControls();scheduleBattleMessage(hideBattleMessageBox,1900);return;}
+ battleMessageShowing=true;const pending=battleMessageQueue.length,page=[battleMessageQueue.shift()];
+ if(battleMessageQueue.length&&page[0].text.length+battleMessageQueue[0].text.length<=58)page.push(battleMessageQueue.shift());
+ paintBattleMessage(page);updateBattleMessageControls();
+ const length=page.reduce((n,e)=>n+e.text.length,0),normal=Math.min(2000,Math.max(800,400+length*28));
+ scheduleBattleMessage(showNextBattleMessage,pending>=8?220:pending>=4?350:pending>=2?550:normal);
+}
+function startBattleMessageTurn(turn){if(battleMessageResult)return;battleMessageOmitted+=battleMessageQueue.length;battleMessageQueue=[];battleMessageShowing=false;cancelBattleMessageTimer();hideBattleMessageBox();battleMessageTurn=turn;updateBattleMessageControls();}
+function showBattleOutcome(text){battleMessageOmitted+=battleMessageQueue.length;battleMessageQueue=[];cancelBattleMessageTimer();battleMessageResult=text;battleMessageShowing=false;paintBattleMessage([{text,kind:'effect'}]);updateBattleMessageControls();}
+function isBattleOutcome(text){return /^(?:バトルに勝利した|相打ちになった|目の前が真っ暗になった)/.test(text);}
+function queueBattleMessage(raw,isTurn=false){
+ if(!battleMessageEnabled||!UI.battle||UI.battle.classList.contains('hidden'))return;
+ const match=String(raw).match(/^\s*[-–—]*\s*ターン\s*(\d+)/);if(match){startBattleMessageTurn(Number(match[1]));return;}
+ const entry=formatBattleMessage(raw,isTurn);if(!entry)return;if(isBattleOutcome(entry.text)){showBattleOutcome(entry.text);return;}if(battleMessageResult)return;
+ if(battleMessageQueue.length>=BATTLE_MESSAGE_LIMIT){battleMessageQueue.shift();battleMessageOmitted++;}
+ battleMessageQueue.push(entry);if(!battleMessageShowing){showNextBattleMessage();return;}updateBattleMessageControls();
+ const urgent=battleMessageQueue.length>=8?220:battleMessageQueue.length>=4?350:null;
+ if(urgent!==null&&battleMessageDelay>urgent)scheduleBattleMessage(showNextBattleMessage,urgent);
+}
+function updateDetailedLogInfo(){const info=document.getElementById('detail-log-info');if(info)info.textContent=`表示 ${UI.log?.childElementCount||0}件／全 ${detailLogTotal}件`+(detailLogTotal>detailLogArchive.length?`（保存は最新${DETAIL_LOG_ARCHIVE_LIMIT}件）`:'');const btn=document.getElementById('btn-export-battle-log');if(btn)btn.disabled=!detailLogArchive.length;}
+function resetDetailedBattleLog(){if(UI.log)UI.log.replaceChildren();detailLogArchive=[];detailLogTotal=0;detailLogOutcome=null;updateDetailedLogInfo();}
+function refreshSwapBattleLog(){const panel=document.getElementById('swap-last-battle-log'),label=document.getElementById('swap-last-battle-result'),btn=document.getElementById('btn-export-swap-log');if(!panel||!label||!btn)return;panel.classList.remove('hidden');label.textContent=detailLogOutcome||'バトルに勝利した！';btn.disabled=!detailLogArchive.length;btn.textContent=detailLogArchive.length?'直前の詳細ログを保存':'詳細ログは再開前のためありません';}
+function exportDetailedBattleLog(){if(!detailLogArchive.length)return;const header=`バトルファクトリー 詳細ログ（${detailLogArchive.length}/${detailLogTotal}件）\n`+(detailLogTotal>detailLogArchive.length?'※古い記録は保存上限により省略。\n':'');const url=URL.createObjectURL(new Blob(['\uFEFF',header,detailLogArchive.join('\n')],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='battle_factory_battle_log.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function logMsg(message,isTurn=false){
+ if(!UI.log)return;const follow=UI.log.scrollHeight-UI.log.scrollTop-UI.log.clientHeight<32;
+ const row=document.createElement('div');row.className=isTurn?'log-turn':'log-msg';row.innerHTML=message;const raw=row.textContent||'';
+ detailLogTotal++;detailLogArchive.push(raw);if(detailLogArchive.length>DETAIL_LOG_ARCHIVE_LIMIT)detailLogArchive.shift();
+ UI.log.appendChild(row);while(UI.log.childElementCount>DETAIL_LOG_DOM_LIMIT)UI.log.firstElementChild.remove();if(follow)UI.log.scrollTop=UI.log.scrollHeight;updateDetailedLogInfo();
+ try{const formatted=formatBattleMessage(raw,isTurn);if(formatted&&isBattleOutcome(formatted.text))detailLogOutcome=formatted.text;queueBattleMessage(raw,isTurn);}catch(error){console.warn('battle message display',error);}
+}
 
 async function fetchAPI(url, cacheObj, retries = 2, timeoutMs = 15000) {
     if (cacheObj[url]) return cacheObj[url];
@@ -5579,7 +5695,7 @@ async function startBattlePhase(options = {}) {
     for(const pk of [...State.playerTeam,...State.enemyTeam]){endDynamax(pk,'対戦開始');pk.specialPending=null;pk.megaPending=false;}
     State.ai = { enemySwitchCooldown: 0, enemyLastAction: 'move', enemyLastSwitchTurn: -99, enemyVoluntarySwitches: 0, enemyLastDecision: null };
     State.field = freshField();
-    UI.log.innerHTML = '';
+    resetDetailedBattleLog();
     switchScreen('battle-screen');
     const moveArea = document.getElementById('battle-moves');
     moveArea.classList.remove('hidden');
@@ -10112,6 +10228,7 @@ async function executeDoubleMove(action,remaining){
         }
         atk.lastMove=move.origName;atk.abilityState.activeMoveActions=(atk.abilityState.activeMoveActions||0)+1;
         recordMoveForLastResort(atk,move);
+        logMsg(`▶️ ${escapeHTML(atk.name)} の ${escapeHTML(move.name)}！`);
         if(applyDoubleMoveSpecial(action,remaining)){atk.abilityState.actedThisTurn=true;updateBattleUI();return;}
     }
     normalizeDoubleMaxTargets(action);
@@ -10120,7 +10237,7 @@ async function executeDoubleMove(action,remaining){
     if(['opponent','random-opponent','other'].includes(mode)&&targets.length){targets=[redirectDoubleTarget(action,targets[0])];}
     if(!targets.length&&isTargetingOpponent(action.move))targets=opponentsOf(atk).slice(0,1);
     if(!targets.length)targets=[atk];
-    if(action.move.origName==='pollen-puff'&&State.playerTeam.includes(atk)===State.playerTeam.includes(targets[0])){healPokemon(targets[0],Math.floor(effectMaxHp(targets[0])/2),`${targets[0].name} は かふんだんご で回復した！`);decrementPP(action.move,targets[0]);return;}
+    if(action.move.origName==='pollen-puff'&&State.playerTeam.includes(atk)===State.playerTeam.includes(targets[0])){logMsg(`▶️ ${escapeHTML(atk.name)} の ${escapeHTML(action.move.name)}！`);healPokemon(targets[0],Math.floor(effectMaxHp(targets[0])/2),`${targets[0].name} は かふんだんご で回復した！`);decrementPP(action.move,targets[0]);return;}
     const spread=targets.length>1;
     for(let i=0;i<targets.length;i++){
         const target=targets[i];if(!target||target.stats.hp<=0)continue;
@@ -10306,7 +10423,7 @@ startBattlePhase=async function(options={}){
     if(!isDoubleBattle())return v17BaseStartBattlePhase(options);
     State.gameEnded=false;State.battleResolved=false;State.activePlayerIndices=State.playerTeam.map((pk,i)=>pk.stats.hp>0?i:null).filter(Number.isInteger).slice(0,2);State.activeEnemyIndices=State.enemyTeam.map((pk,i)=>pk.stats.hp>0?i:null).filter(Number.isInteger).slice(0,2);State.activePlayerIdx=State.activePlayerIndices[0];State.activeEnemyIdx=State.activeEnemyIndices[0];State.turn=1;State.megaUsed={player:false,enemy:false};resetBattleSpecialUses();
     for(const pk of [...State.playerTeam,...State.enemyTeam]){endDynamax(pk,'次戦');pk.specialPending=null;pk.megaPending=false;}
-    State.field=freshField();State.doubleActions.clear();State.doubleResolving=false;UI.log.innerHTML='';switchScreen('battle-screen');document.getElementById('battle-moves').classList.remove('hidden');document.getElementById('btn-next-phase').classList.add('hidden');ensureTeamTypeIntegrity(State.playerTeam,'double-start-player');ensureTeamTypeIntegrity(State.enemyTeam,'double-start-enemy');saveSessionCheckpoint('battle');
+    State.field=freshField();State.doubleActions.clear();State.doubleResolving=false;resetDetailedBattleLog();switchScreen('battle-screen');document.getElementById('battle-moves').classList.remove('hidden');document.getElementById('btn-next-phase').classList.add('hidden');ensureTeamTypeIntegrity(State.playerTeam,'double-start-player');ensureTeamTypeIntegrity(State.enemyTeam,'double-start-enemy');saveSessionCheckpoint('battle');
     logMsg(options.restoringCheckpoint?'↩️ <b>直前のダブルバトルを開始時点から再開！</b>':'⚔️ <b>ダブルバトル開始！</b>',true);
     const entries=[...activePokemonList(false).map(pk=>({pk,isPlayer:false})),...activePokemonList(true).map(pk=>({pk,isPlayer:true}))];for(const e of entries){logMsg(`${e.isPlayer?'ゆけっ！':'相手は'} <b>${escapeHTML(e.pk.name)}</b>${e.isPlayer?'！':' を繰り出した！'}`);await ensureBattleEntryForm(e.pk);announceEntryItem(e.pk);}entries.sort((a,b)=>getRealSpeed(b.pk,b.isPlayer)-getRealSpeed(a.pk,a.isPlayer));for(const e of entries)activateEntryAbility(e.pk,e.isPlayer);for(const e of entries)await applyHazards(e.pk,e.isPlayer);refreshWeatherDependentForms(false);await processPendingHeldItemSwitches();updateBattleUI();
 };
@@ -10662,6 +10779,7 @@ window.addEventListener('load', () => {
     if (rulesetLabel) rulesetLabel.textContent = `ルール: ${RULESET.label}`;
     applyTheme(getSelectedThemeKey());
     initializeBattleIndicator();
+    initializeBattleMessages();
     renderImplementedItemList();
     document.getElementById('item-guide-search')?.addEventListener('input', renderImplementedItemList);
     document.getElementById('item-guide-category')?.addEventListener('change', renderImplementedItemList);

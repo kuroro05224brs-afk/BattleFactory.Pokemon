@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>バトルファクトリー v42｜長時間運用改善</title>
+    <title>バトルファクトリー v45｜交換画面・スマホダブル改善版</title>
     <style>
         :root {
             --primary: #2c3e50;
@@ -613,6 +613,50 @@ body[data-battle-indicator="gen5"] .battle-message-box {border-radius:0;border-l
 .log-tools button{flex:none;min-height:26px;padding:4px 7px;font-size:10px;background:#476582;}
 .last-battle-log{margin:8px auto 14px;max-width:520px;padding:8px 10px;border:1px solid var(--container-border);background:var(--container-bg);border-radius:6px;font-size:13px;}
 .last-battle-log button{font-size:12px;padding:6px 10px;min-height:32px;margin-top:6px;}
+
+.special-controls{grid-template-columns:repeat(2,minmax(0,1fr));}.special-btn.tera{background:linear-gradient(135deg,#327c9c,#6558b7)}.tera-tag{background:#554c9b;color:white;padding:2px 5px;font-size:10px;font-weight:bold;border-radius:3px}.tera-card{color:#6152a0;font-weight:bold}
+
+/* v45: mobile doubles, fixed two-column slots; all other layouts unchanged. */
+.v45-side-label,#btn-v45-double-details {display:none;}
+@media(max-width:767px){
+ .battle-area.double-mode #btn-v45-double-details {display:block;grid-column:2;grid-row:2;align-self:center;justify-self:end;min-height:32px;padding:5px 7px;border:1px solid #ffffff99;border-radius:4px;background:rgba(20,24,27,.72);color:#fff;font-size:10px;line-height:1.25;max-width:100%;z-index:1;}
+ .battle-area.double-mode .v45-enemy-label {grid-column:1;}
+ .battle-area.double-mode:not([data-v45-details="open"]) .pixel-detail-secondary {display:none;}
+ .battle-area.double-mode:not([data-v45-details="open"]) .pixel-details:not(:has(.pixel-board-tags:not(:empty),.stat-badges:not(:empty),.pixel-extra-line:not(.pixel-detail-secondary))) {display:none;}
+}
+@media(max-width:767px) {
+ .battle-area.double-mode {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto auto auto auto;gap:6px 8px;min-height:0;height:auto;padding:8px;align-items:stretch;}
+ .battle-area.double-mode #field-status-bar {grid-column:1/-1;grid-row:1;justify-self:start;max-width:100%;}
+ .battle-area.double-mode .v45-side-label {display:flex;grid-column:1/-1;align-items:center;gap:7px;color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;text-shadow:0 1px 2px #253a43;text-align:left;}
+ .battle-area.double-mode .v45-side-label::after {content:'';height:1px;background:rgba(255,255,255,.5);flex:1;}
+ .battle-area.double-mode .v45-enemy-label {grid-row:2;grid-column:1;}
+ .battle-area.double-mode .v45-player-label {grid-row:4;}
+ .battle-area.double-mode .enemy-side,.battle-area.double-mode .player-side {display:flex;position:relative;flex-direction:column;justify-content:flex-start;align-items:center;align-self:stretch;width:100%;min-width:0;max-width:100%;margin:0;gap:3px;padding:0 0 3px;isolation:isolate;}
+ .battle-area.double-mode .enemy-side.slot-a {grid-column:1;grid-row:3;}
+ .battle-area.double-mode .enemy-side.slot-b {grid-column:2;grid-row:3;}
+ .battle-area.double-mode .player-side.slot-a {grid-column:1;grid-row:5;}
+ .battle-area.double-mode .player-side.slot-b {grid-column:2;grid-row:5;}
+ .battle-area.double-mode .enemy-side .pokemon-img,.battle-area.double-mode .player-side .pokemon-img {width:clamp(68px,21vw,96px);height:clamp(68px,21vw,96px);max-width:90%;object-fit:contain;flex:none;}
+ .battle-area.double-mode .enemy-side .pokemon-img {margin-top:auto;}
+ .battle-area.double-mode .player-side .pokemon-img {margin-bottom:0;}
+ .battle-area.double-mode .enemy-side .pixel-indicator,.battle-area.double-mode .player-side .pixel-indicator {width:100%;max-width:100%;flex:0 0 auto;min-width:0;}
+ .battle-area.double-mode .pixel-core {padding:6px 7px 5px;}
+ .battle-area.double-mode .pixel-head {align-items:baseline;gap:3px;flex-wrap:wrap;}
+ .battle-area.double-mode .pixel-name-wrap {gap:2px;flex:1 1 65px;}
+ .battle-area.double-mode .pixel-name {font-size:12px;line-height:1.3;overflow-wrap:anywhere;}
+ .battle-area.double-mode .pixel-gender {font-size:12px;}
+ .battle-area.double-mode .pixel-level {font-size:12px;gap:0; margin-left:auto;}
+ .battle-area.double-mode .pixel-level-label {font-size:10px;}
+ .battle-area.double-mode .pixel-hp-numbers {font-size:12px;}
+ .battle-area.double-mode .pixel-details {padding:3px;}
+ .battle-area.double-mode .pixel-extra {gap:2px;}
+ .battle-area.double-mode .pixel-extra-line {font-size:10px;line-height:1.25;padding:1px 2px;}
+ .battle-area.double-mode .pixel-board-tags {gap:2px;}
+ .battle-area.double-mode .pixel-board-tags span {font-size:10px;overflow-wrap:anywhere;max-width:100%;}
+ .battle-area.double-mode .battle-message-lane {grid-column:1/-1;grid-row:6;margin-top:0;}
+ .battle-area.double-mode .battle-message-box {min-height:64px;}
+ .battle-area.double-mode .battle-message-controls {min-height:30px;}
+}
 </style>
 </head>
 <body>
@@ -621,7 +665,7 @@ body[data-battle-indicator="gen5"] .battle-message-box {border-radius:0;border-l
     <div class="title-block">
         <div class="game-logo" id="secret-mode-logo" tabindex="0" aria-label="POKÉMON">POKÉMON</div>
         <div class="game-subtitle">BATTLE FACTORY</div>
-        <div id="secret-mode-indicator" class="secret-mode-indicator hidden" aria-live="polite">🌟 隠しモード：3種の切り札を各1回使用可能</div>
+        <div id="secret-mode-indicator" class="secret-mode-indicator hidden" aria-live="polite">🌟 隠しモード：4種の切り札を各1回使用可能</div>
         <div class="title-meta">
             <span>連勝: <span id="streak" style="color:var(--accent); font-weight:bold;">0</span>／最高: <span id="max-streak" style="color:var(--accent-2); font-weight:bold;">0</span></span>
             <span id="current-theme-label" class="theme-badge">テーマ: エメラルド</span>
@@ -658,6 +702,9 @@ body[data-battle-indicator="gen5"] .battle-message-box {border-radius:0;border-l
             <div class="left-pane">
                 <div class="battle-area">
                     <div id="field-status-bar"></div>
+                    <div class="v45-side-label v45-enemy-label" aria-hidden="true">相手側</div>
+                    <button id="btn-v45-double-details" type="button" aria-expanded="false">特性・持ち物を表示</button>
+                    <div class="v45-side-label v45-player-label" aria-hidden="true">自分側</div>
                     <div class="enemy-side slot-a">
                         <div class="status-board" id="enemy-status"></div>
                         <img id="enemy-img" class="pokemon-img" src="" alt="相手のポケモン1">
@@ -1619,7 +1666,7 @@ const State = {
     field: null,
     megaUsed: { player: false, enemy: false },
     specialUsed: {player:null,enemy:null},
-    specialUses: {player:{mega:false,dynamax:false,zmove:false},enemy:{mega:false,dynamax:false,zmove:false}},
+    specialUses: {player:{mega:false,dynamax:false,zmove:false,tera:false},enemy:{mega:false,dynamax:false,zmove:false,tera:false}},
     secretMode: safeStorageGet(SECRET_MODE_STORAGE_KEY, '0') === '1',
     catalog: { pokemon: [], pokemonTotal: 0, moveTotal: 0, itemTotal: 0, activeHeldItems: [], excludedMega: 0, excludedPrimal: 0, excludedOriginTrio: 0, megaResources: {}, fallback: false },
     audit: { unsupportedHeldItems: [], unsupportedAbilities: new Set(), sampledRejectedMoves: new Set(), apiErrors: [], typeIntegrityRepairs: [], typeChartErrors: [], coreSelfCheckErrors: [], detailedComplete: false, detailedLoading: false },
@@ -1810,8 +1857,9 @@ function v34RestoreSprite(pk,snapshot){
     return ensurePokemonSpriteCandidates(pk);
 }
 function v34CurrentIdentity(pk,apiData=null){
-    if(pk.spriteVisualOverride)return pk.spriteVisualOverride;
+    if(pk.spriteVisualOverride)return v44BattleSpriteIdentity(pk.spriteVisualOverride);
     const slug=pk.apiName||pk.speciesKey||'';
+    if(Object.hasOwn(V44_RIDE_BATTLE_FORMS,slug)||v44RideSpecies(slug,pk.id))return v44BattleSpriteIdentity(v34Identity(slug,pk.id,pk.gender));
     if(pk.spriteIdentity?.slug===slug){const ident=pk.spriteIdentity;const exact=V36_FORM_IDS[ident.visualSlug||ident.slug];return exact?{...ident,id:exact}:ident;}
     if(pk.isMega||pk.megaProfile?.apiName===slug)return v34ProfileIdentity(pk,pk.megaProfile||{apiName:slug});
     if(apiData?.name===slug)return v34Identity(slug,apiData.id,pk.gender);
@@ -1861,7 +1909,7 @@ function v34FemaleRepository(id){
     return {front:[`${root}/versions/generation-v/black-white/female/${id}.png`,`${root}/female/${id}.png`],back:[`${root}/versions/generation-v/black-white/back/female/${id}.png`,`${root}/back/female/${id}.png`]};
 }
 function v34SpriteUrls(identity){
-    const {slug,id,gender,visualSlug}=identity;
+    const {slug,id,gender,visualSlug}=v44BattleSpriteIdentity(identity);
     const repo=repositorySpriteUrls(id),show=showdownGen5SpriteUrls(visualSlug||slug);
     const female=gender==='female'&&!visualSlug&&V34_FEMALE_SPECIES.has(slug);
     const fRepo=female?v34FemaleRepository(id):{front:[],back:[]};
@@ -2009,6 +2057,7 @@ function stablePokemonTypes(pk) {
 }
 function ensurePokemonTypeIntegrity(pk, source = 'runtime') {
     if (!pk) return ['normal'];
+    if(pk.isTerastallized)return enforceTeraDefense(pk);
     pk.abilityState ||= {};
     const current = sanitizeTypeList(pk.types);
     const expected = stablePokemonTypes(pk);
@@ -2130,6 +2179,38 @@ function applyTheme(themeKey) {
     if (select && select.value !== resolved) select.value = resolved;
     safeStorageSet(THEME_STORAGE_KEY, resolved);
 }
+// v44: PokeAPIのライド8形態は戦闘用レンタル・全国検査の対象外。
+const V44_RIDE_BATTLE_FORMS=Object.freeze({koraidon:{id:1007,name:'コライドン'},miraidon:{id:1008,name:'ミライドン'}});
+function v44RideSpecies(slug,id=null){
+    const name=String(slug||'').toLowerCase();
+    if(/^koraidon-/.test(name))return 'koraidon';
+    if(/^miraidon-/.test(name))return 'miraidon';
+    const n=Number(id||(/^\d+$/.test(name)?name:0));
+    if(n>=10264&&n<=10267)return 'koraidon';
+    if(n>=10268&&n<=10271)return 'miraidon';
+    return null;
+}
+function v44IsRideResource(resource){return Boolean(resource&&v44RideSpecies(resource.name,parseIdFromUrl(resource.url)));}
+function v44BattleSpriteIdentity(identity){
+    if(!identity)return identity;
+    const visual=identity.visualSlug||identity.slug;
+    // 現在見えている姿を優先（へんしん・イリュージョンにも対応）。
+    const species=Object.hasOwn(V44_RIDE_BATTLE_FORMS,visual)?visual:v44RideSpecies(visual,identity.id);
+    if(!species)return identity;
+    return v34Identity(species,V44_RIDE_BATTLE_FORMS[species].id,identity.gender);
+}
+function v44NormalizeRidePokemon(pk){
+    if(!pk)return false;
+    const species=v44RideSpecies(pk.apiName,pk.id);
+    if(!species)return false;
+    const base=V44_RIDE_BATTLE_FORMS[species];
+    pk.id=base.id;pk.apiName=species;pk.speciesKey=species;pk.name=base.name;pk.baseName=base.name;
+    pk.spriteIdentity=v34Identity(species,base.id,pk.gender);pk.spriteFormId=base.id;
+    delete pk.spriteVisualOverride;
+    pk.spriteFrontCandidates=[];pk.spriteBackCandidates=[];pk.spriteF='';pk.spriteB='';
+    ensurePokemonSpriteCandidates(pk);
+    return true;
+}
 function isMegaPokemonName(name) {
     return String(name).split('-').includes('mega');
 }
@@ -2143,7 +2224,7 @@ function isCrownedHeroPokemonName(name) {
     return CROWNED_HERO_FORM_SLUGS.has(String(name));
 }
 function isPalafinHeroPokemonName(name) {
-    return PALAFIN_HERO_FORM_SLUGS.has(String(name));
+    return PALAFIN_HERO_FORM_SLUGS.has(String(name)) || ['terapagos-terastal','terapagos-stellar'].includes(String(name)) || /^ogerpon-.*tera$/.test(String(name));
 }
 function itemName(slug) {
     if (!slug) return 'なし';
@@ -2573,6 +2654,7 @@ function clearSessionCheckpoint({ clearStreak = false } = {}) {
 }
 function normalizeRestoredPokemon(pk) {
     if (!pk) return pk;
+    clearTerastallization(pk);assignTeraType(pk);
     // 勝利時の交換チェックポイントはダイマックス中の倍HPで保存される場合がある。
     // 解除してから正規化しないと、再開後の次戦で最大HPが倍のまま固定される。
     if (pk.isDynamaxed && pk.stats && Number.isFinite(pk.dynamaxBaseMaxHp) && pk.dynamaxBaseMaxHp > 0) {
@@ -2616,6 +2698,7 @@ function normalizeRestoredPokemon(pk) {
     }
     // v37: バトル開始／交換チェックポイントでは一時的な姿を復元する。
     v37RestoreTransientAppearance(pk);
+    v44NormalizeRidePokemon(pk);
     // v34: 古い保存データの画像候補は捨て、現在の姿の識別子から再生成。
     if(pk.isMega&&pk.megaProfile)v34SetProfileSprite(pk,pk.megaProfile);
     delete pk.spriteVisualOverride;
@@ -2653,8 +2736,24 @@ async function restoreSessionCheckpoint(checkpoint = loadSessionCheckpoint()) {
         State.playerTeam = checkpoint.playerTeam.map(normalizeRestoredPokemon);
         State.enemyTeam = checkpoint.enemyTeam.map(normalizeRestoredPokemon);
         await Promise.all([...State.playerTeam, ...State.enemyTeam].map(async pk => {
-            await prepareZeroToHeroProfile(pk);
-            await prepareBattleFormAbilityProfiles(pk);
+            if (checkpoint.phase === 'swap') {
+                // 保存済みのフォーム定義を優先し、変化後の能力値で定義を作り直さない。
+                resetPokemonForNewBattle(pk,{silent:true});
+                await Promise.all([
+                    !pk.palafinProfile && prepareZeroToHeroProfile(pk),
+                    !pk.forecastProfile && prepareForecastProfile(pk),
+                    !pk.flowerGiftProfile && prepareFlowerGiftProfile(pk),
+                    !pk.zenModeProfile && prepareZenModeProfile(pk),
+                    !pk.schoolingProfile && prepareSchoolingProfile(pk),
+                    !pk.powerConstructProfile && preparePowerConstructProfile(pk),
+                    !pk.hungerSwitchProfile && prepareHungerSwitchProfile(pk),
+                    !pk.gulpMissileProfile && prepareGulpMissileProfile(pk),
+                    !pk.teraShiftProfile && prepareTeraShiftProfile(pk)
+                ]);
+            } else {
+                await prepareZeroToHeroProfile(pk);
+                await prepareBattleFormAbilityProfiles(pk);
+            }
         }));
         State.streak = Math.max(0, Number(checkpoint.streak || 0));
         safeStorageSet(CURRENT_STREAK_STORAGE_KEY, State.streak);
@@ -2862,7 +2961,7 @@ async function loadCatalogs() {
         // 旧キャッシュにオリジンフォルム個体が残っていても、選出画面へ直接出さない。
         const cachedOriginCount = State.catalog.pokemon.filter(resource => isOriginTrioPokemonName(resource.name)).length;
         const cachedCrownedCount = State.catalog.pokemon.filter(resource => isCrownedHeroPokemonName(resource.name)).length;
-        State.catalog.pokemon = State.catalog.pokemon.filter(resource => !isOriginTrioPokemonName(resource.name) && !isCrownedHeroPokemonName(resource.name));
+        State.catalog.pokemon = State.catalog.pokemon.filter(resource => !isOriginTrioPokemonName(resource.name) && !isCrownedHeroPokemonName(resource.name) && !isPalafinHeroPokemonName(resource.name) && !v44IsRideResource(resource));
         State.catalog.excludedOriginTrio = Math.max(Number(State.catalog.excludedOriginTrio || 0), cachedOriginCount);
         State.catalog.excludedCrownedHeroes = Math.max(Number(State.catalog.excludedCrownedHeroes || 0), cachedCrownedCount);
         State.audit.detailedComplete = Boolean(State.catalog.activeHeldItems?.length);
@@ -2870,7 +2969,7 @@ async function loadCatalogs() {
             State.audit.unsupportedHeldItems = State.catalog.activeHeldItems.filter(item => !ITEM_DEFS[item.name]).map(item => item.name);
         }
         renderAudit();
-        return;
+        if(State.catalog.pokemon.length)return;
     }
 
     // 起動時はポケモン一覧だけを取得する。技・道具は count だけを取得し、巨大な全件一覧は読まない。
@@ -2888,7 +2987,8 @@ async function loadCatalogs() {
             !isPrimalPokemonName(resource.name) &&
             !isOriginTrioPokemonName(resource.name) &&
             !isCrownedHeroPokemonName(resource.name) &&
-            !isPalafinHeroPokemonName(resource.name)
+            !isPalafinHeroPokemonName(resource.name) &&
+            !v44IsRideResource(resource)
         );
         State.catalog.pokemon = playable;
         State.catalog.megaResources = Object.fromEntries(megaEntries.map(resource => [resource.name, resource.url]));
@@ -3794,7 +3894,7 @@ function megaRequirementMet(pk) {
     return Boolean(definition.stone && pk.item === definition.stone);
 }
 function canMegaEvolve(pk, isPlayer) {
-    return Boolean(pk && pk.stats.hp > 0 && !pk.isMega && !pk.isDynamaxed && pk.megaProfile && megaProfileAllowedInStandard(pk.megaProfile) && megaRequirementMet(pk) && !State.megaUsed[megaSideKey(isPlayer)] && specialAvailable(isPlayer,'mega'));
+    return Boolean(pk && pk.stats.hp > 0 && !pk.isMega && !pk.isDynamaxed && !pk.isTerastallized && pk.megaProfile && megaProfileAllowedInStandard(pk.megaProfile) && megaRequirementMet(pk) && !State.megaUsed[megaSideKey(isPlayer)] && specialAvailable(isPlayer,'mega'));
 }
 async function applyMegaEvolution(pk, isPlayer) {
     if (!canMegaEvolve(pk, isPlayer)) return false;
@@ -3967,6 +4067,8 @@ function synthesizeMoveDescription(move) {
     return parts.join('') || (move.category === 'status' ? '能力や状態、場の状況を変化させる技。' : '相手にダメージを与える技。');
 }
 function moveDescription(pk, move) {
+    if(move.origName==='tera-blast')return '通常はノーマルの特殊技（威力80）。テラスタル中はテラタイプになり、能力ランク込みの攻撃と特攻を比べ高い方で攻撃。ステラでは威力100、攻撃・特攻が1段階ずつ下がる。';
+    if(move.origName==='tera-starstorm')return '通常はノーマルの特殊技（威力120）。ステラフォルムのテラパゴスが使うとステラタイプとなり、ダブルでは相手全体を攻撃する。';
     if (CONDITIONAL_MOVE_DESCRIPTIONS[move.origName]) return CONDITIONAL_MOVE_DESCRIPTIONS[move.origName];
     if (isFixedMaxHpRecoilMove(move)) {
         return '使用後、最大HPの半分（端数切り上げ）の反動を受ける。攻撃が外れた場合、まもるで防がれた場合、みがわりへ命中した場合も反動が発生する。マジックガードなら反動を受けない。';
@@ -4373,7 +4475,7 @@ function forcedSpeciesItem(pokemon) {
 }
 // レンタルファクトリー特別ルール: 各陣営はメガ/ダイマックス/Zのどれか一つだけ。
 // Zクリスタルは通常の持ち物スロットを使い、対応タイプが必要。
-const SPECIAL_SYSTEM_LABELS = Object.freeze({ mega:'メガシンカ', dynamax:'ダイマックス', zmove:'Zワザ' });
+const SPECIAL_SYSTEM_LABELS = Object.freeze({ mega:'メガシンカ', dynamax:'ダイマックス', zmove:'Zワザ', tera:'テラスタル' });
 const Z_CRYSTAL_TYPES = Object.freeze({
     normal:'ノーマルＺ',fire:'ホノオＺ',water:'ミズＺ',electric:'デンキＺ',grass:'クサＺ',ice:'コオリＺ',
     fighting:'カクトウＺ',poison:'ドクＺ',ground:'ジメンＺ',flying:'ヒコウＺ',psychic:'エスパーＺ',
@@ -4484,8 +4586,8 @@ const Z_STATUS_BONUS = Object.freeze({
 for (const [type, japanese] of Object.entries(Z_CRYSTAL_TYPES)) ITEM_DEFS[`z-crystal:${type}`] = {ja:japanese};
 const Z_CRYSTAL_RATE = 0.28;
 function specialSideKey(isPlayer) {return isPlayer?'player':'enemy';}
-const SPECIAL_SYSTEM_KEYS = Object.freeze(['mega','dynamax','zmove']);
-function freshSpecialUses(){return {player:{mega:false,dynamax:false,zmove:false},enemy:{mega:false,dynamax:false,zmove:false}};}
+const SPECIAL_SYSTEM_KEYS = Object.freeze(['mega','dynamax','zmove','tera']);
+function freshSpecialUses(){return {player:{mega:false,dynamax:false,zmove:false,tera:false},enemy:{mega:false,dynamax:false,zmove:false,tera:false}};}
 function resetBattleSpecialUses(){State.specialUsed={player:null,enemy:null};State.specialUses=freshSpecialUses();}
 function usedSpecial(isPlayer) {return State.specialUsed?.[specialSideKey(isPlayer)] || null;}
 function usedSpecificSpecial(isPlayer,system){
@@ -4516,8 +4618,8 @@ function bindSecretModeGesture(){
         safeStorageSet(SECRET_MODE_STORAGE_KEY,State.secretMode?'1':'0');
         updateSecretModeIndicator();
         runtimeNotice(State.secretMode
-            ? '🌟 隠しモード解放！ メガシンカ・ダイマックス・Zワザを各1回ずつ使えます。相手も同じルールです。'
-            : '通常モードに戻しました。1バトルで3種類のうち1つだけ使用できます。');
+            ? '🌟 隠しモード解放！ メガシンカ・ダイマックス・Zワザ・テラスタルを各1回ずつ使えます。相手も同じルールです。'
+            : '通常モードに戻しました。1バトルで4種類のうち1つだけ使用できます。');
     };
     logo.addEventListener('click',touch);
     logo.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();touch();}});
@@ -4538,10 +4640,10 @@ function isZEligibleMove(pk, move) {
 }
 function hasUsableZMove(pk) {return (pk?.moves||[]).some(move=>move.pp>0&&isZEligibleMove(pk,move));}
 function canDynamax(pk,isPlayer) {
-    return Boolean(pk&&pk.stats.hp>0&&!pk.isMega&&!pk.isDynamaxed&&specialAvailable(isPlayer,'dynamax')&&
+    return Boolean(pk&&pk.stats.hp>0&&!pk.isMega&&!pk.isDynamaxed&&!pk.isTerastallized&&specialAvailable(isPlayer,'dynamax')&&
         !['zacian','zamazenta','eternatus'].includes(pk.speciesKey));
 }
-function canUseZMove(pk,isPlayer) {return Boolean(pk&&pk.stats.hp>0&&!pk.isMega&&!pk.isDynamaxed&&specialAvailable(isPlayer,'zmove')&&hasUsableZMove(pk));}
+function canUseZMove(pk,isPlayer) {return Boolean(pk&&pk.stats.hp>0&&!pk.isMega&&!pk.isDynamaxed&&!pk.isTerastallized&&specialAvailable(isPlayer,'zmove')&&hasUsableZMove(pk));}
 function specialPending(pk) {return pk?.specialPending||null;}
 function setSpecialPending(pk, system, isPlayer) {
     if(!pk||!specialAvailable(isPlayer,system))return false;
@@ -4550,6 +4652,7 @@ function setSpecialPending(pk, system, isPlayer) {
     if(system==='mega'&&!canMegaEvolve(pk,isPlayer))return false;
     if(system==='dynamax'&&!canDynamax(pk,isPlayer))return false;
     if(system==='zmove'&&!canUseZMove(pk,isPlayer))return false;
+    if(system==='tera'&&!canTerastallize(pk,isPlayer))return false;
     pk.specialPending=pk.specialPending===system?null:system;
     pk.megaPending=pk.specialPending==='mega';
     updateBattleUI(); return true;
@@ -4605,6 +4708,7 @@ function maxBasePower(base, type) {
 }
 function transformedSpecialMove(pk,move) {
     if(!pk||!move||move.isMaxMove||move.isZMove||move.origName==='__recharge__')return move;
+    if(pk.isTerastallized)return teraResolvedMove(pk,move);
     const type=effectiveMoveType(pk,move),source=move.sourceMove||move;
     if(pk.isDynamaxed && move.origName!=='struggle') {
         const status=move.category==='status';
@@ -4654,12 +4758,12 @@ function activateDynamax(pk,isPlayer) {
         : `🔴 <b>${escapeHTML(pk.name)}</b> がダイマックス！ 体力が倍になり、3ターンの勝負が始まった！`);
     updateBattleUI(); return true;
 }
-function endDynamax(pk,reason='時間切れ') {
+function endDynamax(pk,reason='時間切れ',announce=true) {
     if(!pk?.isDynamaxed)return false;
     const original=Math.max(1,pk.dynamaxBaseMaxHp||Math.ceil(pk.stats.maxHp/2));
     pk.stats.hp=Math.max(0,Math.min(original,Math.ceil(pk.stats.hp/Math.max(1,pk.stats.maxHp)*original)));
     pk.stats.maxHp=original;pk.isDynamaxed=false;pk.isGigantamax=false;pk.dynamaxTurns=0;pk.dynamaxBaseMaxHp=null;
-    logMsg(`↩️ ${escapeHTML(pk.name)} のダイマックスが終了した！（${escapeHTML(reason)}）`);
+    if(announce) logMsg(`↩️ ${escapeHTML(pk.name)} のダイマックスが終了した！（${escapeHTML(reason)}）`);
     return true;
 }
 function tickDynamaxTurnEnd() {
@@ -4680,6 +4784,7 @@ function chooseEnemySpecial(pk, selectedMove) {
     if(canMegaEvolve(pk,false))types.push({value:'mega',weight:3});
     if(canUseZMove(pk,false)&&isZEligibleMove(pk,selectedMove))types.push({value:'zmove',weight:4});
     if(canDynamax(pk,false))types.push({value:'dynamax',weight:4});
+    if(canTerastallize(pk,false))types.push({value:'tera',weight:4});
     if(!types.length)return null;
     const result=weightedPick(types);pk.specialPending=result;pk.megaPending=result==='mega';
     return result;
@@ -4689,6 +4794,7 @@ async function applyQueuedPreTurnSpecials(player,enemy) {
     for(const [pk,isPlayer] of [[player,true],[enemy,false]]){
         if(pk?.specialPending==='mega'&&canMegaEvolve(pk,isPlayer))await applyMegaEvolution(pk,isPlayer);
         else if(pk?.specialPending==='dynamax'&&canDynamax(pk,isPlayer))activateDynamax(pk,isPlayer);
+        else if(pk?.specialPending==='tera'&&canTerastallize(pk,isPlayer))activateTerastallization(pk,isPlayer);
     }
 }
 function applyMaxMoveAfterHit(atk,def,move,isPlayer,landed) {
@@ -5074,7 +5180,7 @@ async function ensureBattleEntryForm(pokemon) {
 }
 
 async function buildPokemon(apiData) {
-    if (!apiData || isMegaPokemonName(apiData.name) || isPrimalPokemonName(apiData.name) || isOriginTrioPokemonName(apiData.name) || isCrownedHeroPokemonName(apiData.name) || isPalafinHeroPokemonName(apiData.name)) return null;
+    if (!apiData || v44RideSpecies(apiData.name,apiData.id) || isMegaPokemonName(apiData.name) || isPrimalPokemonName(apiData.name) || isOriginTrioPokemonName(apiData.name) || isCrownedHeroPokemonName(apiData.name) || isPalafinHeroPokemonName(apiData.name)) return null;
     const resolvedTypes = resolvePokemonTypes(apiData, CANONICAL_TYPE_OVERRIDES[apiData.name] || ['normal']);
     const baseStats = {};
     apiData.stats?.forEach(entry => { baseStats[entry.stat.name] = entry.base_stat; });
@@ -5171,12 +5277,14 @@ async function buildPokemon(apiData) {
     if (moves.some(move => move.origName === 'fling') && pokemon.item && canRemoveHeldItem(pokemon)) await loadItemLocalization(pokemon.item);
     // 日本語名はITEM_DEFSに保持済みのため、それ以外の道具API個別取得は不要。
     ensurePokemonSpriteCandidates(pokemon, apiData);
+    assignTeraType(pokemon);
     return pokemon;
 }
 
 async function getRandomPokemonData(count) {
     showLoader(true, `${count}匹の個体・技・道具を生成中...`);
     try {
+        State.catalog.pokemon=State.catalog.pokemon.filter(resource=>!v44IsRideResource(resource));
         if (!State.catalog.pokemon.length) await loadCatalogs();
         const selected = [];
         const used = new Set();
@@ -5215,12 +5323,13 @@ function createCardDOM(pokemon, onClick) {
     const card = document.createElement('div');
     card.className = 'card';
     const moves = pokemon.moves.map(move => `<span>・${escapeHTML(move.name)}</span>`).join('');
+    assignTeraType(pokemon);
     const types = ensurePokemonTypeIntegrity(pokemon, 'card-render').map(type => TYPE_NAMES[type] || 'タイプ名未取得').join(' / ');
     card.innerHTML = `
         <span class="draft-order-badge hidden" aria-hidden="true"></span>
         <img src="${POKEMON_IMAGE_PLACEHOLDER}" alt="${escapeHTML(pokemon.name)} ${escapeHTML(pokemonGenderLabel(pokemon))}">
         <div class="card-name">${renderPokemonNameWithGender(pokemon)}</div>
-        <div class="card-sub">${escapeHTML(types)}／${escapeHTML(pokemon.nature)}な性格</div>
+        <div class="card-sub">${escapeHTML(types)}／${escapeHTML(pokemon.nature)}な性格</div><div class="card-sub tera-card">テラスタイプ：${escapeHTML(teraTypeName(pokemon.teraType))}</div>
         <div class="card-sub">特性: ${escapeHTML(abilityName(pokemon.ability))}${pokemon.isMega ? '<span class="mega-tag">メガ</span>' : ''}</div>
         <div class="card-stats">体力${pokemon.stats.maxHp} 攻${pokemon.stats.attack} 防${pokemon.stats.defense} 特攻${pokemon.stats['special-attack']} 特防${pokemon.stats['special-defense']} 素早${pokemon.stats.speed}</div>
         <div class="card-moves">${moves}</div>
@@ -5231,10 +5340,11 @@ function createCardDOM(pokemon, onClick) {
     return card;
 }
 
-function resetPokemonForNewBattle(pk) {
+function resetPokemonForNewBattle(pk,options={}) {
     // 一時的な特性・技・能力値・画像を、スナップショットを消す前に戻す。
-    v37RestoreTransientAppearance(pk);
-    endDynamax(pk,'次の対戦');pk.specialPending=null;
+    clearTerastallization(pk);
+    v37RestoreTransientAppearance(pk);assignTeraType(pk);
+    endDynamax(pk,'次の対戦',options?.silent!==true);pk.specialPending=null;
     ensurePokemonSpriteCandidates(pk);
     revertMegaEvolution(pk);
     revertEntryForm(pk);
@@ -5251,6 +5361,9 @@ function resetPokemonForNewBattle(pk) {
     pk.status = 'none'; pk.statusTurns = 0; pk.toxicCounter = 0; pk.lockedMove = null; pk.lastMove = null; pk.lastDamageTaken = null; pk.turnsActive = 0;
     pk.item = pk.origItem;
     pk.ability = pk.origAbility;
+    // 戦闘中の一時的なタイプ変更（みずびたし等）を次戦へ持ち越さない。
+    pk.types = normalizeTypeList(pk.battleBaseTypes || pk.originalTypes || pk.types, ['normal'], pk.apiName);
+    ensurePokemonSpriteCandidates(pk);
     pk.megaPending = false;
     pk.modifiers = { attack: 0, defense: 0, 'special-attack': 0, 'special-defense': 0, speed: 0, accuracy: 0, evasion: 0 };
     pk.abilityState = { proteanUsed: false, unburden: false, battleBondUsed: false, justSwitched: false, charged: false, defenseCurlUsed: false, slowStartTurns: 0, paradoxStat: null, paradoxSource: null, movingLast: false, actedThisTurn: false, activeMoveActions: 0, usedMoveNames: [] };
@@ -5413,11 +5526,12 @@ function renderClassicStatusBoard(pk, isPlayer, compact=false){
     const pct=clamp(Math.floor(hp/maxHp*100),0,100);
     const width=hp>0?Math.max(1,pct):0;
     const colorClass=classicHpColorClass(pct);
-    const tags = `${pk.isMega ? '<span class="mega-tag">メガ</span>' : ''}${pk.isDynamaxed ? `<span class="status-tag">${pk.isGigantamax?'キョダイ':'ダイマックス'} ${pk.dynamaxTurns}T</span>` : ''}`;
+    const tags = `${pk.isTerastallized?`<span class="tera-tag">◆ ${escapeHTML(teraTypeName(pk.teraType))}テラ</span>`:''}${pk.isMega ? '<span class="mega-tag">メガ</span>' : ''}${pk.isDynamaxed ? `<span class="status-tag">${pk.isGigantamax?'キョダイ':'ダイマックス'} ${pk.dynamaxTurns}T</span>` : ''}`;
     const extra = [];
     const v=pk.volatile||{};
-    extra.push(`<span class="pixel-extra-line">特性:${escapeHTML(abilityName(pk.ability))}</span>`);
-    extra.push(`<span class="pixel-extra-line">${isPlayer ? `もちもの:${escapeHTML(itemName(pk.item))}` : `もちもの:${pk.item ? 'あり' : 'なし'}`}</span>`);
+    if(isPlayer&&!pk.isTerastallized&&pk.teraType)extra.push(`<span class="pixel-extra-line">テラ:${escapeHTML(teraTypeName(pk.teraType))}</span>`);
+    extra.push(`<span class="pixel-extra-line pixel-detail-secondary">特性:${escapeHTML(abilityName(pk.ability))}</span>`);
+    extra.push(`<span class="pixel-extra-line pixel-detail-secondary">${isPlayer ? `もちもの:${escapeHTML(itemName(pk.item))}` : `もちもの:${pk.item ? 'あり' : 'なし'}`}</span>`);
     if(v.substitute)extra.push(`<span class="pixel-extra-line">みがわり${isPlayer ? `:${v.substitute}` : ''}</span>`);
     if(v.confused)extra.push('<span class="pixel-extra-line">混乱</span>');
     if(v.infatuatedBy)extra.push('<span class="pixel-extra-line">メロメロ</span>');
@@ -5475,10 +5589,10 @@ function updateBattleUI() {
         const button = document.createElement('button');
         button.className = 'move-btn';
         const pp = Number.isFinite(move.pp) ? `${move.pp}/${move.maxPp}` : '∞';
-        const shownMove=(player.isDynamaxed||specialPending(player)==='zmove'||specialPending(player)==='dynamax')?transformedSpecialMoveForPreview(player,move):move;
+        const shownMove=transformedSpecialMoveForPreview(player,move);
         const shownType=effectiveMoveType(player,shownMove);
         button.classList.toggle('max-guard-btn',Boolean(shownMove.isMaxGuard));
-        button.innerHTML=`<div>${shownMove.isMaxGuard?'🛡️ ':''}${escapeHTML(shownMove.name)}</div><div class="move-meta">${escapeHTML(TYPE_NAMES[shownType]||'タイプ名未取得')}｜${escapeHTML(MOVE_CATEGORY_NAMES[shownMove.category]||'分類不明')}｜威力:${shownMove.isMaxMove||shownMove.isZMove?shownMove.power:displayedMovePower(player,move)}／命中:${shownMove.accuracy??'-'}／残り:${pp}</div><div class="move-description">${escapeHTML(shownMove.isMaxGuard?v38MaxGuardDescription(shownMove):shownMove.isGigantamaxMove?'キョダイマックス専用技。固有の追加効果を持つ。':shownMove.isMaxMove?'ダイマックス技。タイプに応じた追加効果を持つ。':shownMove.isSignatureZMove?'専用Zワザ。持ち物と種族・元技が一致。':shownMove.isZMove?'1戦1回のタイプ対応Zワザ。':moveDescription(player,move))}</div>`;
+        button.innerHTML=`<div>${shownMove.isMaxGuard?'🛡️ ':''}${escapeHTML(shownMove.name)}</div><div class="move-meta">${escapeHTML(teraTypeName(shownType))}｜${escapeHTML(MOVE_CATEGORY_NAMES[shownMove.category]||'分類不明')}｜威力:${shownMove.isMaxMove||shownMove.isZMove||shownMove.teraMove?shownMove.power:displayedMovePower(player,move)}／命中:${shownMove.accuracy??'-'}／残り:${pp}</div><div class="move-description">${escapeHTML(shownMove.isMaxGuard?v38MaxGuardDescription(shownMove):shownMove.isGigantamaxMove?'キョダイマックス専用技。固有の追加効果を持つ。':shownMove.isMaxMove?'ダイマックス技。タイプに応じた追加効果を持つ。':shownMove.isSignatureZMove?'専用Zワザ。持ち物と種族・元技が一致。':shownMove.isZMove?'1戦1回のタイプ対応Zワザ。':moveDescription(player,move))}</div>`;
         const batonTargets = !shownMove.isMaxMove && move.origName === 'baton-pass' ? availableBatonPassTargets(true) : [];
         const pivotTargets = !shownMove.isMaxMove && PIVOT_MOVES.has(move.origName) ? availablePivotTargets(true) : [];
         button.disabled = !legalNames.has(move.origName) || isAnimating || (!shownMove.isMaxMove && move.origName === 'baton-pass' && !batonTargets.length);
@@ -5518,6 +5632,7 @@ function v38GuardAvailability(pk){
     return '変化技 → ダイウォール';
 }
 function transformedSpecialMoveForPreview(pk,move){
+    if(pk.isTerastallized||pk.specialPending==='tera')return teraResolvedMove(pk,move,true);
     if(pk.isDynamaxed)return transformedSpecialMove(pk,move);
     if(pk.specialPending==='dynamax'){
         const old=pk.isDynamaxed;pk.isDynamaxed=true;
@@ -5537,13 +5652,14 @@ function renderMegaControls(player) {
     const anotherPending=State.playerTeam.some(pk=>pk!==player&&pk.specialPending);
     if(used&&!State.secretMode){
         const tag=document.createElement('div');tag.className='special-gauge';tag.style.gridColumn='1/-1';
-        tag.textContent=`✅ ${SPECIAL_SYSTEM_LABELS[used]}を使用済み：残りの2種類は使用できません`;
+        tag.textContent=`✅ ${SPECIAL_SYSTEM_LABELS[used]}を使用済み：残りの3種類は使用できません`;
         area.appendChild(tag);return;
     }
     const pending=specialPending(player), options=[
         {key:'mega',title:'💎 メガシンカ',desc:player.megaProfile?player.megaProfile.name:'対応個体のみ',enabled:canMegaEvolve(player,true)},
         {key:'dynamax',title:'🔴 ダイマックス',desc:(getGigantamaxDefinition(player)?'キョダイマックス：専用技・HP×2・3ターン':'HP×2・3ターン')+'｜'+v38GuardAvailability(player),enabled:canDynamax(player,true)},
-        {key:'zmove',title:'🌠 Zワザ',desc: SIGNATURE_Z_DEFS[String(player.item||'').replace(/^z-crystal:/,'')]?.item || Z_CRYSTAL_TYPES[zCrystalType(player)] || '対応Zクリスタルが必要',enabled:canUseZMove(player,true)}
+        {key:'zmove',title:'🌠 Zワザ',desc: SIGNATURE_Z_DEFS[String(player.item||'').replace(/^z-crystal:/,'')]?.item || Z_CRYSTAL_TYPES[zCrystalType(player)] || '対応Zクリスタルが必要',enabled:canUseZMove(player,true)},
+        {key:'tera',title:'💠 テラスタル',desc:teraTypeName(assignTeraType(player))+'タイプ・バトル終了まで',enabled:canTerastallize(player,true)}
     ];
     for(const option of options){const btn=document.createElement('button');btn.type='button';
         btn.className=`special-btn ${option.key}${pending===option.key?' pending':''}${usedSpecificSpecial(true,option.key)?' spent':''}`;
@@ -6157,6 +6273,7 @@ function estimateFixedDamage(atk, def, move) {
 }
 
 function estimateMoveDamage(atk, def, move, isPlayer = false) {
+    move=teraResolvedMove(atk,move);
     if (!isDamagingMove(move) || moveWouldBeImmune(atk, def, move)) return 0;
     if (OHKO_MOVES.has(move.origName)) return def.stats.hp * estimatedAccuracy(atk, def, move);
     const fixed = estimateFixedDamage(atk, def, move);
@@ -6178,7 +6295,7 @@ function estimateMoveDamage(atk, def, move, isPlayer = false) {
     if (def.canEvolve && hasItem(def, 'eviolite')) defense *= 1.5;
     const moveType = effectiveMoveType(atk, move);
     const typeMod = getAttackTypeMultiplier(atk, moveType, def, move);
-    let modifier = atk.types.includes(moveType) ? (hasAbility(atk, 'adaptability') ? 2 : 1.5) : 1;
+    let modifier = teraStab(atk,moveType);
     if (hasItem(atk, 'life-orb')) modifier *= 1.3;
     if (hasItem(atk, 'expert-belt') && typeMod > 1) modifier *= 1.2;
     if (itemEffectActive(atk) && TYPE_BOOST_ITEMS[atk.item] === moveType) modifier *= 1.2;
@@ -7289,7 +7406,7 @@ async function performAction(atk, def, move, isPlayer) {
         decrementPP(move, def);
         if ((move.sourceMove || move).pp <= 0) triggerBerries(atk);
     }
-    if (!reflectedAction && ['protean', 'libero'].includes(atk.ability) && !atk.abilityState.proteanUsed) {
+    if (!reflectedAction && !atk.isTerastallized && ['protean', 'libero'].includes(atk.ability) && !atk.abilityState.proteanUsed) {
         const changedType = effectiveMoveType(atk, move);
         atk.types = [changedType]; atk.abilityState.proteanUsed = true; atk.abilityState.typeChangeSource = atk.ability;
         logMsg(`🎭 ${escapeHTML(atk.name)} は ${escapeHTML(abilityName(atk.ability))} で ${escapeHTML(TYPE_NAMES[changedType] || 'タイプ名未取得')}タイプになった！`);
@@ -7602,6 +7719,7 @@ async function performAction(atk, def, move, isPlayer) {
     }
     if(move.isMaxMove&&(!move.v17SpreadContext||move.v17SpreadFirst))applyMaxMoveAfterHit(atk,def,move,isPlayer,landedHit);
     if(move.isSignatureZMove&&landedHit)applySignatureZMoveAfterHit(atk,def,move,isPlayer);
+    if(landedHit&&move.origName==='tera-blast'&&atk.isTerastallized&&atk.teraType==='stellar'){changeStat(atk,'attack',-1,atk);changeStat(atk,'special-attack',-1,atk);}
     if (landedHit && !move.isMaxMove && !move.isZMove) await handlePostDamageSpecial(atk, def, move, isPlayer, directDamage);
     delete move.runtimeThroughGuard;
     if (hasItem(atk, 'throat-spray') && moveHasFlag(move, 'sound') && (landedHit || move.category === 'status')) {
@@ -7664,6 +7782,7 @@ function strongWindsActive() {
 }
 function getAttackTypeMultiplier(atk, moveType, def, move = null) {
     const defenderTypes = ensurePokemonTypeIntegrity(def, 'type-effectiveness');
+    if(moveType==='stellar')return def.isTerastallized?2:1;
     const relationFor = (attackType, defendType) => {
         // フリーズドライは、こおり技でありながら、みずタイプに対して効果抜群になる。
         if (move?.origName === 'freeze-dry' && attackType === 'ice' && defendType === 'water') return 2;
@@ -7829,6 +7948,7 @@ function applyDefensiveTypeAbilityMultiplier(atk, def, rawTypeMod) {
 }
 
 function calculateDamage(atk, def, move, isPlayer, hitIndex = 0) {
+    move=teraResolvedMove(atk,move);
     if(maxDamageImmune(def,move))return {damage:0,typeMod:0,isCritical:false,missedByImmunity:true};
     const moveType = effectiveMoveType(atk, move);
     const typeMod = applyDefensiveTypeAbilityMultiplier(atk, def, getAttackTypeMultiplier(atk, moveType, def, move));
@@ -7891,7 +8011,9 @@ function calculateDamage(atk, def, move, isPlayer, hitIndex = 0) {
     if (isCritical) defense = Math.max(defense, def.stats[defenseStat]);
 
     let power = variablePower(atk, def, move, isPlayer);
+    const basePowerForTeraFloor=power;
     if (hasAbility(atk, 'technician') && power <= 60) power *= 1.5;
+    if(atk.isTerastallized&&atk.teraType===moveType&&moveType!=='stellar'&&power<60&&move.power>0&&move.power===basePowerForTeraFloor&&!(move.priority>0)&&!(move.maxHits>1)&&!(move.minHits>1)&&!V43_VARIABLE_POWER.has(move.origName))power=60;
     let modifier = 1;
     if (hasAbility(atk, 'tough-claws') && makesEffectiveContact(atk, move)) modifier *= 1.3;
     if (hasAbility(atk, 'iron-fist') && moveHasFlag(move, 'punch')) modifier *= 1.2;
@@ -7959,7 +8081,8 @@ function calculateDamage(atk, def, move, isPlayer, hitIndex = 0) {
         const berry = itemName(def.item); consumeHeldItem(def); modifier *= 0.5;
         logMsg(`🍓 ${escapeHTML(def.name)} の ${escapeHTML(berry)} がダメージを弱めた！`);
     }
-    const stab = atk.types.includes(moveType) ? (hasAbility(atk, 'adaptability') ? 2 : 1.5) : 1;
+    const stab = teraStab(atk,moveType,move);
+    if(atk.isTerastallized&&atk.teraType==='stellar'&&atk.speciesKey!=='terapagos'&&atk.v43DamageContext)atk.v43DamageContext.used.add(moveType);
     const random = 0.85 + Math.random() * 0.15;
     const damage = Math.max(1, Math.floor(((((22 * power * attack / Math.max(1, defense)) / 50) + 2) * stab * typeMod * modifier * (isCritical ? 1.5 : 1) * random)));
     return { damage, typeMod, isCritical, missedByImmunity: false };
@@ -8010,7 +8133,7 @@ async function applyAbilityOnDamagingHit(atk, def, move, dealt, result, isPlayer
     if (defenderAbilityActive && alive && hasAbility(def, 'rattled') && ['bug','dark','ghost'].includes(moveType)) changeStat(def, 'speed', 1, def);
     if (defenderAbilityActive && alive && hasAbility(def, 'steam-engine') && ['fire','water'].includes(moveType)) changeStat(def, 'speed', 6, def);
     if (defenderAbilityActive && alive && result.isCritical && hasAbility(def, 'anger-point')) { def.modifiers.attack = 6; logMsg(`💢 ${escapeHTML(def.name)} の いかりのつぼ！ 攻撃が最大まで上がった！`); }
-    if (defenderAbilityActive && alive && hasAbility(def, 'color-change') && !def.types.includes(moveType)) { def.types = [moveType]; def.abilityState.typeChangeSource = 'color-change'; logMsg(`🎨 ${escapeHTML(def.name)} は ${escapeHTML(TYPE_NAMES[moveType])}タイプになった！`); }
+    if (!def.isTerastallized && defenderAbilityActive && alive && hasAbility(def, 'color-change') && !def.types.includes(moveType)) { def.types = [moveType]; def.abilityState.typeChangeSource = 'color-change'; logMsg(`🎨 ${escapeHTML(def.name)} は ${escapeHTML(TYPE_NAMES[moveType])}タイプになった！`); }
     if (defenderAbilityActive && hasAbility(def, 'toxic-debris') && move.category === 'physical') { const side = sideField(isPlayer); side.toxicSpikes = Math.min(2, side.toxicSpikes + 1); logMsg(`☠️ ${escapeHTML(def.name)} の どくげしょう！`); }
     if (defenderAbilityActive && hasAbility(def, 'seed-sower')) { State.field.terrain = { name: 'grassy', turns: 5 }; logMsg(`🌱 ${escapeHTML(def.name)} の こぼれダネ！`); refreshActiveFieldItems(); }
     if (defenderAbilityActive && alive && hasAbility(def, 'electromorphosis')) { def.abilityState.charged = true; logMsg(`⚡ ${escapeHTML(def.name)} は でんきにかえる で充電した！`); }
@@ -8965,12 +9088,9 @@ function loseBattle(isDraw) {
 }
 
 function showSwapScreen() {
-    // 交換・選出画面では、メガ／ゲンシ／オリジン化前の姿へ戻して表示する。
-    [...State.playerTeam, ...State.enemyTeam].forEach(pk => {
-        v37RestoreTransientAppearance(pk);
-        revertMegaEvolution(pk);
-        revertEntryForm(pk);
-    });
+    // 次戦でレンタルする状態を、通常進行・チェックポイント再開の両方で統一。
+    // 終了済みバトルの詳細ログに解除メッセージを追記しない。
+    [...State.playerTeam, ...State.enemyTeam].forEach(pk => resetPokemonForNewBattle(pk,{silent:true}));
     switchScreen('swap-screen');
     const enemyPool = document.getElementById('enemy-pool');
     const playerPool = document.getElementById('player-pool');
@@ -9434,9 +9554,9 @@ function v14SaveTransformSnapshot(pk) {
     };
 }
 function v14TransformInto(pk, target) {
-    if (!pk || !target || pk.volatile?.transformed || pk.volatile?.illusionActive || target.volatile?.transformed || target.volatile?.illusionActive || target.volatile?.substitute > 0) return false;
+    if (!pk || !target || pk.isTerastallized || pk.volatile?.transformed || pk.volatile?.illusionActive || target.volatile?.transformed || target.volatile?.illusionActive || target.volatile?.substitute > 0) return false;
     v14SaveTransformSnapshot(pk);
-    pk.types = [...target.types];
+    pk.types = [...(target.isTerastallized?target.teraOriginalTypes||target.types:target.types)];
     pk.ability = target.ability;
     pk.moves = target.moves.map(move => ({ ...move, pp: Math.min(5, move.maxPp || 5), maxPp: Math.min(5, move.maxPp || 5) }));
     pk.abilityState.usedMoveNames = [];
@@ -9508,7 +9628,7 @@ function v37RestoreTransientAppearance(pk){
     ensurePokemonSpriteCandidates(pk);
 }
 function v14SyncMimicry(pk) {
-    if (!pk || !hasAbility(pk, 'mimicry')) return;
+    if (!pk || pk.isTerastallized || !hasAbility(pk, 'mimicry')) return;
     const map={electric:'electric',grassy:'grass',misty:'fairy',psychic:'psychic'};
     const type=map[State.field.terrain.name];
     if (type) { pk.types=[type]; pk.abilityState.typeChangeSource='mimicry'; }
@@ -9539,11 +9659,11 @@ activateEntryAbility = function(pk, isPlayer, fromMega = false) {
     if (hasAbility(pk, 'delta-stream')) {
         State.field.weather={name:'strong-winds',turns:999}; logMsg(`🌪️ ${escapeHTML(pk.name)} の デルタストリーム！ 謎の乱気流が吹き始めた！`);
     }
-    if (hasAbility(pk, 'teraform-zero')) {
+    if (hasAbility(pk, 'teraform-zero') && !pk.isTerastallized) {
         State.field.weather={name:'none',turns:0}; State.field.terrain={name:'none',turns:0};
         logMsg(`🌌 ${escapeHTML(pk.name)} の ゼロフォーミング で天候とフィールドが消えた！`);
     }
-    if (hasAbility(pk, 'embody-aspect') && !pk.abilityState.embodyAspectUsed) {
+    if (hasAbility(pk, 'embody-aspect') && !pk.isTerastallized && !pk.abilityState.embodyAspectUsed) {
         const stat = pk.types.includes('fire') ? 'attack' : pk.types.includes('water') ? 'special-defense' : pk.types.includes('rock') ? 'defense' : 'speed';
         pk.abilityState.embodyAspectUsed=true; changeStat(pk,stat,1,pk); logMsg(`🎭 ${escapeHTML(pk.name)} の おもかげやどし！`);
     }
@@ -10066,7 +10186,7 @@ function renderDoubleActionControls() {
         const b=document.createElement('button');b.className='move-btn';
         const shown=transformedSpecialMoveForPreview(actor,move);
         b.classList.toggle('max-guard-btn',Boolean(shown.isMaxGuard));
-        b.innerHTML=`<div>${shown.isMaxGuard?'🛡️ ':''}${escapeHTML(shown.name)}</div><div class="move-meta">${escapeHTML(TYPE_NAMES[effectiveMoveType(actor,shown)]||'不明')}｜${escapeHTML(MOVE_CATEGORY_NAMES[shown.category]||'不明')}｜威力:${shown.isMaxMove||shown.isZMove?shown.power:displayedMovePower(actor,move)}｜PP:${Number.isFinite(move.pp)?`${move.pp}/${move.maxPp}`:'∞'}</div><div class="move-description">${escapeHTML(shown.isMaxGuard?v38MaxGuardDescription(shown):moveDescription(actor,move))}</div>`;
+        b.innerHTML=`<div>${shown.isMaxGuard?'🛡️ ':''}${escapeHTML(shown.name)}</div><div class="move-meta">${escapeHTML(teraTypeName(effectiveMoveType(actor,shown)))}｜${escapeHTML(MOVE_CATEGORY_NAMES[shown.category]||'不明')}｜威力:${shown.isMaxMove||shown.isZMove||shown.teraMove?shown.power:displayedMovePower(actor,move)}｜PP:${Number.isFinite(move.pp)?`${move.pp}/${move.maxPp}`:'∞'}</div><div class="move-description">${escapeHTML(shown.isMaxGuard?v38MaxGuardDescription(shown):moveDescription(actor,move))}</div>`;
         b.disabled=!legalNames.has(move.origName)||isAnimating;
         b.onclick=()=>beginDoubleTargetSelection(actorIndex,move);
         area.appendChild(b);
@@ -10288,7 +10408,7 @@ async function executeDoubleTurn(){
             await applyQueuedPreTurnSpecials(State.playerTeam.includes(pk)?pk:null,State.enemyTeam.includes(pk)?pk:null);
         }
         if (State.battleResolved || State.gameEnded) return;
-        for(const action of combined){if(action.type==='move'){const actor=(action.isPlayer?State.playerTeam:State.enemyTeam)[action.actorIndex];action.move=transformedSpecialMove(actor,action.move);normalizeDoubleMaxTargets(action);if(action.move.isZMove&&!action.move.signatureZEffect?.includes('omni-boost')&&action.targets?.length>1)action.targets=action.targets.slice(0,1);}}
+        for(const action of combined){if(action.type==='move'){const actor=(action.isPlayer?State.playerTeam:State.enemyTeam)[action.actorIndex];action.move=transformedSpecialMove(actor,action.move);if(action.move.origName==='tera-starstorm'&&actor.isTerastallized&&actor.speciesKey==='terapagos')action.targets=activePokemonList(!action.isPlayer);normalizeDoubleMaxTargets(action);if(action.move.isZMove&&!action.move.signatureZEffect?.includes('omni-boost')&&action.targets?.length>1)action.targets=action.targets.slice(0,1);}}
         for(const action of combined){if(action.type==='move')announceFocusPunchPreparation((action.isPlayer?State.playerTeam:State.enemyTeam)[action.actorIndex],action.move);}
         refreshActiveParadoxBoosts(false);
         const remaining=orderDoubleActions([...playerActions,...enemyActions]);
@@ -10648,7 +10768,7 @@ function v36CanonicalAuditSlug(slug){
     return slug;
 }
 function v36ExcludeForm(slug){
-    if(/^(?:koraidon|miraidon)-(?:limited|low-power|sprinting|swimming|gliding|walking|ride|drive|aquatic|glide|float|restricted|speed|swim)(?:-|$)/.test(slug))return 'ライド専用';
+    if(v44RideSpecies(slug))return 'ライド専用';
     if(/^(?:pikachu|eevee)-(?:starter|partner)$/.test(slug))return ''; // distinct base stats
     if(/^(?:pikachu)-(?:original|hoenn|sinnoh|unova|kalos|alola|partner|world)-cap$/.test(slug)&&slug!=='pikachu-original-cap')return '帽子違い（専用Z技は代表を検査）';
     if(/^(?:pikachu|eevee)-(?:gmax|rock-star|belle|pop-star|phd|libre)$/.test(slug))return '';
@@ -10676,7 +10796,7 @@ function v36AuditBuild(resources){
     const cachedBySlug=new Map(Object.values(State.cache?.pokemon||{}).filter(p=>p?.name).map(p=>[p.name,p]));
     function add(raw,id=null,source='PokeAPI',label=''){
         if(!raw||! /^[a-z0-9-]+$/.test(raw))return;
-        const reason=v36ExcludeForm(raw);if(reason){if(!excludedSlugs.has(raw)){excluded.push({slug:raw,reason});excludedSlugs.add(raw);}return;}
+        const reason=v44RideSpecies(raw,id)?'ライド専用':v36ExcludeForm(raw);if(reason){if(!excludedSlugs.has(raw)){excluded.push({slug:raw,reason});excludedSlugs.add(raw);}return;}
         const slug=v36CanonicalAuditSlug(raw),existing=bySlug.get(slug);
         const exactId=V36_FORM_IDS[slug]||(raw===slug?id:null);
         if(existing){if(exactId&&!existing.id)existing.id=exactId;return;}
@@ -10694,6 +10814,7 @@ function v36AuditBuild(resources){
     for(const slug of ['genesect-burn','genesect-chill','genesect-douse','genesect-shock'])add(slug,null,'専用道具形態');
     for(const def of Object.values(HELD_FORM_ITEMS))if(def?.apiSlug)add(def.apiSlug,def.id||null,'専用道具形態');
     for(const slug of ['castform-sunny','castform-rainy','castform-snowy','cherrim-sunshine','darmanitan-zen','darmanitan-galar-zen','aegislash-blade','wishiwashi-school','zygarde-complete','cramorant-gulping','cramorant-gorging','morpeko-hangry','eiscue-noice','mimikyu-busted','palafin-hero','terapagos-terastal','terapagos-stellar','minior-red','minior-red-meteor','xerneas-active','greninja-ash','necrozma-ultra','meloetta-pirouette'])add(slug,null,'戦闘中の形態');
+    for(const slug of ['ogerpon-tealtera','ogerpon-wellspringtera','ogerpon-hearthflametera','ogerpon-cornerstonetera'])add(slug,null,'テラスタル固有形態');
     for(const slug of Object.keys(GMAX_MOVE_DEFS))add((slug==='toxtricity'?'toxtricity-amped':slug)+'-gmax',null,'キョダイマックス定義');
     add('toxtricity-low-key-gmax',null,'キョダイマックス定義');
     // Sex-specific battle stats/abilities have separate variety slugs in PokeAPI.
@@ -10771,6 +10892,52 @@ function v36InitializeSpriteAudit(){
     v36AuditElement('sprite-audit-start').addEventListener('click',v36StartSpriteAudit);v36AuditElement('sprite-audit-stop').addEventListener('click',()=>V36_SPRITE_AUDIT.run?.abort());v36AuditElement('sprite-audit-export').addEventListener('click',v36ExportSpriteAudit);
     for(const id of ['sprite-audit-filter','sprite-audit-search'])v36AuditElement(id).addEventListener(id.endsWith('search')?'input':'change',()=>{V36_SPRITE_AUDIT.page=0;v36AuditRender();});v36AuditElement('sprite-audit-prev').addEventListener('click',()=>{V36_SPRITE_AUDIT.page--;v36AuditRender();});v36AuditElement('sprite-audit-next').addEventListener('click',()=>{V36_SPRITE_AUDIT.page++;v36AuditRender();});v36AuditRender();
 }
+
+/* v43: SV-style Terastallization in the cross-generation rental ruleset. */
+const V43_TERA_TYPES=Object.freeze([...TYPE_IDS,'stellar']);
+const V43_OGER=Object.freeze({grass:{stat:'speed',sprite:'ogerpon-tealtera'},water:{stat:'special-defense',sprite:'ogerpon-wellspringtera'},fire:{stat:'attack',sprite:'ogerpon-hearthflametera'},rock:{stat:'defense',sprite:'ogerpon-cornerstonetera'}});
+const V43_VARIABLE_POWER=new Set(['gyro-ball','electro-ball','flail','reversal','eruption','water-spout','dragon-energy','stored-power','power-trip','low-kick','grass-knot','heavy-slam','heat-crash','hard-press','facade','hex','venoshock','brine','acrobatics','knock-off','weather-ball','terrain-pulse','fling','return','frustration','magnitude','beat-up']);
+function teraTypeName(type){return type==='stellar'?'ステラ':TYPE_NAMES[type]||'不明';}
+function fixedTeraType(pk){if(pk?.speciesKey==='terapagos')return 'stellar';if(pk?.speciesKey==='ogerpon')return OGERPON_MASK_TYPES[pk.item]||OGERPON_MASK_TYPES[pk.origItem]||({ 'ogerpon-wellspring-mask':'water','ogerpon-hearthflame-mask':'fire','ogerpon-cornerstone-mask':'rock'}[pk.apiName])||'grass';return null;}
+function assignTeraType(pk){if(!pk)return null;const fixed=fixedTeraType(pk);if(fixed)pk.teraType=fixed;else if(!V43_TERA_TYPES.includes(pk.teraType))pk.teraType=V43_TERA_TYPES[Math.floor(Math.random()*V43_TERA_TYPES.length)];return pk.teraType;}
+function canTerastallize(pk,isPlayer){return Boolean(pk&&pk.stats.hp>0&&!pk.isMega&&!pk.isDynamaxed&&!pk.isTerastallized&&!pk.volatile?.chargingMove&&!pk.volatile?.mustRecharge&&specialAvailable(isPlayer,'tera'));}
+function enforceTeraDefense(pk){if(!pk?.isTerastallized)return pk?.types||[];pk.types=pk.teraType==='stellar'?[...(pk.teraOriginalTypes||pk.battleBaseTypes||['normal'])]:[pk.teraType];pk.abilityState||={};pk.abilityState.typeChangeSource='tera';return pk.types;}
+function teraStab(pk,type,move=null){if(!pk?.isTerastallized)return pk.types.includes(type)?(hasAbility(pk,'adaptability')?2:1.5):1;const original=(pk.teraOriginalTypes||[]).includes(type);if(pk.teraType==='stellar'){const boosted=pk.speciesKey==='terapagos'||!(pk.teraSpentTypes||[]).includes(type)||Boolean(pk.v43DamageContext?.active?.has(type));return boosted?(original?2:1.2):(original?1.5:1);}if(type===pk.teraType)return original?(hasAbility(pk,'adaptability')?2.25:2):(hasAbility(pk,'adaptability')?2:1.5);return original?1.5:1;}
+function teraResolvedMove(pk,move,preview=false){if(!move||move.isMaxMove||move.isZMove||!pk||!(pk.isTerastallized||(preview&&pk.specialPending==='tera')))return move;const tera=pk.teraType;if(move.origName==='tera-blast'){const physical=pk.stats.attack*stageMultiplier(pk.modifiers?.attack||0)>pk.stats['special-attack']*stageMultiplier(pk.modifiers?.['special-attack']||0);return {...move,sourceMove:move.sourceMove||move,type:tera,power:tera==='stellar'?100:80,category:physical?'physical':'special',statChanges:[],statChance:0,teraMove:true};}if(move.origName==='tera-starstorm'&&pk.speciesKey==='terapagos')return {...move,sourceMove:move.sourceMove||move,type:'stellar',power:120,category:'special',target:'all-opponents',teraMove:true};return move;}
+function v43MaxHpForBase(pk,base){return pk.speciesKey==='shedinja'?1:Math.floor((2*base+(pk.ivs?.hp||0)+Math.floor((pk.evs?.hp||0)/4))/2)+60;}
+function v43FormSnapshot(pk){return {name:pk.name,apiName:pk.apiName,ability:pk.ability,types:[...pk.types],originalTypes:[...(pk.originalTypes||pk.types)],battleBaseTypes:[...(pk.battleBaseTypes||pk.types)],baseStats:{...pk.baseStats},stats:{...pk.stats},weight:pk.weight,spriteIdentity:{...v34CurrentIdentity(pk)},spriteFormId:pk.spriteFormId};}
+function v43Embody(pk){const spec=V43_OGER[pk.teraType];if(!spec)return;changeStat(pk,spec.stat,1,pk);logMsg(`💠 ${escapeHTML(pk.name)} の おもかげやどし！`);}
+function activateTerastallization(pk,isPlayer){if(!canTerastallize(pk,isPlayer)||!markSpecialUsed(pk,isPlayer,'tera'))return false;assignTeraType(pk);if(pk.volatile?.illusionActive)v37RestoreTransientAppearance(pk);if(pk.speciesKey==='terapagos'&&pk.teraShiftProfile&&!pk.teraShiftActivated)activateTeraShift(pk,false);pk.teraOriginalTypes=[...pk.types];pk.teraSnapshot=v43FormSnapshot(pk);pk.teraSpentTypes=[];pk.isTerastallized=true;
+ if(pk.speciesKey==='ogerpon'){pk.ability='embody-aspect';const visual=V43_OGER[pk.teraType].sprite;pk.spriteVisualOverride=v34Identity(pk.apiName,null,pk.gender,visual);ensurePokemonSpriteCandidates(pk);}
+ if(pk.speciesKey==='terapagos'){const profile=makeFallbackFormProfile(pk,{name:'テラパゴス（ステラフォルム）',apiName:'terapagos-stellar',id:10277,types:['normal'],ability:'teraform-zero',baseStats:{hp:160,attack:105,defense:110,'special-attack':130,'special-defense':110,speed:85},weight:770});const oldMax=pk.stats.maxHp,oldHp=pk.stats.hp;pk.name=profile.name;pk.apiName=profile.apiName;pk.ability=profile.ability;pk.baseStats={...profile.baseStats};pk.weight=profile.weight;pk.stats=calculateStatsFromBase(pk.baseStats,pk);pk.stats.maxHp=v43MaxHpForBase(pk,160);pk.stats.hp=Math.min(pk.stats.maxHp,oldHp+pk.stats.maxHp-oldMax);v34SetProfileSprite(pk,profile);State.field.weather={name:'none',turns:0};State.field.terrain={name:'none',turns:0};refreshWeatherDependentForms(false);refreshActiveParadoxBoosts(false);logMsg('🌌 ゼロフォーミングで天候とフィールドが消えた！');}
+ enforceTeraDefense(pk);logMsg(`💠 ${escapeHTML(pk.name)} は ${teraTypeName(pk.teraType)}タイプにテラスタルした！`);if(pk.speciesKey==='ogerpon')v43Embody(pk);updateBattleUI();return true;}
+function clearTerastallization(pk){if(!pk?.isTerastallized)return false;const snap=pk.teraSnapshot;pk.isTerastallized=false;pk.teraSpentTypes=[];pk.teraOriginalTypes=null;pk.teraSnapshot=null;delete pk.v43DamageContext;if(snap){const hp=pk.stats.hp;const max=pk.stats.maxHp;const special=['ogerpon','terapagos'].includes(pk.speciesKey);if(special){pk.name=snap.name;pk.apiName=snap.apiName;pk.ability=snap.ability;pk.baseStats={...snap.baseStats};pk.weight=snap.weight;pk.stats={...snap.stats,hp:Math.max(0,Math.min(snap.stats.maxHp,hp-Math.max(0,max-snap.stats.maxHp)))};delete pk.spriteVisualOverride;v34RestoreSprite(pk,snap);}pk.types=[...snap.types];pk.originalTypes=[...snap.originalTypes];pk.battleBaseTypes=[...snap.battleBaseTypes];}if(pk.abilityState)pk.abilityState.typeChangeSource=null;return true;}
+// Full HP differences for the existing normal/terastal Terapagos form changes.
+const v43OldAbilityForm=applyAbilityFormProfile;
+applyAbilityFormProfile=function(pk,map,property,form,opts={}){const oldHp=pk?.stats.hp,oldMax=pk?.stats.maxHp;const result=v43OldAbilityForm(pk,map,property,form,opts);if(result&&property==='teraShiftForm'&&!pk.isTerastallized){pk.stats.maxHp=v43MaxHpForBase(pk,pk.baseStats.hp);pk.stats.hp=Math.max(0,Math.min(pk.stats.maxHp,oldHp+pk.stats.maxHp-oldMax));}if(result&&pk.isTerastallized)enforceTeraDefense(pk);return result;};
+const v43OldType=effectiveMoveType;
+effectiveMoveType=function(pk,move){if(move?.teraMove)return move.type;if(pk?.isTerastallized&&!move?.isMaxMove&&!move?.isZMove){if(move?.origName==='tera-blast')return pk.teraType;if(move?.origName==='tera-starstorm'&&pk.speciesKey==='terapagos')return 'stellar';}return v43OldType(pk,move);};
+const v43OldReset=resetOnSwitch;
+resetOnSwitch=function(pk,leaving=true){const result=v43OldReset(pk,leaving);if(pk.isTerastallized){enforceTeraDefense(pk);if(pk.speciesKey==='ogerpon'){pk.ability='embody-aspect';pk.spriteVisualOverride=v34Identity(pk.apiName,null,pk.gender,V43_OGER[pk.teraType].sprite);}if(pk.speciesKey==='terapagos')pk.ability='teraform-zero';}return result;};
+const v43OldEntry=activateEntryAbility;
+activateEntryAbility=function(pk,isPlayer,fromMega=false){const result=v43OldEntry(pk,isPlayer,fromMega);if(pk?.isTerastallized&&pk.stats.hp>0){enforceTeraDefense(pk);if(pk.speciesKey==='ogerpon')v43Embody(pk);}return result;};
+const v43OldStatus=handleSpecialStatusMove;
+handleSpecialStatusMove=async function(atk,def,move,isPlayer){if((def.isTerastallized&&['soak','magic-powder','trick-or-treat','forests-curse'].includes(move.origName))||(atk.isTerastallized&&['conversion','conversion-2','camouflage','reflect-type','transform'].includes(move.origName))){logMsg('❌ テラスタル中はタイプを変えられない！');return true;}return v43OldStatus(atk,def,move,isPlayer);};
+const v43OldCalc=calculateDamage;
+calculateDamage=function(atk,def,move,isPlayer,hitIndex=0){return v43OldCalc(atk,def,teraResolvedMove(atk,move),isPlayer,hitIndex);};
+const v43OldDoubleMove=executeDoubleMove;
+executeDoubleMove=async function(action,remaining){if(action.actor?.isTerastallized&&action.actor.speciesKey==='terapagos'&&action.move?.origName==='tera-starstorm')action.targets=activePokemonList(!action.isPlayer);try{return await v43OldDoubleMove(action,remaining);}finally{const pk=action.actor,ctx=pk?.v43DamageContext;if(ctx){pk.teraSpentTypes=[...new Set([...(pk.teraSpentTypes||[]),...ctx.used])];delete pk.v43DamageContext;}}};
+const v43OldAction=performAction;
+performAction=async function(atk,def,move,isPlayer){const resolved=teraResolvedMove(atk,move);const stellar=atk?.isTerastallized&&atk.teraType==='stellar'&&atk.speciesKey!=='terapagos';const previous=atk.v43DamageContext;let ctx=previous;if(stellar&&(!resolved.v17SpreadContext||resolved.v17SpreadFirst||!ctx))ctx={used:new Set(),active:new Set(V43_TERA_TYPES.filter(t=>!(atk.teraSpentTypes||[]).includes(t)))};if(stellar)atk.v43DamageContext=ctx;try{return await v43OldAction(atk,def,resolved,isPlayer);}finally{if(stellar&&ctx&&(!resolved.v17SpreadContext||resolved.v17SpreadFinal)){atk.teraSpentTypes=[...new Set([...(atk.teraSpentTypes||[]),...ctx.used])];if(previous&&previous!==ctx)atk.v43DamageContext=previous;else delete atk.v43DamageContext;}if(atk?.isTerastallized)enforceTeraDefense(atk);if(def?.isTerastallized)enforceTeraDefense(def);}};
+
+// Only mobile doubles hide secondary details; no redraw or battle-state changes.
+document.getElementById('btn-v45-double-details')?.addEventListener('click',event=>{
+    const scene=document.querySelector('.battle-area');
+    const open=scene.dataset.v45Details!=='open';
+    scene.dataset.v45Details=open?'open':'compact';
+    event.currentTarget.setAttribute('aria-expanded',String(open));
+    event.currentTarget.textContent=open?'特性・持ち物を隠す':'特性・持ち物を表示';
+});
 
 window.addEventListener('load', () => {
     v36InitializeSpriteAudit();

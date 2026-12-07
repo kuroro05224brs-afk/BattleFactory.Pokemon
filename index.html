@@ -755,20 +755,33 @@ body[data-battle-indicator="gen5"] .battle-message-box {border-radius:0;border-l
 @media(max-width:600px){.title-block{padding:8px 6px 10px;gap:5px;grid-template-columns:1fr;}.v52-title-kicker{font-size:9px;padding-right:66px;min-height:34px;}.title-block .game-logo{margin-top:0;}#btn-options{top:18px;right:18px;padding:6px 8px;font-size:12px;}.title-block .title-meta{font-size:11px;gap:5px;}.v52-home-grid{grid-template-columns:1fr;gap:9px;}.v52-home-card{padding:12px;}.v52-home-hero{padding:16px 12px;}#options-modal .v52-options-box{width:100%;max-height:94dvh;border-radius:16px 16px 0 0;}.v52-options-head{padding:12px;}.v52-tabs{padding:7px 6px;gap:3px;}.v52-tabs button{font-size:11px;}#v52-options-content{padding:12px;}.v52-options-footer{padding:8px 12px calc(8px + env(safe-area-inset-bottom));}}
 @media(max-height:520px) and (orientation:landscape){.title-block{grid-template-columns:auto auto;}.v52-title-kicker{grid-column:1/-1;}.title-block .title-meta{grid-column:1/-1;}#options-modal .v52-options-box{max-height:96dvh;}.v52-options-head{padding:6px 12px;}.v52-options-head h3{font-size:18px;}.v52-tabs{padding:4px 8px;}.v52-options-footer{padding:5px 12px;}}
 
+
+/* v52: minimal title menu; no explanatory hero. */
+#v52-home-screen{max-width:440px;margin:18px auto 8px;}
+#v52-home-screen .v52-home-grid{grid-template-columns:1fr;gap:9px;margin:0;}
+#v52-home-screen .v52-home-card{padding:12px;background:var(--status-board-bg);gap:8px;box-shadow:none;}
+#v52-home-screen .v52-home-card label{font-size:12px;color:#34465a;}
+#v52-home-screen .v52-home-card button{min-height:52px;text-align:left;font-size:17px;padding:10px 15px;display:flex;align-items:center;justify-content:space-between;}
+#v52-home-screen .v52-save-card button:not(:disabled){background:#476582;}
+#v52-home-screen .v52-save-info{font-size:12px;line-height:1.5;padding:8px 10px;background:transparent;border:0;}
+#v52-home-screen .v52-home-footer{margin:12px 0 4px;opacity:.8;}
+.v52-options-head h3{margin:0;}
+@media(max-width:600px){#v52-home-screen{margin-top:12px;}.v52-title-kicker{min-height:34px;}#v52-home-screen .v52-home-card button{min-height:48px;}}
+
 </style>
 </head>
 <body>
 <div id="game-container">
     <button id="btn-options" class="options-button" type="button" aria-haspopup="dialog" aria-controls="options-modal">⚙ 設定</button>
     <header class="title-block">
-        <div class="v52-title-kicker"><span>RENTAL BATTLE FACILITY</span><span>v52</span></div>
+        <div class="v52-title-kicker"><span>v52</span></div>
         <div class="game-logo" id="secret-mode-logo" tabindex="0" aria-label="POKÉMON">POKÉMON</div>
         <div class="game-subtitle">BATTLE FACTORY</div>
         <div id="secret-mode-indicator" class="secret-mode-indicator hidden" aria-live="polite">🌟 隠しモード：4種の切り札を各1回使用可能</div>
         <div class="title-meta">
             <span>連勝: <span id="streak" style="color:var(--accent); font-weight:bold;">0</span>／最高: <span id="max-streak" style="color:var(--accent-2); font-weight:bold;">0</span></span>
             <span id="current-theme-label" class="theme-badge">テーマ: エメラルド</span>
-            <span id="current-ruleset-label" class="theme-badge">ルール: 互換2026</span>
+            <span id="current-ruleset-label" class="theme-badge">シングル</span>
             <span id="factory-symbols" class="factory-symbols hidden" aria-label="獲得したシンボル"></span>
         </div>
     </header>
@@ -781,13 +794,19 @@ body[data-battle-indicator="gen5"] .battle-message-box {border-radius:0;border-l
 
 
 <div id="loader" class="overlay-loader hidden"><div>ポケモンデータと同期中...</div></div>
-    <section id="v52-home-screen" class="hidden" aria-labelledby="v52-home-title">
-        <div class="v52-home-hero"><span class="v52-eyebrow">BATTLE FRONTIER / ALL STARS</span><h1 id="v52-home-title">レンタルバトルに挑戦</h1><p>6体の候補から手持ちを選び、連勝を目指そう。<br>勝利後はポケモンを交換して次の対戦へ。</p></div>
+    <section id="v52-home-screen" class="hidden" aria-label="メインメニュー">
         <div class="v52-home-grid">
-            <section class="v52-home-card"><h2>新しく始める</h2><label for="v52-home-mode">バトルモード</label><select id="v52-home-mode" class="theme-select"><option value="single">シングル（3体）</option><option value="double">ダブル（4体）</option></select><p id="v52-home-mode-help" class="theme-help"></p><button id="v52-new-game" type="button">レンタル選出へ ›</button></section>
-            <section class="v52-home-card v52-save-card"><h2>続きから再開</h2><div id="v52-home-save" class="v52-save-info" role="status"></div><button id="v52-resume-game" type="button" disabled>保存地点から再開 ›</button><p class="theme-help">戦闘は開始時点から、交換画面は保存された状態から再開します。</p></section>
+            <section class="v52-home-card v52-new-card">
+                <label for="v52-home-mode">バトルモード</label>
+                <select id="v52-home-mode" class="theme-select"><option value="single">シングル（3体）</option><option value="double">ダブル（4体）</option></select>
+                <button id="v52-new-game" type="button">はじめから <span aria-hidden="true">›</span></button>
+            </section>
+            <section class="v52-home-card v52-save-card">
+                <button id="v52-resume-game" type="button" disabled>つづきから <span aria-hidden="true">›</span></button>
+                <div id="v52-home-save" class="v52-save-info" role="status"></div>
+            </section>
         </div>
-        <p class="v52-home-footer">PokeAPIを利用した非公式ファンゲーム · 初回のデータ取得には通信が必要です。</p>
+        <p class="v52-home-footer">非公式ファンゲーム · PokeAPI</p>
     </section>
     <div id="draft-screen" class="hidden">
         <div class="battle-mode-config">
@@ -796,7 +815,7 @@ body[data-battle-indicator="gen5"] .battle-message-box {border-radius:0;border-l
                 <option value="single">シングルバトル（6体から3体）</option>
                 <option value="double">ダブルバトル（6体から4体）</option>
             </select>
-            <div class="battle-mode-help">ダブルでは選出順1・2が先発、3・4が控えです。モード変更時は候補と技構成を再抽選します。</div>
+            <div class="battle-mode-help">モードを変えると再抽選します。</div>
         </div>
         <h3 id="draft-heading">手持ちにするポケモンを3匹選んでください</h3>
         <p id="draft-order-help" class="draft-order-help">選んだ順番が出場順です。カード左上の <b>1</b> が先発、<b>2</b>・<b>3</b> が控えになります。</p>
@@ -849,31 +868,31 @@ body[data-battle-indicator="gen5"] .battle-message-box {border-radius:0;border-l
     </div>
     <div id="end-screen" class="end-screen hidden">
         <h3>ゲームを終了しました</h3>
-        <p>現在の連勝記録は終了しました。</p>
+        <p></p>
         <button id="btn-restart-game" type="button">もう一度遊ぶ</button>
     </div>
     <div id="swap-screen" class="hidden">
-        <h3>勝利！相手のパーティから1匹奪いますか？</h3><div id="swap-last-battle-log" class="last-battle-log hidden"><div id="swap-last-battle-result"></div><button type="button" id="btn-export-swap-log">直前の詳細ログを保存</button></div>
+        <h3>勝利！ ポケモン交換</h3><div id="swap-last-battle-log" class="last-battle-log hidden"><div id="swap-last-battle-result"></div><button type="button" id="btn-export-swap-log">直前の詳細ログを保存</button></div>
         <section id="next-opponent-hint" aria-labelledby="next-opponent-hint-title">
             <div class="v47-hint-title"><span id="next-opponent-hint-title">次の対戦相手について</span><span id="next-opponent-hint-round" class="v47-hint-round"></span></div>
             <div id="next-opponent-hint-lines" role="status" aria-live="polite"></div>
-            <p id="next-opponent-hint-note">次戦の手持ちから得た情報です。交換の参考にしてください。</p>
+            
             <button id="btn-retry-next-opponent" class="hidden" type="button">次戦の情報を再取得</button>
         </section>
-        <p>直前の対戦相手のパーティ（欲しいポケモンを選択）</p>
+        <p>交換候補</p>
         <div id="enemy-pool" class="flex"></div>
-        <p>自分のパーティ（外すポケモンを選択）</p>
+        <p>自分の手持ち</p>
         <div id="player-pool" class="flex"></div>
         <section id="v50-compare" class="v50-section" aria-label="交換比較"></section>
-        <section id="v50-swap-order" class="v50-section" aria-label="次戦の出場順"><h4>次戦の出場順</h4><p>交換する場合の予定順です。スキップ時は入れ替えず、出場順だけ反映します。</p><div id="v50-swap-list" class="v50-order-list"></div><div class="v50-actions"><button id="btn-confirm-swap" disabled>入れ替えて次へ</button><button id="btn-skip-swap" style="background:#64748b;">スキップして次へ</button></div></section>
+        <section id="v50-swap-order" class="v50-section" aria-label="次戦の出場順"><h4>次戦の出場順</h4><p>矢印で並べ替え。交換しなくても反映されます。</p><div id="v50-swap-list" class="v50-order-list"></div><div class="v50-actions"><button id="btn-confirm-swap" disabled>入れ替えて次へ</button><button id="btn-skip-swap" style="background:#64748b;">スキップして次へ</button></div></section>
     </div>
 </div>
 <dialog id="v50-detail-dialog" aria-labelledby="v50-detail-title"><div class="v50-dialog-head"><h3 id="v50-detail-title">個体詳細</h3><button id="v50-detail-close" type="button">閉じる</button></div><div id="v50-detail-body" class="v50-detail-body"></div></dialog>
 <div id="options-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="options-title">
 <div class="modal-box v52-options-box">
-<div class="v52-options-head"><div><span class="v52-eyebrow">SYSTEM MENU / v52</span><h3 id="options-title">オプション</h3></div><button id="btn-close-options" type="button" aria-label="設定を閉じる">閉じる ×</button></div>
-<div class="v52-tabs" role="tablist" aria-label="設定の分類"><button type="button" role="tab" id="v52-tab-display" aria-controls="v52-panel-display" aria-selected="true" tabindex="0">表示</button><button type="button" role="tab" id="v52-tab-audio" aria-controls="v52-panel-audio" aria-selected="false" tabindex="-1">音声</button><button type="button" role="tab" id="v52-tab-rules" aria-controls="v52-panel-rules" aria-selected="false" tabindex="-1">ルール</button><button type="button" role="tab" id="v52-tab-reference" aria-controls="v52-panel-reference" aria-selected="false" tabindex="-1">図鑑・検査</button><button type="button" role="tab" id="v52-tab-session" aria-controls="v52-panel-session" aria-selected="false" tabindex="-1">進行管理</button></div><div id="v52-options-content"><section role="tabpanel" id="v52-panel-display" aria-labelledby="v52-tab-display" class="v52-panel"><h4>テーマと戦闘画面</h4>        <div class="theme-config">
-            <label for="theme-select">テーマを選ぶ</label>
+<div class="v52-options-head"><h3 id="options-title">設定</h3><button id="btn-close-options" type="button" aria-label="設定を閉じる">閉じる ×</button></div>
+<div class="v52-tabs" role="tablist" aria-label="設定の分類"><button type="button" role="tab" id="v52-tab-display" aria-controls="v52-panel-display" aria-selected="true" tabindex="0">表示</button><button type="button" role="tab" id="v52-tab-audio" aria-controls="v52-panel-audio" aria-selected="false" tabindex="-1">音声</button><button type="button" role="tab" id="v52-tab-rules" aria-controls="v52-panel-rules" aria-selected="false" tabindex="-1">ルール</button><button type="button" role="tab" id="v52-tab-reference" aria-controls="v52-panel-reference" aria-selected="false" tabindex="-1">図鑑</button><button type="button" role="tab" id="v52-tab-session" aria-controls="v52-panel-session" aria-selected="false" tabindex="-1">セーブ</button></div><div id="v52-options-content"><section role="tabpanel" id="v52-panel-display" aria-labelledby="v52-tab-display" class="v52-panel">        <div class="theme-config">
+            <label for="theme-select">テーマ</label>
             <select id="theme-select" class="theme-select">
                 <option value="red">赤</option>
                 <option value="green">緑</option>
@@ -894,45 +913,45 @@ body[data-battle-indicator="gen5"] .battle-message-box {border-radius:0;border-l
                 <option value="elite-four">四天王戦風</option>
                 <option value="champion">チャンピオン戦風</option>
             </select>
-            <div class="theme-help">選んだテーマは保存され、次回以降の起動時にも自動で反映されます。</div>
+            
         </div>
 
         <div class="theme-config" id="indicator-options">
-            <label for="battle-indicator-select">バトルインジケーターの世代</label>
+            <label for="battle-indicator-select">HP表示</label>
             <select id="battle-indicator-select" class="theme-select" aria-describedby="battle-indicator-help">
                 <option value="gen3">第3世代風（ルビー・サファイア・エメラルド）</option>
                 <option value="gen4">第4世代風（ダイヤモンド・パール・プラチナ）</option>
                 <option value="gen5">第5世代風（ブラック・ホワイト）</option>
             </select>
-            <div class="theme-help" id="battle-indicator-help">外観のみを変更します。戦闘中でも切替可能で、テーマとは別に保存されます。</div>
+            <div class="theme-help" id="battle-indicator-help">戦闘中も変更できます。</div>
             <div class="indicator-preview" aria-label="インジケーターの表示例"><div id="battle-indicator-preview" class="status-board pixel-indicator player-indicator"></div></div>
-            <div class="theme-help">表示例（実際の手持ちやHPには影響しません）</div>
+            
         </div>
         <div class="theme-config" id="battle-message-options">
-            <label class="battle-message-option" for="battle-message-enabled"><input type="checkbox" id="battle-message-enabled" checked> バトルエリア内のメッセージを表示</label>
-            <div class="theme-help">技・相性・道具・特性・能力変化などを順番に表示。早送り可能。集中発動時は自動加速し、次ターンへ古い表示を持ち越しません。省略分やダメージ数値は詳細ログで確認できます。</div>
+            <label class="battle-message-option" for="battle-message-enabled"><input type="checkbox" id="battle-message-enabled" checked> バトルメッセージ</label>
+            <div class="theme-help">詳しい内容はバトルログへ。</div>
         </div>
-</section><section role="tabpanel" id="v52-panel-audio" aria-labelledby="v52-tab-audio" class="v52-panel hidden"><h4>BGMの設定</h4>        <section class="bgm-option" aria-label="YouTube BGM設定">
+</section><section role="tabpanel" id="v52-panel-audio" aria-labelledby="v52-tab-audio" class="v52-panel hidden">        <section class="bgm-option" aria-label="YouTube BGM設定">
             <div class="bgm-option-head">
-                <div class="bgm-option-title"><strong>🎵 動画BGM</strong><small>指定のYouTube動画・繰り返し再生（初期設定OFF）</small></div>
+                <div class="bgm-option-title"><strong>🎵 動画BGM</strong><small>YouTube・ループ再生</small></div>
                 <button id="btn-bgm-toggle" class="bgm-toggle" type="button" aria-pressed="false" aria-controls="bgm-player-dock">BGM：OFF</button>
             </div>
             <span id="bgm-status" class="bgm-status" role="status" aria-live="polite">OFF：YouTubeには接続しません。</span>
-            <span id="bgm-local-warning" class="bgm-local-warning hidden">ローカルファイルを直接開いているため、YouTubeのエラー153で埋め込み再生できない場合があります。その際は、同梱の起動ファイルを利用してlocalhostから開いてください。</span>
+            <span id="bgm-local-warning" class="bgm-local-warning hidden">再生できない場合は、localhostから開いてください。</span>
         </section>
-<p class="theme-help">YouTubeの公式プレーヤーは再生中に表示されます。オフライン再生には対応していません。</p></section><section role="tabpanel" id="v52-panel-rules" aria-labelledby="v52-tab-rules" class="v52-panel hidden"><h4>バトルの設定</h4>        <div class="theme-config">
-            <label for="options-battle-mode-select">次に開始するバトルモード</label>
+<p class="theme-help">再生には通信が必要です。</p></section><section role="tabpanel" id="v52-panel-rules" aria-labelledby="v52-tab-rules" class="v52-panel hidden">        <div class="theme-config">
+            <label for="options-battle-mode-select">バトルモード</label>
             <select id="options-battle-mode-select" class="theme-select">
                 <option value="single">シングルバトル</option>
                 <option value="double">ダブルバトル</option>
             </select>
-            <div class="theme-help">進行中の対戦には反映されません。レンタル選出画面で変更した場合は候補を再抽選します。</div>
+            <div class="theme-help">次の新規バトルから反映。選出中は再抽選。</div>
         </div>
-        <div class="ruleset-note"><b>採用ルール:</b> 第7世代以降型のメガシンカ行動順を使用します。公式値または取得済みデータがないZ-Aメガの推定能力値は、通常の抽選へ混ぜません。技説明は「作品内説明」と「本作生成説明」を区別して表示します。ダイウォールはダイマックス中に変化技から変換されます。外伝のダーク技は抽選・呼び出し・実行対象外です。</div>
-</section><section role="tabpanel" id="v52-panel-reference" aria-labelledby="v52-tab-reference" class="v52-panel hidden"><h4>ゲーム内資料と画像診断</h4>        <details class="sprite-audit" id="sprite-audit-details">
+        <div class="theme-help">メガシンカ・Zワザ・ダイマックス・テラスタル</div>
+</section><section role="tabpanel" id="v52-panel-reference" aria-labelledby="v52-tab-reference" class="v52-panel hidden">        <details class="sprite-audit" id="sprite-audit-details">
             <summary>👻 全国スプライト画像検査</summary>
             <div class="sprite-audit-body">
-                <div>全国のポケモン・戦闘に関わるフォルムを一括検査。模様・色・ライド専用などは除外します。通信量が多く、数分以上かかることがあります。</div>
+                <div>戦闘用画像を一括検査します。通信量にご注意ください。</div>
                 <div class="sprite-audit-buttons"><button type="button" id="sprite-audit-start">全国検査を実行</button><button type="button" id="sprite-audit-stop" disabled>中止</button><button type="button" id="sprite-audit-export" disabled>CSV保存</button></div>
                 <progress id="sprite-audit-progress" value="0" max="1"></progress>
                 <div id="sprite-audit-status" role="status" aria-live="polite"></div>
@@ -940,7 +959,7 @@ body[data-battle-indicator="gen5"] .battle-message-box {border-radius:0;border-l
                 <label for="sprite-audit-filter">表示する検査結果</label><select id="sprite-audit-filter"><option value="problem">欠損候補・通信未確認</option><option value="all">全形態</option><option value="ok">正常</option><option value="partial">一部欠損候補</option><option value="missing">両面取得不可</option><option value="uncertain">通信未確認</option><option value="pending">未検査</option><option value="excluded">除外した形態</option></select>
                 <div class="sprite-audit-table"><table><thead><tr><th>ポケモン・姿</th><th>画像ID</th><th>結果</th><th>正面</th><th>背面</th></tr></thead><tbody id="sprite-audit-results"></tbody></table></div>
                 <div class="sprite-audit-pager"><button id="sprite-audit-prev" type="button">前へ</button><span id="sprite-audit-page"></span><button id="sprite-audit-next" type="button">次へ</button></div>
-                <div>○：取得成功　×：取得不可　—：未検査。背面が欠ける場合は正面反転を利用。両面とも取得できない場合はゆうれい画像で表示します。画像通信エラーは未配信と断定できません。</div>
+                <div>○ 取得成功　× 取得不可　— 未検査<br>画像がない場合はゆうれいで表示。通信エラーの場合もあります。</div>
             </div>
         </details>
         <details id="implemented-items-details" class="implemented-items">
@@ -963,12 +982,12 @@ body[data-battle-indicator="gen5"] .battle-message-box {border-radius:0;border-l
                 </select>
             </div>
             <div id="implemented-items-meta" class="implemented-items-meta" role="status" aria-live="polite"></div>
-            <div class="item-guide-hint">効果はこのゲーム内の処理を中心に説明しています。細かな例外・再現範囲は公式作品と異なる場合があります。</div>
+            <div class="item-guide-hint">このゲームでの効果です。</div>
             <div id="implemented-items-list" class="implemented-items-list"></div>
         </details>
-</section><section role="tabpanel" id="v52-panel-session" aria-labelledby="v52-tab-session" class="v52-panel hidden"><h4>保存・やり直し・終了</h4><div id="v52-option-save" class="v52-save-info" role="status"></div><p class="theme-help">保存地点は戦闘開始時または交換画面です。ターン途中の再開には対応していません。</p><div class="modal-actions">            <button id="btn-restart-checkpoint" type="button" style="background:#476582;">このバトルを最初からやり直す</button>
+</section><section role="tabpanel" id="v52-panel-session" aria-labelledby="v52-tab-session" class="v52-panel hidden"><div id="v52-option-save" class="v52-save-info" role="status"></div><p class="theme-help">再開はバトル開始時または交換画面から。</p><div class="modal-actions">            <button id="btn-restart-checkpoint" type="button" style="background:#476582;">このバトルを最初からやり直す</button>
             <button id="btn-end-game" class="danger-btn" type="button">ゲームを終了する</button>
-</div><p class="v52-danger-note">ゲームを終了すると、現在の連勝と進行セーブが消去されます。最高連勝は保持されます。</p></section></div><div class="v52-options-footer">表示・ルールの設定は変更時に保存されます。</div></div></div>
+</div><p class="v52-danger-note">終了すると連勝とセーブを消去します。最高記録は残ります。</p></section></div><div class="v52-options-footer">設定は自動保存されます。</div></div></div>
 
 <!-- v32: オプションを閉じても操作できる、視認可能なYouTube公式プレーヤー -->
 <section id="bgm-player-dock" class="bgm-dock hidden" role="region" aria-label="BGM YouTubeプレーヤー">
@@ -5464,7 +5483,7 @@ function v50OpenDetail(pk){const dlg=document.getElementById('v50-detail-dialog'
 function createCardDOM(pokemon,onClick){const card=document.createElement('div');card.className='card v50-card';assignTeraType(pokemon);const types=ensurePokemonTypeIntegrity(pokemon,'card-render');card.innerHTML=`<span class="draft-order-badge hidden" aria-hidden="true"></span><button type="button" class="v50-select" aria-pressed="false" aria-label="${escapeHTML(pokemon.name)}を選択"><img src="${POKEMON_IMAGE_PLACEHOLDER}" alt=""><span class="card-name">${renderPokemonNameWithGender(pokemon)}</span><span class="v50-type-row">${v50TypeChips(types)}</span><span class="v50-tera">テラ：${escapeHTML(teraTypeName(pokemon.teraType))}</span><span class="v50-select-state">未選択</span></button><button type="button" class="v50-detail-btn" aria-label="${escapeHTML(pokemon.name)}の詳細">詳細を見る</button>`;assignPokemonImage(card.querySelector('img'),pokemon,{preferBack:false});card.onclick=()=>onClick(card);card.querySelector('.v50-detail-btn').onclick=e=>{e.stopPropagation();v50OpenDetail(pokemon);};return card;}
 function v50MarkCard(card,selected,label,order=null){card.classList.toggle('selected',selected);card.querySelector('.v50-select').setAttribute('aria-pressed',String(selected));card.querySelector('.v50-select-state').textContent=label;const badge=card.querySelector('.draft-order-badge');badge.classList.toggle('hidden',order===null);badge.textContent=order===null?'':String(order);}
 function v50RenderOrder(el,order,resolve,refresh,needed){el.replaceChildren();for(let pos=0;pos<needed;pos++){const pk=pos<order.length?resolve(order[pos]):null,row=document.createElement('div');row.className='v50-order-row'+(pos<requiredActiveCount()?' lead':'');const label=document.createElement('div');label.className='v50-order-name';label.innerHTML=`<span class="v50-order-label">${pos+1}・${pos<requiredActiveCount()?'先発':'控え'}</span>${escapeHTML(pk?.name||'未選択')}`;row.append(label);if(pk){for(const [step,symbol] of [[-1,'↑'],[1,'↓']]){const btn=document.createElement('button');btn.type='button';btn.textContent=symbol;btn.setAttribute('aria-label',`${pk.name}を${step<0?'前':'後ろ'}へ`);btn.disabled=pos+step<0||pos+step>=order.length;btn.onclick=()=>{if(isAnimating||btn.disabled)return;[order[pos],order[pos+step]]=[order[pos+step],order[pos]];refresh();el.children[pos+step]?.querySelectorAll('button')[step<0?0:1]?.focus();};row.append(btn);}}el.append(row);}}
-function v50RenderCompare(own,other){const panel=document.getElementById('v50-compare');let html='<h4>交換候補の比較</h4><p>外す個体と受け取る個体を選ぶと、能力値の差を表示します。</p><div class="v50-compare-grid">';const row=(a,label,b)=>`<div>${a}</div><div class="v50-c-label">${label}</div><div>${b}</div>`;const val=(pk,fn)=>pk?fn(pk):'—';const txt=v=>escapeHTML(String(v??'—'));html+=`<div class="v50-c-head">現在の手持ち<br>${val(own,p=>txt(p.name))}</div><div class="v50-c-label">比較</div><div class="v50-c-head">交換候補<br>${val(other,p=>txt(p.name))}</div>`;html+=row(val(own,p=>v50TypeChips(p.types)),'タイプ',val(other,p=>v50TypeChips(p.types)));html+=row(val(own,p=>txt(teraTypeName(p.teraType))),'テラ',val(other,p=>txt(teraTypeName(p.teraType))));html+=row(val(own,p=>txt(abilityName(p.ability))),'特性',val(other,p=>txt(abilityName(p.ability))));html+=row(val(own,p=>txt(itemName(p.origItem))),'持ち物',val(other,p=>txt(itemName(p.origItem))));html+=row(val(own,p=>txt(p.nature)),'性格',val(other,p=>txt(p.nature)));for(const [k,n] of V50_STATS){const a=own?v50Stat(own,k):null,b=other?v50Stat(other,k):null,d=a!==null&&b!==null&&Number.isFinite(a)&&Number.isFinite(b)?b-a:null;html+=row(txt(a),n,txt(b)+(d===null?'':`<span class="v50-diff ${d>0?'up':d<0?'down':''}">${d>0?'+':''}${d}</span>`));}html+=row(val(own,v50MoveOverview),'技',val(other,v50MoveOverview));panel.innerHTML=html+'</div>';}
+function v50RenderCompare(own,other){const panel=document.getElementById('v50-compare');let html='<h4>交換候補の比較</h4><p>交換する2体を選択。</p><div class="v50-compare-grid">';const row=(a,label,b)=>`<div>${a}</div><div class="v50-c-label">${label}</div><div>${b}</div>`;const val=(pk,fn)=>pk?fn(pk):'—';const txt=v=>escapeHTML(String(v??'—'));html+=`<div class="v50-c-head">現在の手持ち<br>${val(own,p=>txt(p.name))}</div><div class="v50-c-label">比較</div><div class="v50-c-head">交換候補<br>${val(other,p=>txt(p.name))}</div>`;html+=row(val(own,p=>v50TypeChips(p.types)),'タイプ',val(other,p=>v50TypeChips(p.types)));html+=row(val(own,p=>txt(teraTypeName(p.teraType))),'テラ',val(other,p=>txt(teraTypeName(p.teraType))));html+=row(val(own,p=>txt(abilityName(p.ability))),'特性',val(other,p=>txt(abilityName(p.ability))));html+=row(val(own,p=>txt(itemName(p.origItem))),'持ち物',val(other,p=>txt(itemName(p.origItem))));html+=row(val(own,p=>txt(p.nature)),'性格',val(other,p=>txt(p.nature)));for(const [k,n] of V50_STATS){const a=own?v50Stat(own,k):null,b=other?v50Stat(other,k):null,d=a!==null&&b!==null&&Number.isFinite(a)&&Number.isFinite(b)?b-a:null;html+=row(txt(a),n,txt(b)+(d===null?'':`<span class="v50-diff ${d>0?'up':d<0?'down':''}">${d>0?'+':''}${d}</span>`));}html+=row(val(own,v50MoveOverview),'技',val(other,v50MoveOverview));panel.innerHTML=html+'</div>';}
 
 function resetPokemonForNewBattle(pk,options={}) {
     // 一時的な特性・技・能力値・画像を、スナップショットを消す前に戻す。
@@ -10217,7 +10236,7 @@ function requiredBattleTeamSize() { return isDoubleBattle() ? 4 : 3; }
 function requiredActiveCount() { return isDoubleBattle() ? 2 : 1; }
 function updateRulesetModeLabel() {
     const label = document.getElementById('current-ruleset-label');
-    if (label) label.textContent = `ルール: ${isDoubleBattle() ? 'ダブル4体' : 'シングル3体'}／${RULESET.label}`;
+    if (label) label.textContent = `${isDoubleBattle() ? 'ダブル' : 'シングル'}`;
 }
 State.battleMode = getSelectedBattleMode();
 State.activePlayerIndices = [];
@@ -10790,7 +10809,7 @@ activateEntryAbility=function(pk,isPlayer,fromMega=false){
 const v17BaseStartDraftPhase=startDraftPhase;
 startDraftPhase=async function(){
     try{showLoader(true,'ポケモンデータを高速確認中...');State.battleMode=getSelectedBattleMode();await loadCatalogs();State.draftPool=await getRandomPokemonData(6);const needed=requiredBattleTeamSize();
-        const heading=document.getElementById('draft-heading'),help=document.getElementById('draft-order-help');heading.textContent=`手持ちにするポケモンを${needed}匹選んでください`;help.textContent=`カードをタップして選出。「詳細を見る」で能力・技を確認できます。下の矢印で出場順を変更（${isDoubleBattle()?'1・2':'1'}が先発）。`;
+        const heading=document.getElementById('draft-heading'),help=document.getElementById('draft-order-help');heading.textContent=`${needed}体を選ぼう！`;help.textContent=`${isDoubleBattle()?'1・2':'1'}番目が先発。`;
         const modeSelect=document.getElementById('battle-mode-select');modeSelect.value=State.battleMode;modeSelect.onchange=e=>setSelectedBattleMode(e.target.value,{refreshDraft:true});
         const pool=document.getElementById('draft-pool');pool.replaceChildren();const selected=[],cards=new Map(),start=document.getElementById('btn-start-battle');let committing=false;
         const refresh=()=>{cards.forEach((card,index)=>{const pos=selected.indexOf(index);v50MarkCard(card,pos>=0,pos>=0?`${pos+1}番目・${pos<requiredActiveCount()?'先発':'控え'}`:'未選択',pos>=0?pos+1:null);});document.getElementById('v50-draft-count').textContent=`選出 ${selected.length} / ${needed}体`;v50RenderOrder(document.getElementById('v50-draft-list'),selected,i=>State.draftPool[i],refresh,needed);start.disabled=committing||selected.length!==needed;start.textContent=selected.length===needed?'この順番でバトル開始':`あと${needed-selected.length}体選択`;};
@@ -10991,7 +11010,7 @@ function setYouTubeBgmEnabled(enabled) {
         bgmIsEnabled = true;
         button.textContent = 'BGM：ON';
         button.setAttribute('aria-pressed', 'true');
-        status.textContent = 'ON：再生をリクエストしました。音が出ない場合はプレーヤーの再生ボタンを押してください。';
+        status.textContent = 'ON：音が出ないときは再生ボタンを押してください。';
     } else {
         // DOMごと削除し、YouTube動画・音声の再生を停止する。
         host.replaceChildren();
@@ -11431,7 +11450,7 @@ function v52RefreshSave(cp){
     const phase=cp?.phase==='swap'?'レンタル交換画面':'バトル開始地点';
     const date=cp?.savedAt?new Date(cp.savedAt):null;
     const time=date&&!Number.isNaN(date.getTime())?date.toLocaleString('ja-JP'):'不明';
-    const text=cp?`${phase}／${cp.battleMode==='double'?'ダブル':'シングル'}\n${cp.streak}連勝 · 保存日時 ${time}`:'再開できる保存データはありません。';
+    const text=cp?`${phase}／${cp.battleMode==='double'?'ダブル':'シングル'}\n${cp.streak}連勝 · 保存日時 ${time}`:'セーブデータなし';
     for(const id of ['v52-home-save','v52-option-save']){const el=document.getElementById(id);if(el)el.textContent=text;}
     const resume=document.getElementById('v52-resume-game');if(resume)resume.disabled=!cp||v52HomeBusy;
     const start=document.getElementById('v52-new-game');if(start)start.disabled=v52HomeBusy;
@@ -11445,7 +11464,7 @@ function v52SetTab(key,focus=false){
 }
 async function v52NewGame(){
     if(v52HomeBusy||isAnimating)return;
-    const cp=loadSessionCheckpoint();if(cp&&!confirm('新しいレンタル選出を始めますか？ 新しいバトルを確定するまでは前の保存データを保持します。'))return;
+    const cp=loadSessionCheckpoint();if(cp&&!confirm('はじめから遊びますか？ バトル開始時にセーブを更新します。'))return;
     v52HomeBusy=true;v52RefreshSave(cp);
     try{await startDraftPhase();}finally{v52HomeBusy=false;v52RefreshSave(loadSessionCheckpoint());}
 }
@@ -11469,7 +11488,7 @@ window.addEventListener('load', () => {
     v36InitializeSpriteAudit();
     State.audit.coreSelfCheckErrors = [...runCoreRegressionSelfCheck(), ...runV14CompatibilitySelfCheck()];
     const rulesetLabel = document.getElementById('current-ruleset-label');
-    if (rulesetLabel) rulesetLabel.textContent = `ルール: ${RULESET.label}`;
+    if (rulesetLabel) updateRulesetModeLabel();
     applyTheme(getSelectedThemeKey());
     initializeBattleIndicator();
     initializeBattleMessages();

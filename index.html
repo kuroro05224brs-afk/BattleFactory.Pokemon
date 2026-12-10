@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>バトルファクトリー v52｜タイトル・オプション刷新版</title>
+    <title>バトルファクトリー v55-2｜性格連動技構成</title>
     <style>
         :root {
             --primary: #2c3e50;
@@ -31,8 +31,7 @@
         img { max-width: 100%; }
         button, select { font: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
         button { min-height: 44px; }
-        #game-container { width: 100%; }
-        #game-container { max-width: 1000px; margin: 0 auto; background: var(--container-bg); padding: 20px; border-radius: 18px; border: 1px solid var(--container-border); box-shadow: 0 10px 28px rgba(0,0,0,0.12); position: relative; backdrop-filter: blur(4px); transition: background .25s ease, border-color .25s ease; }
+        #game-container { width: 100%; max-width: 1000px; margin: 0 auto; background: var(--container-bg); padding: 20px; border-radius: 18px; border: 1px solid var(--container-border); box-shadow: 0 10px 28px rgba(0,0,0,0.12); position: relative; backdrop-filter: blur(4px); transition: background .25s ease, border-color .25s ease; }
         .hidden { display: none !important; }
         .flex { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
         
@@ -123,9 +122,7 @@
         .status-tag.z { background:#207ea5; }
         @media(max-width:390px){ .special-btn{font-size:11px;padding:7px 2px;min-height:56px;} }
 
-        .mega-tag { display:inline-block; margin-left:5px; padding:1px 5px; border-radius:10px; font-size:10px; color:#fff; background:linear-gradient(135deg,#8e44ad,#e84393); vertical-align:middle; }
-
-        .mega-tag { display:inline-block; margin-left:5px; padding:1px 5px; border-radius:10px; font-size:10px; color:#fff; background:linear-gradient(135deg,#8e44ad,#e84393); vertical-align:middle; }
+        .mega-tag { display:inline-block; margin-left:5px; padding:1px 5px; border-radius:10px; font-size:10px; color:#fff; background:linear-gradient(135deg,#8e44ad,#e84393); vertical-align:middle; display:inline-block; margin-left:5px; padding:1px 5px; border-radius:10px; font-size:10px; color:#fff; background:linear-gradient(135deg,#8e44ad,#e84393); vertical-align:middle; }
         .mega-aura { filter: drop-shadow(0 0 9px rgba(232,67,147,.72)); }
         .switch-controls { display: flex; justify-content: center; min-height: 44px; }
         .switch-btn { width: 100%; padding: 9px 14px; background: #2980b9; }
@@ -162,12 +159,8 @@
         .card:hover, .card.selected { border-color: var(--accent); background-color: #fdf2f0; transform: translateY(-3px); }
         .card img { width: 80px; height: 80px; object-fit: contain; }
         .card-name { font-size: 15px; font-weight: bold; width: 100%; text-align: center; margin-bottom: 5px; }
-        .card-stats { background: #eee; padding: 4px; border-radius: 5px; font-family: monospace; font-size: 11px; width: 100%; text-align: center; margin-bottom: 5px; overflow-wrap: anywhere; }
-        .card-moves { width: 100%; color: #2980b9; font-weight: bold; font-size: 11px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; text-align: center; margin-bottom: 5px;}
-        .card-item { font-size: 12px; font-weight: bold; color: #e67e22; width: 100%; text-align: center; background: #fff3e0; padding: 3px; border-radius: 3px;}
 
         /* --- ポケモンデータ補助状態表示 --- */
-        .card-sub { width: 100%; text-align: center; font-size: 10px; color: #666; margin-bottom: 5px; }
         .status-name { font-weight: bold; }
         .gender-mark { display:inline-block; margin-left:4px; font-weight:900; }
         .gender-male { color:#2878c8; }
@@ -328,12 +321,6 @@
                 min-height: 36px;
                 padding: 7px 10px;
             }
-                margin-bottom: 10px;
-                max-height: 155px;
-                overflow-y: auto;
-                overscroll-behavior: contain;
-                font-size: 11px;
-            }
             .flex { gap: 8px; align-items: stretch; }
             .card {
                 width: calc(50% - 4px);
@@ -347,10 +334,6 @@
             .draft-order-badge { top: 5px; left: 5px; min-width: 26px; height: 26px; padding: 0 6px; font-size: 13px; }
             .draft-order-help { margin-bottom: 9px; font-size: 11px; }
             .card-name { font-size: 13px; min-height: 2.3em; display: grid; place-items: center; }
-            .card-sub { font-size: 9px; }
-            .card-stats { font-size: 9px; padding: 3px 2px; }
-            .card-moves { font-size: 9px; grid-template-columns: 1fr; line-height: 1.35; }
-            .card-item { font-size: 10px; padding: 3px 2px; }
             .battle-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
             .left-pane, .right-pane { width: 100%; min-width: 0; }
             .battle-area { height: 390px; border-width: 2px; }
@@ -768,13 +751,51 @@ body[data-battle-indicator="gen5"] .battle-message-box {border-radius:0;border-l
 .v52-options-head h3{margin:0;}
 @media(max-width:600px){#v52-home-screen{margin-top:12px;}.v52-title-kicker{min-height:34px;}#v52-home-screen .v52-home-card button{min-height:48px;}}
 
+
+/* v54: purely cosmetic, opt-in effects. No layout or timing dependency. */
+#v54-fx-layer{display:none;position:absolute;inset:0;z-index:15;overflow:hidden;pointer-events:none!important;contain:layout paint;}
+.battle-area[data-v54-effects="on"] #v54-fx-layer{display:block;}
+.battle-area[data-v54-effects="on"]{isolation:isolate;--v54-platform:#a5c7a2;--v54-platform-edge:#647e66;--v54-field-tint:transparent; background:linear-gradient(180deg,transparent 0 45%,var(--v54-field-tint) 100%),linear-gradient(180deg,#ffffff40 0%,#ffffff00 45%,#192a2920 46%,#182d292b 100%),var(--battle-bg);}
+body[data-theme="stadium"] .battle-area[data-v54-effects="on"],body[data-theme="champion"] .battle-area[data-v54-effects="on"]{--v54-platform:#c5d4e8;--v54-platform-edge:#7189ad;}
+body[data-theme="elite-four"] .battle-area[data-v54-effects="on"]{--v54-platform:#c5a4be;--v54-platform-edge:#72536e;}
+body[data-theme="kanto-pokedex"] .battle-area[data-v54-effects="on"]{--v54-platform:#d3d0a2;--v54-platform-edge:#88865c;}
+.battle-area[data-v54-effects="on"][data-v54-terrain="electric"]{--v54-field-tint:#f8db4760;--v54-platform:#dcca79;}
+.battle-area[data-v54-effects="on"][data-v54-terrain="grassy"]{--v54-field-tint:#64c76460;--v54-platform:#91d485;}
+.battle-area[data-v54-effects="on"][data-v54-terrain="misty"]{--v54-field-tint:#e5b1e55c;--v54-platform:#dcc2db;}
+.battle-area[data-v54-effects="on"][data-v54-terrain="psychic"]{--v54-field-tint:#bd88ed54;--v54-platform:#c3a0e0;}
+.battle-area[data-v54-effects="on"] .pokemon-img{background:radial-gradient(ellipse at 50% 86%,#203b493b 0 25%,transparent 26%),radial-gradient(ellipse 46% 13% at 50% 89%,var(--v54-platform) 0 75%,var(--v54-platform-edge) 76% 86%,transparent 87%);}
+.battle-area[data-v54-effects="on"] .pokemon-img.faint{background:none;}
+/* Weather is drawn behind commands and text; fixed number of CSS layers. */
+.battle-area[data-v54-effects="on"]::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.65;}
+.battle-area[data-v54-effects="on"][data-v54-weather="rain"]::before{background:repeating-linear-gradient(118deg,transparent 0 24px,#d8f4ff80 25px 27px,transparent 28px 44px);background-size:88px 88px;animation:v54-rain .65s linear infinite;}
+.battle-area[data-v54-effects="on"][data-v54-weather="sun"]::before{background:radial-gradient(ellipse at 80% 0%,#fff8b6 0%,#ffdc6270 25%,transparent 66%);}
+.battle-area[data-v54-effects="on"][data-v54-weather="sandstorm"]::before{background:radial-gradient(circle,#f5d39a 1.5px,transparent 2px) 0 0/29px 31px,linear-gradient(100deg,#b78b5060,transparent,#c7a16c60);animation:v54-sand 2s linear infinite;}
+.battle-area[data-v54-effects="on"][data-v54-weather="snow"]::before,.battle-area[data-v54-effects="on"][data-v54-weather="hail"]::before{background:radial-gradient(circle,#fff 1.8px,transparent 2.3px) 0 0/32px 39px,radial-gradient(circle,#f3fdff 2.4px,transparent 3px) 12px 18px/61px 53px;animation:v54-snow 2.6s linear infinite;}
+@keyframes v54-rain{to{background-position:-44px 88px;}}@keyframes v54-sand{to{background-position:116px 31px,0 0;}}@keyframes v54-snow{to{background-position:32px 78px,-49px 71px;}}
+.v54-fx{position:absolute;display:grid;place-items:center;width:clamp(42px,16vw,82px);aspect-ratio:1;translate:-50% -50%;color:var(--v54-color,#fff);pointer-events:none;opacity:0;animation:v54-burst 300ms ease-out both;}
+.v54-fx::before{content:'';position:absolute;inset:8%;border:3px solid currentColor;border-radius:50%;box-shadow:0 0 0 2px #ffffff66,0 0 13px currentColor;opacity:.65;}
+.v54-fx svg{width:78%;height:78%;overflow:visible;filter:drop-shadow(0 1px 1px #172b44a0);}
+.v54-fx[data-kind="hit"]{animation:v54-impact 300ms ease-out both;}
+.v54-fx[data-kind="heal"],.v54-fx[data-kind="up"]{animation:v54-rise 320ms ease-out both;}
+.v54-fx[data-kind="down"],.v54-fx[data-kind="faint"]{animation:v54-fall 320ms ease-out both;}
+.v54-fx[data-kind="entry"]{animation:v54-entry 310ms ease-out both;}
+.v54-fx[data-kind="mega"],.v54-fx[data-kind="zmove"],.v54-fx[data-kind="dynamax"],.v54-fx[data-kind="tera"]{width:clamp(54px,20vw,104px);animation:v54-burst 420ms ease-out both;}
+.v54-fx[data-kind="tera"]::before{border-radius:12%;transform:rotate(45deg);}
+@keyframes v54-burst{0%{opacity:0;transform:scale(.62)}25%{opacity:.95;transform:scale(.95)}100%{opacity:0;transform:scale(1.3)}}
+@keyframes v54-impact{0%{opacity:.88;transform:scale(.68) rotate(-8deg)}45%{opacity:.9;transform:scale(1.02)}100%{opacity:0;transform:scale(1.22) rotate(8deg)}}
+@keyframes v54-rise{0%{opacity:0;transform:translateY(9px) scale(.8)}30%{opacity:.95}100%{opacity:0;transform:translateY(-18px) scale(1.1)}}
+@keyframes v54-fall{0%{opacity:.8;transform:translateY(-8px) scale(.9)}100%{opacity:0;transform:translateY(15px) scale(.74)}}
+@keyframes v54-entry{0%{opacity:.9;transform:scale(1.25)}100%{opacity:0;transform:scale(.65)}}
+@keyframes v54-reduced{0%{opacity:.55}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.battle-area[data-v54-effects="on"]::before{animation:none!important}.v54-fx{animation:v54-reduced 150ms ease-out both!important;}}
+
 </style>
 </head>
 <body>
 <div id="game-container">
     <button id="btn-options" class="options-button" type="button" aria-haspopup="dialog" aria-controls="options-modal">⚙ 設定</button>
     <header class="title-block">
-        <div class="v52-title-kicker"><span>v52</span></div>
+        <div class="v52-title-kicker"><span>v55-2</span></div>
         <div class="game-logo" id="secret-mode-logo" tabindex="0" aria-label="POKÉMON">POKÉMON</div>
         <div class="game-subtitle">BATTLE FACTORY</div>
         <div id="secret-mode-indicator" class="secret-mode-indicator hidden" aria-live="polite">🌟 隠しモード：4種の切り札を各1回使用可能</div>
@@ -827,6 +848,7 @@ body[data-battle-indicator="gen5"] .battle-message-box {border-radius:0;border-l
         <div class="battle-layout">
             <div class="left-pane">
                 <div class="battle-area">
+                    <div id="v54-fx-layer" aria-hidden="true"></div>
                     <div id="field-status-bar"></div>
                     <div class="v45-side-label v45-enemy-label" aria-hidden="true">相手側</div>
                     <button id="btn-v45-double-details" type="button" aria-expanded="false">特性・持ち物を表示</button>
@@ -931,6 +953,10 @@ body[data-battle-indicator="gen5"] .battle-message-box {border-radius:0;border-l
             <label class="battle-message-option" for="battle-message-enabled"><input type="checkbox" id="battle-message-enabled" checked> バトルメッセージ</label>
             <div class="theme-help">詳しい内容はバトルログへ。</div>
         </div>
+        <div class="theme-config" id="v54-effects-options">
+            <label for="v54-effects-enabled" class="battle-message-option"><input type="checkbox" id="v54-effects-enabled"> バトル演出</label>
+            <div class="theme-help">背景・天候・技・切り札の演出。OFFで従来の表示。</div>
+        </div>
 </section><section role="tabpanel" id="v52-panel-audio" aria-labelledby="v52-tab-audio" class="v52-panel hidden">        <section class="bgm-option" aria-label="YouTube BGM設定">
             <div class="bgm-option-head">
                 <div class="bgm-option-title"><strong>🎵 動画BGM</strong><small>YouTube・ループ再生</small></div>
@@ -1015,7 +1041,6 @@ body[data-battle-indicator="gen5"] .battle-message-box {border-radius:0;border-l
 'use strict';
 
 const POKE_API = 'https://pokeapi.co/api/v2';
-const PRODUCT_VERSION = 'v9';
 const RULESET = Object.freeze({
     id: 'factory-compat-2026',
     label: '複数世代互換2026',
@@ -1068,7 +1093,6 @@ const TYPE_NAMES = {
     fighting: 'かくとう', poison: 'どく', ground: 'じめん', flying: 'ひこう', psychic: 'エスパー', bug: 'むし',
     rock: 'いわ', ghost: 'ゴースト', dragon: 'ドラゴン', dark: 'あく', steel: 'はがね', fairy: 'フェアリー'
 };
-const TYPE_SYSTEM_REVIEW_VERSION = '2026-07-type-integrity-r1';
 const TYPE_IDS = Object.freeze(Object.keys(TYPE_NAMES));
 const TYPE_ID_SET = new Set(TYPE_IDS);
 // PokeAPIを正本とするが、保存データ破損・古いキャッシュ・フォールバック時にも
@@ -1239,10 +1263,8 @@ const PINCH_HEAL_BERRY_DISLIKED_STAT = Object.freeze({
     'aguav-berry': 'special-defense',// にがい味
     'iapapa-berry': 'defense'        // すっぱい味
 });
-const BERRY_REVIEW_VERSION = '2026-07-18';
 // 相性候補を主軸にしつつ、一定確率で汎用候補も選ぶ。完全固定を避け、ファクトリーらしい揺らぎを残す。
 const ITEM_SYNERGY_SELECTION_RATE = 0.82;
-const ITEM_SELECTION_REVIEW_VERSION = '2026-07-19-synergy-r2';
 
 const RESIST_BERRIES = {
     fire: 'occa-berry', water: 'passho-berry', electric: 'wacan-berry', grass: 'rindo-berry', ice: 'yache-berry',
@@ -1321,7 +1343,6 @@ const ABILITY_NAMES = {
 
 // このエンジンで効果を持つ特性。
 const IMPLEMENTED_ABILITIES = new Set(Object.keys(ABILITY_NAMES));
-const ABILITY_REVIEW_VERSION = '2026-07-22-v18-single-battle-completeness';
 const SINGLE_BATTLE_NO_EFFECT_ABILITIES = new Set([
     'run-away','illuminate','pickup','honey-gather','ball-fetch','plus','minus','friend-guard','healer','telepathy','symbiosis',
     'battery','power-spot','steely-spirit','commander','costar','hospitality','receiver','power-of-alchemy','curious-medicine'
@@ -1572,9 +1593,6 @@ const USER_SLEEP_REQUIRED_MOVES = new Set(['snore', 'sleep-talk']);
 const TARGET_SLEEP_REQUIRED_MOVES = new Set(['dream-eater', 'nightmare']);
 const TARGET_POISON_REQUIRED_MOVES = new Set(['venom-drench']);
 const TARGET_STATUS_REQUIRED_MOVES = new Set(['purify']);
-const STATUS_CONDITIONAL_POWER_MOVES = new Set([
-    'facade', 'hex', 'infernal-parade', 'venoshock', 'barb-barrage', 'wake-up-slap', 'smelling-salts'
-]);
 const CONDITIONAL_MOVE_DESCRIPTIONS = Object.freeze({
     'dream-eater': '相手がねむり状態、または特性「ぜったいねむり」のときだけ成功する。与えたダメージの半分を回復する。',
     nightmare: '相手がねむり状態、または特性「ぜったいねむり」のときだけ成功する。眠っている間、毎ターン最大HPの4分の1のダメージを与える。',
@@ -1713,13 +1731,6 @@ function checkpointSanitize(value, ancestors = new WeakSet(), depth = 0) {
     ancestors.delete(value);
     return result;
 }
-function safeJsonClone(value, fallback = [], context = 'json-clone') {
-    try { return checkpointSanitize(value); }
-    catch (error) {
-        try { recordRuntimeDiagnostic(error, context); } catch (_) {}
-        return fallback;
-    }
-}
 
 const CURRENT_STREAK_STORAGE_KEY = 'battle-factory-current-streak-v1';
 const SESSION_CHECKPOINT_STORAGE_KEY = 'battle-factory-last-session-v1';
@@ -1818,7 +1829,7 @@ State.audit.typeChartErrors = runTypeSystemSelfCheck();
 
 const UI = {
     draft: document.getElementById('draft-screen'), battle: document.getElementById('battle-screen'), swap: document.getElementById('swap-screen'), end: document.getElementById('end-screen'),
-    log: document.getElementById('log-window'), loader: document.getElementById('loader'), audit: document.getElementById('api-audit'), options: document.getElementById('options-modal'),
+    log: document.getElementById('log-window'), loader: document.getElementById('loader'), options: document.getElementById('options-modal'),
     symbols: document.getElementById('factory-symbols'), symbolAward: document.getElementById('symbol-award-modal')
 };
 
@@ -1827,8 +1838,6 @@ let isAnimating = false;
 const AUTO_RECOVER_STORAGE_KEY = 'battle-factory-auto-recover-v1';
 const RUNTIME_DIAGNOSTIC_STORAGE_KEY = 'battle-factory-runtime-diagnostics-v1';
 const BATTLE_ACTION_WATCHDOG_MS = 30000;
-const POKEMON_SPRITE_POLICY = 'generation-v-style-form-identity-v34';
-const SHIELDS_DOWN_IMPLEMENTATION = 'battle-start-switch-entry-turn-end-form-stats-status-immunity-v2';
 // v36: オフラインでも表示できるシオンタウンのゆうれい風の自作代替スプライト。
 const POKEMON_IMAGE_PLACEHOLDER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 32 32" shape-rendering="crispEdges"><path fill="#302139" d="M12 3h8v2h4v3h3v5h3v9h-3v4h-4v3h-4v-4h-4v4h-5v-4H6v-3H3v-9h3V8h3V5h3z"/><path fill="#705387" d="M12 5h8v2h4v3h3v5h1v5h-4v4h-3v-3h-4v4h-3v-4h-4v3H7v-4H5v-5h2v-5h3V7h2z"/><path fill="#a585bc" d="M13 7h6v2h4v4h2v6h-4v3h-2v-3h-5v3h-3v-3H8v-6h2v-4h3z"/><path fill="#302139" d="M9 12h5v5h-4v-2H9z M18 12h5v3h-1v2h-4z M14 19h5v2h-1v2h-3v-2h-1z"/><path fill="#f2c8ff" d="M10 13h3v2h-3z M19 13h3v2h-3z"/></svg>')}`;
 const EMBEDDED_POKEMON_SPRITES = Object.freeze({"25":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAAKlBMVEUAAAAAAAApKSlBQUpiMQhzc4OcUgDFIBjelADmWkH2vSD25lL/9qT////Vai+KAAAAAXRSTlMAQObYZgAAAdlJREFUWMPtlsFqwkAQhjclhB6ztRRReqiHXnoSbz0piLX2JcwliD6A0JsgEuoDlNJTQKzsnkJpSDN9A3PpG3U2ST12J4dCKftjNML/MTObndkwZmRkZPTX5Vb0Wxe/DrQq5nRSHehWBK4PQKtFAWpiU9wctTodygI0SsCZQqfTJgK+P3ZmgAClfltsJ9k+Qf8bKQACQZZlgHptqwC+lhh+ZNleAVz5HRjrAEwGUi4Tr/wX61JaSMzm8wrygo9BD5wjENVKYI3hNDnZbRiqlHJfAHrAuVQmeH9eqooJwB3AABN5egyL+rVF3MrldDtJ5/OwDKADbkSuHJAVgJf7kE1FTmg2lCNKheoOCa7froU2OSo5owLSHeG33s+aJQCuTfKzJhQBsNjRlpEAJHZSrY4tKBNkHeNSqk3XZXUKYEFSApH18D1BfgYAmwZ7CKJhsOsRgHUB7CAMgj5lGM9AIfgJ6wtGA2Ko45UK7lPmUjPGmRThlQr3zCMAM/BxhXz1MLhPAKyiBwCkEH2PkJIlCn+apiKklGDlPQBCYoSQdKBMxUG0o6hx8O9oh53VEAHnqndIj42x/kotpjWYrGgB7Djp5c6R8GgR+Gn5G0cVXwl41bcUIyMjo/+qLw92FGczGN4XAAAAAElFTkSuQmCC","133":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAAHlBMVEUAAAAAAABSMSBzSkqkYkq9nHvVnErmxZT/5qz////1fjcxAAAAAXRSTlMAQObYZgAAAdZJREFUWMPt1T1v2zAQBmCZUndREjRbApuiW23S9lrFZ2VO4kJZlRDcjYJg/4E99xf3KPUD6MJTh058F2u4BzyS0jlJYmJiYv7O54X16dtCoBaD+tOyjqDOl4Hu3wGQANtWM8hgJAFRiAlkvSEC3k2/vf75EATNVKc0r/IFIDW8JQI21e3HoqF1lLAyXydpz1sqyO5exxwXaAXx/pTWptvzoiUukBpj+jc9cvALpOH3cG+mtMCxfOdyIniFBusHdw6CbF5Ab/H54OyFcEYzwB2njgLY93kJBDuHCba04lh97wHugAQaBB9r7YFFEOzprkTAPVAP52EgAIO7Lmo45OoE54dwT5nGFZoeDl8Bc3KnEGBGmb3RR+cqLyyEwJfKSKPhFziHwLvrc+XrD26YeoIQePlmBykl3pktp/pjELzcbnj8eGml8kAGwHC9Yayz7lFKFHIT+nysB1e85MdS+oQA+w2qGQTfpdYDNwwX6Hz9MfzFfcB6bEh4oNQmPATe4xFddv7WSnnsCJOGWTeUHQgPOGkyNfayBQ84T4jj/mmLGwi+FH8A8I3pcNPEegawLnAukYGAe1abUQhyR6JZ4dCg7tjPmfWq75f9UycNT2JiYmJi/l9+AMYgjhg81JkoAAAAAElFTkSuQmCC","774":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAIVBMVEX///8ICAgbHyFhJydubm55LxqRS0ibPCCysrK0eGvz8/NOqSC1AAAAAXRSTlMAQObYZgAAAXVJREFUeNrslzmChDAMBKe3TQvN/x+8lvHcZBaZKlJUxY19K4qiKIqiKIrih3a1/46rAzuu9d/vJC8MkHSzywqkmXkUrknQw98xieQVAbfQ+0AMUv10VwSiEB31KTFB90fAnhmidfL8M/CsONAfXKT6n4wMsKf4Of3WcREAj3MZY9rj4/LuJ/4C0KNGECl+i4bcTeEPoPlKLAfacaw2As6/BxwBs8VCazQnwG7yDp4BHAEXFr+fHJcF8tOAR2AF7DSGj6cBKQJLgML0vd8DUkPvjMASz8AozKfIOqFfDgScl+goMAqMAD0Q1wPzJnd0GPEe0HIATmDaXAqnInAkt4xAWIOpj4Gc/ozA0yr/ovs33JbBcH3qbeBSRuB5g78LToC4pRW+z8GJICMAD74bBNreUgJv3rcp/EmBbZO+ApKAvZMTUPAshH2TiNaSAjiMA6oTz7+Ud5N3KIzPwkiEOwk8eAW+7dkl1Ha1KIqiKIqiKP43IAAAW0UV+/+tRSUAAAAASUVORK5CYII=","1007":"data:image/png;base64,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","1008":"data:image/png;base64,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","10136":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAHlBMVEX///8QEBCjMES6HVTAHVbFHVfQK1TxnLPyYZHz8/P2sWMkAAAAAXRSTlMAQObYZgAAASNJREFUeNrtlVWCxDAMxcaFyLn/hdfp2+F+OovWYEkq91K8URRFURRFURTLbH+32QFsrr/36QHsFwcWws+yLNMCDngwqbEsLtSYqlfiSo6/OfiNzd3pwlL87oDvweFXINXv4H71K0CGXyzrunpw+Al8AGl+l9/3644BFSzDHrj8QvtmFJpl6IeL4K7HVcgILNofXcKB3CiQULAwfSaQX7HxlRKIAvIdBbpQYM8IXJDuJLDPCzjDnxjgOQAaalkBXP5AhcTr4FoAVZwjweHPC2iF0Q+BD+TPKagBehSIRkJAwNCL7RpokFYwWmtXvwKtjWpegKaEaIPwpxWsw7I0IcxyAx0wW272EJvlFYZKTnEdbYmBc9GIZZDlKYqiKIqiKIqi+ADXixPSAja0xAAAAABJRU5ErkJggg=="});
@@ -1997,7 +2006,6 @@ function v34CurrentIdentity(pk,apiData=null){
     if(pk.heldForm||pk.spriteCandidatesFormOnly)return v34Identity(slug,CRITICAL_SPRITE_DEX_IDS[slug]||null,pk.gender);
     return v34Identity(slug,CRITICAL_SPRITE_DEX_IDS[slug]||pk.id,pk.gender);
 }
-function resolveSpriteDexId(pk){return pk?v34CurrentIdentity(pk).id:null;}
 function repositorySpriteUrls(id) {
     const numericId = Number(id);
     if (!Number.isFinite(numericId) || numericId <= 0) return { front: [], back: [] };
@@ -2050,12 +2058,16 @@ function v34SpriteUrls(identity){
     return {front:side('front'),back:side('back'),femaleFront:uniqueSpriteUrls([...fRepo.front,...fShow.front]),femaleBack:uniqueSpriteUrls([...fRepo.back,...fShow.back])};
 }
 function spriteCandidatesFromApi(apiData){return v34SpriteUrls(v34Identity(apiData?.name,apiData?.id,null));}
+const V53_SPRITE_CANDIDATES=new WeakMap();
 function ensurePokemonSpriteCandidates(pk,apiData=null){
     if(!pk)return {front:[],back:[]};
     const ident=v34CurrentIdentity(pk,apiData);
     if(!pk.spriteVisualOverride)pk.spriteIdentity=ident;
-    // 候補は現在の姿から毎回構築。旧配列や元の個体IDは混ぜない。
-    const urls=v34SpriteUrls(ident);
+    // 現在の姿が同一の場合のみ再利用。旧セーブやフォルム復元で配列が差し替われば再構築する。
+    const key=JSON.stringify([ident.slug,ident.id,ident.gender,ident.visualSlug]);
+    const cached=V53_SPRITE_CANDIDATES.get(pk);
+    const urls=cached?.key===key&&pk.spriteFrontCandidates===cached.urls.front&&pk.spriteBackCandidates===cached.urls.back?cached.urls:v34SpriteUrls(ident);
+    V53_SPRITE_CANDIDATES.set(pk,{key,urls});
     pk.spriteFrontCandidates=urls.front;pk.spriteBackCandidates=urls.back;
     pk.spriteF=urls.front[0]||POKEMON_IMAGE_PLACEHOLDER;pk.spriteB=urls.back[0]||'';
     return urls;
@@ -2065,6 +2077,9 @@ function assignPokemonImage(image,pokemon,{preferBack=false}={}){
     if(!image)return;
     const candidates=ensurePokemonSpriteCandidates(pokemon);
     const identity=pokemon?v34CurrentIdentity(pokemon):v34Identity('unknown');
+    const key=JSON.stringify([identity.slug,identity.id,identity.gender,identity.visualSlug,!!pokemon?.isGigantamax,preferBack]);
+    const old=V34_IMAGE_REQUESTS.get(image);
+    if(old?.key===key&&(old.state==='loading'||old.state==='loaded'||(old.state==='failed'&&Date.now()<old.retryAt))){old.pokemon=pokemon;return;}
     // キョダイマックスは専用形態。普通のダイマックスは元の姿を拡大。
     let display=candidates;
     if(pokemon?.isGigantamax){const slug=v36CanonicalAuditSlug(identity.slug+'-gmax');display=v34SpriteUrls(v34Identity(slug,v36CatalogId(slug),null));}
@@ -2074,9 +2089,6 @@ function assignPokemonImage(image,pokemon,{preferBack=false}={}){
     const distinctFemale=identity.gender==='female'&&['frillish','jellicent','pyroar','unfezant','hippopotas','hippowdon'].includes(identity.slug);
     const genericCandidates=distinctFemale&&!pokemon?.isGigantamax?[]:[...back.map(url=>({url,mirror:false})),...display.front.map(url=>({url,mirror:preferBack}))];
     const urls=[...new Map([...femaleCandidates,...genericCandidates].map(x=>[x.url,x])).values()];
-    const key=JSON.stringify([identity.slug,identity.id,identity.gender,identity.visualSlug,!!pokemon?.isGigantamax,preferBack]);
-    const old=V34_IMAGE_REQUESTS.get(image);
-    if(old?.key===key&&(old.state==='loading'||old.state==='loaded'||(old.state==='failed'&&Date.now()<old.retryAt))){old.pokemon=pokemon;return;}
     if(old?.timer)clearTimeout(old.timer);
     const request={key,pokemon,state:'loading',retryAt:0,timer:null,attempt:old?.key===key?old.attempt+1:0};V34_IMAGE_REQUESTS.set(image,request);
     image.dataset.spriteKey=key;
@@ -2110,24 +2122,6 @@ function assignPokemonImage(image,pokemon,{preferBack=false}={}){
     image.dataset.spriteState='loading';next();
 }
 
-function waitForDisplayedPokemonImage(image, timeoutMs = 2200) {
-    return new Promise(resolve => {
-        if (!image) { resolve(false); return; }
-        let settled = false;
-        let timer = null;
-        const finish = loaded => {
-            if (settled) return;
-            settled = true;
-            image.removeEventListener('load', onLoad);
-            if (timer) clearTimeout(timer);
-            resolve(Boolean(loaded));
-        };
-        const onLoad = () => finish(image.naturalWidth > 0 && image.naturalHeight > 0);
-        image.addEventListener('load', onLoad);
-        timer = setTimeout(() => finish(image.complete && image.naturalWidth > 0), timeoutMs);
-        if (image.complete && image.naturalWidth > 0) queueMicrotask(() => finish(true));
-    });
-}
 
 
 function escapeHTML(value) {
@@ -2287,9 +2281,6 @@ function canRemoveHeldItem(pk, item = pk?.item) { return Boolean(item) && !isZCr
 function parseIdFromUrl(url) {
     const match = String(url).match(/\/(\d+)\/?$/);
     return match ? Number(match[1]) : null;
-}
-function getThemeLabel(themeKey) {
-    return THEMES[themeKey]?.label || THEMES.emerald.label;
 }
 function getSelectedThemeKey() {
     const saved = safeStorageGet(THEME_STORAGE_KEY, 'emerald');
@@ -2549,7 +2540,6 @@ async function cacheAbilityLocalization(abilityRef) {
 function hasAbility(pk, slug) { return pk?.ability === slug; }
 const MOLD_BREAKER_UNIGNORABLE_ABILITIES = new Set(['full-metal-body', 'prism-armor', 'shadow-shield', 'shields-down', 'zero-to-hero', 'schooling', 'power-construct', 'hunger-switch', 'tera-shift']);
 const ABILITY_CANNOT_BE_REPLACED = new Set(['as-one-glastrier', 'as-one-spectrier', 'battle-bond', 'comatose', 'multitype', 'rks-system', 'commander', 'stance-change', 'ice-face', 'disguise', 'shields-down', 'zero-to-hero', 'schooling', 'power-construct', 'gulp-missile', 'hunger-switch', 'zen-mode', 'tera-shift', 'tera-shell', 'teraform-zero']);
-const BATTLE_FORM_ABILITY_SLUGS = new Set(['forecast','flower-gift','zen-mode','schooling','power-construct','gulp-missile','hunger-switch','stance-change','ice-face','disguise','shields-down','zero-to-hero','tera-shift']);
 function ignoresAbilities(attacker, defender = null) {
     if (!attacker?.v20IgnoreDefenderAbilities && !['mold-breaker', 'teravolt', 'turboblaze'].includes(attacker?.ability)) return false;
     if (defender && hasItem(defender, 'ability-shield')) return false;
@@ -2645,6 +2635,7 @@ function showLoader(show, text = 'ポケモンデータと同期中...') {
     UI.loader?.classList.toggle('hidden', !show);
 }
 function switchScreen(id) {
+    v54ResetEffects();
     document.getElementById('v50-detail-dialog')?.close();
     v49ClearTargets();
     clearBattleMessages();
@@ -3122,7 +3113,6 @@ async function loadCatalogs() {
         if (State.audit.detailedComplete) {
             State.audit.unsupportedHeldItems = State.catalog.activeHeldItems.filter(item => !ITEM_DEFS[item.name]).map(item => item.name);
         }
-        renderAudit();
         if(State.catalog.pokemon.length)return;
     }
 
@@ -3181,11 +3171,8 @@ async function loadCatalogs() {
         megaResources: State.catalog.megaResources,
         fallback: State.catalog.fallback
     });
-    renderAudit();
 }
 
-async function runDetailedAudit() { return false; }
-function renderAudit() {}
 
 function runCoreRegressionSelfCheck() {
     const errors = [];
@@ -3201,24 +3188,104 @@ function runCoreRegressionSelfCheck() {
     return errors;
 }
 
-function createBattleStats(baseStats) {
-    const statKeys = ['hp', 'attack', 'defense', 'special-attack', 'special-defense', 'speed'];
-    const ivs = Object.fromEntries(statKeys.map(key => [key, Math.floor(Math.random() * 32)]));
-    const evs = Object.fromEntries(statKeys.map(key => [key, 0]));
-    const evTargets = shuffle(statKeys);
-    evs[evTargets[0]] = 252;
-    evs[evTargets[1]] = 252;
-    evs[evTargets[2]] = 4;
-    const [natureName, upStat, downStat] = NATURES[Math.floor(Math.random() * NATURES.length)];
-    const natureMod = stat => stat === upStat ? 1.1 : stat === downStat ? 0.9 : 1;
-    const stats = {};
-    stats.hp = Math.floor(((2 * baseStats.hp + ivs.hp + Math.floor(evs.hp / 4)) * 50) / 100) + 60;
-    stats.maxHp = stats.hp;
-    for (const stat of statKeys.slice(1)) {
-        const raw = Math.floor(((2 * baseStats[stat] + ivs[stat] + Math.floor(evs[stat] / 4)) * 50) / 100) + 5;
-        stats[stat] = Math.floor(raw * natureMod(stat));
+// v55: Rental-only training. The weights select plausible roles, not fixed species sets.
+const V55_STAT_KEYS=Object.freeze(['hp','attack','defense','special-attack','special-defense','speed']);
+const V55_SPEED_ABILITIES=new Set(['chlorophyll','swift-swim','sand-rush','slush-rush','surge-surfer','unburden','quick-feet','speed-boost']);
+const V55_PHYSICAL_ABILITIES=new Set(['huge-power','pure-power','hustle','guts','toxic-boost','gorilla-tactics','moxie','defiant','anger-point','orichalcum-pulse','intrepid-sword']);
+const V55_SPECIAL_ABILITIES=new Set(['flare-boost','solar-power','competitive','soul-heart','hadron-engine','download','grim-neigh']);
+const V55_BULK_ABILITIES=new Set(['regenerator','poison-heal','magic-guard','unaware','multiscale','shadow-shield','solid-rock','filter','prism-armor','stamina','fur-coat','ice-scales','water-absorb','volt-absorb','dry-skin','well-baked-body','earth-eater','natural-cure','good-as-gold','tera-shell','dauntless-shield']);
+function v55TrainingBase(pk){
+    const b={...pk.baseStats};
+    const forms=[[pk.stanceProfile?.blade,.72],[pk.palafinProfile?.hero,.65],[pk.shieldsDownProfile?.core,.48],[pk.schoolingProfile?.school,.85],[pk.zenModeProfile?.zen,.35],[pk.teraShiftProfile?.terastal,.8],[pk.powerConstructProfile?.complete,.35],[pk.megaProfile,.55]];
+    const entry=HELD_FORM_ITEMS[pk.item];if(entry?.species===pk.speciesKey&&ENTRY_FORM_ITEMS.has(pk.item))forms.push([{baseStats:entry.stats},.85]);
+    for(const [form,factor] of forms)if(form?.baseStats)for(const k of V55_STAT_KEYS)if(Number.isFinite(form.baseStats[k]))b[k]=b[k]*(1-factor)+form.baseStats[k]*factor;
+    return b;
+}
+function v55TrainingWeights(base,ctx={}){
+    const moves=ctx.moves||[], names=new Set(moves.map(m=>m.origName)), types=ctx.types||[], ability=ctx.ability, item=ctx.item;
+    const b=Object.fromEntries(V55_STAT_KEYS.map(k=>[k,Math.max(1,Number(base[k])||1)]));
+    const use={attack:0,'special-attack':0,defense:0};let support=0,attackMoves=0,priority=0,recovery=0,finalGambit=false;
+    for(const m of moves){const n=m.origName;
+        if(n==='final-gambit'){finalGambit=true;support+=.65;continue;}
+        if(OHKO_MOVES.has(n)||FIXED_DAMAGE_MOVES.has(n)||n==='foul-play'){support+=.8;continue;}
+        if(m.category!=='physical'&&m.category!=='special'){support++;if(m.healing>0||MOVESET_RECOVERY_NAMES.has(n))recovery++;continue;}
+        if(!isDamagingMove(m)) {support++;continue;}
+        const k=n==='body-press'?'defense':m.category==='physical'?'attack':'special-attack';
+        const flagAbility={'tough-claws':'contact','iron-fist':'punch','strong-jaw':'bite','mega-launcher':'pulse','sharpness':'slicing','punk-rock':'sound'}[ability];
+        const typeAbility={'rocky-payload':'rock','dragons-maw':'dragon','transistor':'electric','water-bubble':'water','steelworker':'steel','drizzle':'water','drought':'fire'}[ability];
+        const synergy=(flagAbility&&moveHasFlag(m,flagAbility)||typeAbility===m.type||ability==='technician'&&m.power>0&&m.power<=60||ability==='skill-link'&&m.maxHits>m.minHits||ability==='adaptability'&&types.includes(m.type))?1.35:1;
+        const value=(.55+Math.min(130,Math.max(35,Number(m.power)||70))/100)*(types.includes(m.type)?1.18:1)*(m.accuracy&&m.accuracy<75?.87:1)*synergy;
+        use[k]+=value;attackMoves++;if(m.priority>0)priority++;
+        // テラバーストは通常特殊。物理を主軸にできる個体ではテラ時の物理化も評価する。
+        if(n==='tera-blast'&&b.attack>=b['special-attack']*1.25)use.attack+=value*.6;
+        if(m.drain>0)recovery+=.5;
     }
-    return { stats, ivs, evs, nature: natureName, natureUp: upStat, natureDown: downStat };
+    const lowSpeed=names.has('trick-room')||names.has('gyro-ball');
+    const speedOnlyPriority=attackMoves>0&&priority===attackMoves;
+    const bulky=1+Math.min(.65,(support*.13+recovery*.13));
+    const avgDef=(b.defense+b['special-defense'])/2;
+    let weights={hp:(1.8+avgDef/(b.hp+60))*bulky,attack:0,defense:(1.25+(b.hp+60)/(b.defense+40)*.85)*bulky,'special-attack':0,'special-defense':(1.25+(b.hp+60)/(b['special-defense']+40)*.85)*bulky,speed:lowSpeed?0:(.35+b.speed/45)*(speedOnlyPriority?.4:1)*(b.speed<=30?.3:b.speed<=50?.65:1)};
+    // 配分することで実際に使用する攻撃能力が伸びる場合のみ、攻撃・特攻を候補にする。
+    for(const k of ['attack','special-attack'])if(use[k]>0)weights[k]=(1.2+use[k]*2.1)*(0.65+b[k]/145);
+    if(use.defense>0)weights.defense+=(2.4+use.defense*2.4)*(.7+b.defense/135);
+    if(finalGambit)weights.hp+=9;
+    if(names.has('electro-ball')&&!lowSpeed)weights.speed+=4;
+    if(names.has('tailwind')||names.has('agility')||names.has('rock-polish')||names.has('shift-gear')||names.has('dragon-dance')||names.has('quiver-dance'))if(!lowSpeed)weights.speed*=1.22;
+    for(const m of moves)if(m.category==='status'&&(m.statChangeTarget==='self'||m.statChangeTarget==='user'||m.target==='user'))for(const c of m.statChanges||[]){const k=c.stat?.name;if(c.change>0&&weights[k]>0)weights[k]*=1+Math.min(.32,c.change*.12);}
+    if(use.attack>0&&V55_PHYSICAL_ABILITIES.has(ability))weights.attack*=1.5;
+    if(use['special-attack']>0&&V55_SPECIAL_ABILITIES.has(ability))weights['special-attack']*=1.5;
+    if(V55_SPEED_ABILITIES.has(ability)&&!lowSpeed)weights.speed*=1.5;
+    if(V55_BULK_ABILITIES.has(ability))for(const k of ['hp','defense','special-defense'])weights[k]*=1.28;
+    if(ability==='fur-coat'||ability==='stamina')weights.defense*=use.defense>0?1.35:1.12;
+    if(ability==='ice-scales')weights['special-defense']*=1.18;
+    if(ability==='prankster'&&support>=2&&!lowSpeed)weights.speed*=.65;
+    if(ability==='imposter'&&ctx.speciesKey==='ditto'){weights.hp*=5;weights.speed*=.25;}
+    if(item==='choice-band'&&use.attack>0)weights.attack*=1.38;
+    if(item==='choice-specs'&&use['special-attack']>0)weights['special-attack']*=1.38;
+    if(item==='choice-scarf'&&!lowSpeed)weights.speed*=1.45;
+    if(item==='eviolite'||item==='leftovers'||item==='black-sludge'||item==='rocky-helmet')for(const k of ['hp','defense','special-defense'])weights[k]*=1.18;
+    if(item==='assault-vest')weights['special-defense']*=1.28;
+    if(item==='light-ball'&&ctx.speciesKey==='pikachu')for(const k of ['attack','special-attack'])weights[k]*=1.22;
+    if(item==='thick-club'&&use.attack>0)weights.attack*=1.28;
+    if(item==='deep-sea-tooth'&&use['special-attack']>0)weights['special-attack']*=1.28;
+    if(item==='deep-sea-scale')weights['special-defense']*=1.28;
+    if(item==='iron-ball'||item==='room-service')weights.speed*=.35;
+    // 技を持たない変身型や攻撃能力に依存しない技は耐久中心にする。
+    const attackKeys=['attack','special-attack','defense'].filter(k=>use[k]>0).sort((a,b)=>weights[b]-weights[a]);
+    let anchor=attackKeys.length&&attackMoves>=2?attackKeys[0]:attackKeys.length&&attackMoves===1&&(support<=2||use[attackKeys[0]]>=1.5&&b[attackKeys[0]]>=90)?attackKeys[0]:null;
+    if(use.defense>0&&attackKeys.length===1)anchor='defense';
+    if(finalGambit&&attackMoves===0)anchor='hp';
+    if(ability==='imposter'&&ctx.speciesKey==='ditto')anchor='hp';
+    return {weights,use,anchor,lowSpeed};
+}
+function v55AllocateTraining(base,ctx={}){
+    const {weights,anchor}=v55TrainingWeights(base,ctx);
+    const eligible=V55_STAT_KEYS.filter(k=>weights[k]>0);
+    // 25%は252/252/4。残りは3～6能力に分散。ただし意味のある能力数を超えない。
+    const roll=Math.random();let shape=roll<.25?[63,63,1]:roll<.45?[63,45,19]:roll<.65?[50,45,32]:roll<.90?[44,36,29,18]:eligible.length>=6&&Math.random()<.45?[32,27,23,19,15,11]:[39,31,25,19,13];
+    if(shape.length>eligible.length)shape=eligible.length===3?[50,45,32]:[44,36,29,18];
+    const pool=eligible.slice(),order=[];if(anchor&&pool.includes(anchor)){order.push(anchor);pool.splice(pool.indexOf(anchor),1);}
+    while(order.length<shape.length){const pick=weightedPick(pool.map(k=>({value:k,weight:weights[k]**1.45})));order.push(pick);pool.splice(pool.indexOf(pick),1);}
+    // 非極振りでは配分値自体も変動。1単位=努力値4、合計127単位を保つ。
+    if(roll>=.25)for(let i=0;i<9;i++){const a=Math.floor(Math.random()*shape.length),b=Math.floor(Math.random()*shape.length),n=1+Math.floor(Math.random()*3);if(a!==b&&shape[a]-n>=4&&shape[b]+n<=63){shape[a]-=n;shape[b]+=n;}}
+    shape.sort((a,b)=>b-a);const evs=Object.fromEntries(V55_STAT_KEYS.map(k=>[k,0]));order.forEach((k,i)=>evs[k]=shape[i]*4);
+    // v55-2: 最初に抽選した性格は技選択後も、道具確定後も変更しない。
+    return {evs,...v552Nature(ctx)};
+}
+function v552Nature(ctx={}){
+    const row=NATURES.find(n=>n[0]===ctx.nature)||NATURES[Math.floor(Math.random()*NATURES.length)];
+    const [nature,natureUp,natureDown]=row;return {nature,natureUp,natureDown};
+}
+function v55ComputeStats(base,ivs,training){
+    const {evs,natureUp,natureDown}=training;const stats={};stats.hp=Math.floor((2*base.hp+ivs.hp+Math.floor(evs.hp/4))/2)+60;stats.maxHp=stats.hp;
+    for(const k of V55_STAT_KEYS.slice(1)){const raw=Math.floor((2*base[k]+ivs[k]+Math.floor(evs[k]/4))/2)+5;stats[k]=Math.floor(raw*(k===natureUp?1.1:k===natureDown?.9:1));}return stats;
+}
+function createBattleStats(baseStats,context={}){
+    const ivs=Object.fromEntries(V55_STAT_KEYS.map(k=>[k,Math.floor(Math.random()*32)]));const training=v55AllocateTraining(baseStats,context);return {ivs,...training,stats:v55ComputeStats(baseStats,ivs,training)};
+}
+function v55FinalizeRentalTraining(pk){
+    // 道具・フォームが確定した新規個体だけに適用する。セーブ復元や次戦では呼ばない。
+    const base=v55TrainingBase(pk),training=v55AllocateTraining(base,pk);Object.assign(pk,training);pk.stats=v55ComputeStats(pk.baseStats,pk.ivs,training);
 }
 
 function calculateStatsFromBase(baseStats, pokemon) {
@@ -4098,6 +4165,7 @@ async function applyMegaEvolution(pk, isPlayer) {
         logMsg(`ℹ️ ${escapeHTML(note)}`);
     }
     activateEntryAbility(pk, isPlayer, true);
+    v54Emit(pk,'mega');
     return true;
 }
 function revertMegaEvolution(pk) {
@@ -4184,13 +4252,6 @@ function latestJapaneseMoveTextRecord(apiMove, preferredVersionGroup = null) {
         versionGroup: selected?.version_group?.name || null,
         language: selected?.language?.name || null
     };
-}
-function latestJapaneseMoveText(apiMove, preferredVersionGroup = null) {
-    return latestJapaneseMoveTextRecord(apiMove, preferredVersionGroup).text;
-}
-function moveDescriptionSourceLabel(move) {
-    if (move?.descriptionSource === 'game-text') return `作品内説明${move.descriptionVersionGroup ? `・${move.descriptionVersionGroup}` : ''}`;
-    return '本作生成説明';
 }
 function synthesizeMoveDescription(move) {
     if (CONDITIONAL_MOVE_DESCRIPTIONS[move.origName]) return CONDITIONAL_MOVE_DESCRIPTIONS[move.origName];
@@ -4412,6 +4473,52 @@ function hasRedundantRole(move, selected) {
     if (move.origName === 'rest' && selectedHasMove(selected, 'rest')) return true;
     return false;
 }
+// v55-2: 性格を先に均等抽選し、技の抽選を誘導する。覚えられる技の範囲・勝ち筋・依存関係は従来どおり。
+const V552_LOW_SPEED_MOVES=new Set(['trick-room','gyro-ball']);
+const V552_FAST_MOVES=new Set(['electro-ball','tailwind','agility','rock-polish','shift-gear','dragon-dance','quiver-dance']);
+const V552_NEUTRAL_DAMAGE=new Set(['foul-play','endeavor','final-gambit']);
+function v552DamageStat(move){
+    if(!isDamagingMove(move)||OHKO_MOVES.has(move.origName)||FIXED_DAMAGE_MOVES.has(move.origName)||V552_NEUTRAL_DAMAGE.has(move.origName))return null;
+    if(move.origName==='body-press')return 'defense';
+    return move.category==='physical'?'attack':move.category==='special'?'special-attack':null;
+}
+function v552MoveAffinity(move,context={},selected=[]){
+    const {natureUp:up,natureDown:down,baseStats:b={},ability,types=[]}=context;
+    const n=move.origName,k=v552DamageStat(move);let factor=1;
+    if(k){
+        // 種族値の極端な偏りは性格より優先できるよう、重みは連続値にする。
+        const stat=Number(b[k])||80;
+        const peak=Math.max(Number(b.attack)||80,Number(b['special-attack'])||80,k==='defense'?stat:0);
+        factor*=Math.max(.08,Math.min(1.6,(stat/peak)**2.4));
+        if(k===up)factor*=2.6;
+        if(k===down)factor*=.30;
+        if(k==='attack'&&V55_PHYSICAL_ABILITIES.has(ability))factor*=1.65;
+        if(k==='special-attack'&&V55_SPECIAL_ABILITIES.has(ability))factor*=1.65;
+        if(types.includes(move.type))factor*=1.35;
+        if(move.power>0)factor*=.75+.55*Math.min(120,move.power)/120;
+        if(move.accuracy>0&&move.accuracy<75)factor*=.8;
+        const flag={'tough-claws':'contact','iron-fist':'punch','strong-jaw':'bite','mega-launcher':'pulse','sharpness':'slicing','punk-rock':'sound'}[ability];
+        const type={'rocky-payload':'rock','dragons-maw':'dragon','transistor':'electric','water-bubble':'water','steelworker':'steel','drizzle':'water','drought':'fire'}[ability];
+        if(flag&&moveHasFlag(move,flag)||type===move.type||ability==='technician'&&move.power>0&&move.power<=60||ability==='skill-link'&&move.maxHits>move.minHits||ability==='adaptability'&&types.includes(move.type))factor*=1.5;
+    }
+    if(move.category==='status'){
+        const role=moveSetRole(move);
+        if((up==='defense'||up==='special-defense')&&['recovery','guard','control','hazard'].includes(role))factor*=1.5;
+        if(ability==='prankster')factor*=1.25;
+        if(V55_BULK_ABILITIES.has(ability)&&['recovery','guard','control'].includes(role))factor*=1.25;
+        const positive=(move.statChanges||[]).filter(c=>c.change>0&&['user','self'].includes(move.statChangeTarget||move.target)).map(c=>c.stat?.name);
+        if(up&&positive.includes(up))factor*=1.65;
+        if(down&&positive.includes(down)&&!positive.includes(up))factor*=.65;
+        const attacks=selected.map(v552DamageStat).filter(Boolean);
+        if(positive.some(k=>attacks.includes(k)))factor*=1.45;
+    }
+    if(k&&selected.some(m=>(m.statChanges||[]).some(c=>c.change>0&&c.stat?.name===k&&['user','self'].includes(m.statChangeTarget||m.target))))factor*=1.45;
+    if(V552_LOW_SPEED_MOVES.has(n))factor*=up==='speed'?.28:down==='speed'?2.4:(Number(b.speed)||80)<=50?1.6:1;
+    if(V552_FAST_MOVES.has(n))factor*=up==='speed'?1.6:down==='speed'?.5:1;
+    if(isDamagingMove(move)&&move.priority>0&&down==='speed')factor*=1.45;
+    if(n==='body-press'&&Number(b.defense)>=100)factor*=1.3;
+    return Math.max(.04,Math.min(12,factor));
+}
 function moveSelectionWeight(move, context, selected) {
     // 戦術スタイルで緩く誘導。タイプ一致や能力値を硬い条件にしないため、珍しい組合せも残る。
     let weight = 1 + Math.random() * 1.4;
@@ -4431,7 +4538,7 @@ function moveSelectionWeight(move, context, selected) {
     if (move.origName === 'rest') weight *= 0.60;
     if (selectedHasMove(selected, 'baton-pass') && BATON_PASS_SUPPORT_MOVES.has(move.origName)) weight *= 3.2;
     if (move.origName === 'baton-pass' && selected.some(current => BATON_PASS_SUPPORT_MOVES.has(current.origName))) weight *= 2.0;
-    return Math.max(0.04, weight);
+    return Math.max(0.04, weight*v552MoveAffinity(move,context,selected));
 }
 function chooseMoveFromPool(pool, context, selected) {
     return weightedPick(pool.map(move => ({ value: move, weight: moveSelectionWeight(move, context, selected) })));
@@ -4910,7 +5017,7 @@ function activateDynamax(pk,isPlayer) {
     logMsg(pk.isGigantamax
         ? `🟣 <b>${escapeHTML(pk.name)}</b> がキョダイマックス！ 専用技が解禁された！`
         : `🔴 <b>${escapeHTML(pk.name)}</b> がダイマックス！ 体力が倍になり、3ターンの勝負が始まった！`);
-    updateBattleUI(); return true;
+    updateBattleUI(); v54Emit(pk,'dynamax'); return true;
 }
 function endDynamax(pk,reason='時間切れ',announce=true) {
     if(!pk?.isDynamaxed)return false;
@@ -5316,7 +5423,6 @@ function revertEntryForm(pokemon) {
     return true;
 }
 // 旧名を残し、既存セーブや周辺処理との互換性を維持する。
-function revertPrimalForm(pokemon) { return revertEntryForm(pokemon); }
 async function ensureBattleEntryForm(pokemon) {
     if (!pokemon) return false;
     const requiredItem = ENTRY_FORM_REQUIREMENTS[pokemon.speciesKey];
@@ -5344,10 +5450,11 @@ async function buildPokemon(apiData) {
     // 通常特性・ゆめとくせいを区別せず、利用可能な各特性スロットを等確率で抽選する。
     const chosenAbilityRecord = shuffle(rawAbilityEntries)[0] || null;
     const baseAbilityEntry = chosenAbilityRecord?.ability || null;
+    const rentalNature=v552Nature();
     rawAbilityEntries.filter(entry => !isAbilityOperational(entry.ability.name)).forEach(entry => State.audit.unsupportedAbilities.add(entry.ability.name));
     const [species, moves] = await Promise.all([
         fetchAPI(apiData.species.url, State.cache.species, 1, 10000),
-        selectOperationalMoves(apiData.moves, { types: resolvedTypes, baseStats }),
+        selectOperationalMoves(apiData.moves, { types: resolvedTypes, baseStats, ability:baseAbilityEntry?.name, ...rentalNature }),
         cacheAbilityLocalization(baseAbilityEntry)
     ]);
     // フォルム名が本当に必要な個体だけ追加取得する。通常個体では1リクエスト削減。
@@ -5355,7 +5462,7 @@ async function buildPokemon(apiData) {
     if (species && apiData.name !== species.name && apiData.forms?.[0]?.url) {
         form = await fetchAPI(apiData.forms[0].url, State.cache.forms, 0, 7000);
     }
-    const generated = createBattleStats(baseStats);
+    const generated = createBattleStats(baseStats,{moves,types:resolvedTypes,ability:baseAbilityEntry?.name,speciesKey:species?.name||apiData.species?.name||apiData.name,...rentalNature});
     const spriteCandidates = spriteCandidatesFromApi(apiData);
     const baseName = pokemonDisplayName(apiData, species, form);
     const baseAbility = baseAbilityEntry?.name || null;
@@ -5428,6 +5535,7 @@ async function buildPokemon(apiData) {
     pokemon.origAbility = pokemon.ability;
     pokemon.battleBaseTypes = normalizeTypeList(pokemon.types, resolvedTypes, pokemon.apiName);
     ensurePokemonTypeIntegrity(pokemon, 'build-final');
+    v55FinalizeRentalTraining(pokemon);
     if (moves.some(move => move.origName === 'fling') && pokemon.item && canRemoveHeldItem(pokemon)) await loadItemLocalization(pokemon.item);
     // 日本語名はITEM_DEFSに保持済みのため、それ以外の道具API個別取得は不要。
     ensurePokemonSpriteCandidates(pokemon, apiData);
@@ -5517,63 +5625,6 @@ function resetPokemonForNewBattle(pk,options={}) {
     pk.moves.forEach(move => { move.pp = move.maxPp; });
 }
 
-async function startDraftPhase() {
-    try {
-        showLoader(true, 'ポケモンデータを高速確認中...');
-        await loadCatalogs();
-        State.draftPool = await getRandomPokemonData(6);
-        const pool = document.getElementById('draft-pool');
-        pool.innerHTML = '';
-        let selected = [];
-        const draftCards = new Map();
-        const refreshDraftOrder = () => {
-            draftCards.forEach((card, index) => {
-                const order = selected.indexOf(index);
-                const badge = card.querySelector('.draft-order-badge');
-                const isSelected = order >= 0;
-                card.classList.toggle('selected', isSelected);
-                card.setAttribute('aria-label', isSelected ? `${order + 1}番目に選択` : '未選択');
-                if (badge) {
-                    badge.textContent = isSelected ? String(order + 1) : '';
-                    badge.classList.toggle('hidden', !isSelected);
-                }
-            });
-            const button = document.getElementById('btn-start-battle');
-            if (button) {
-                button.disabled = selected.length !== 3;
-                button.textContent = selected.length === 3 ? 'この順番でバトル開始（1が先発）' : 'この3匹でバトル開始';
-            }
-        };
-        State.draftPool.forEach((pokemon, index) => {
-            const card = createCardDOM(pokemon, () => {
-                if (selected.includes(index)) {
-                    selected = selected.filter(value => value !== index);
-                } else if (selected.length < 3) {
-                    selected.push(index);
-                }
-                refreshDraftOrder();
-            });
-            draftCards.set(index, card);
-            pool.appendChild(card);
-        });
-        refreshDraftOrder();
-        const startButton = document.getElementById('btn-start-battle');
-        startButton.disabled = true;
-        startButton.onclick = async () => {
-            await runExclusiveAction(async () => {
-                clearSessionCheckpoint({ clearStreak: true });
-                document.getElementById('streak').textContent = '0';
-                State.playerTeam = selected.map(index => State.draftPool[index]);
-                State.enemyTeam = await getRandomPokemonData(requiredBattleTeamSize());
-                await startBattlePhase();
-            }, 'draft-start');
-        };
-        switchScreen('draft-screen');
-    } catch (error) {
-        showLoader(false);
-        console.error(error); alert('初期化に失敗しました。通信状態を確認して再読み込みしてください。');
-    }
-}
 
 function statusClass(status) { return status === 'none' ? 'none' : status; }
 function renderStatusIndicator(pokemon) {
@@ -5609,7 +5660,9 @@ function renderFieldStatus() {
     if (State.field.weather.turns) entries.push(`天候:${WEATHER_NAMES[State.field.weather.name] || '名称未取得'}（残り${State.field.weather.turns}ターン）`);
     if (State.field.terrain.turns) entries.push(`${TERRAIN_NAMES[State.field.terrain.name] || 'フィールド名未取得'}（残り${State.field.terrain.turns}ターン）`);
     if (State.field.trickRoom) entries.push(`トリックルーム（残り${State.field.trickRoom}ターン）`);
-    bar.innerHTML = entries.map(entry => `<div class="field-item">${escapeHTML(entry)}</div>`).join('');
+    const markup = entries.map(entry => `<div class="field-item">${escapeHTML(entry)}</div>`).join('');
+    if(bar.innerHTML!==markup)bar.innerHTML=markup;
+    v54SyncField();
 }
 
 function getLegalMoves(pk) {
@@ -5699,9 +5752,9 @@ function v49MoveData(actor,move,shown){
     const description=shown.isMaxGuard?v38MaxGuardDescription(shown):shown.isGigantamaxMove?'キョダイマックス専用技。固有の追加効果を持つ。':shown.isMaxMove?'ダイマックス技。タイプに応じた追加効果を持つ。':shown.isSignatureZMove?'専用Zワザ。持ち物と種族・元技が一致。':shown.isZMove?'1戦1回のタイプ対応Zワザ。':moveDescription(actor,move);
     return {name:shown.name,type:teraTypeName(type),color:V49_MOVE_COLORS[type]||'#4d5968',category:MOVE_CATEGORY_NAMES[shown.category]||'不明',symbol:shown.category==='physical'?'◆':shown.category==='special'?'●':'◇',pp:Number.isFinite(move.pp)?`${move.pp}/${move.maxPp}`:'∞',power:power||'—',accuracy:shown.accuracy??'—',description:description||'詳細なし',source:shown.name!==move.name?move.name:''};
 }
-function v49FormatMove(button,actor,move,shown){const d=v49MoveData(actor,move,shown);button.type='button';button.innerHTML=`<div class="v49-move-name">${shown.isMaxGuard?'🛡 ':''}${escapeHTML(d.name)}</div><div class="v49-move-meta"><span>${escapeHTML(d.type)}</span><span class="v49-category">${d.symbol} ${escapeHTML(d.category)}</span><span class="v49-move-pp">PP ${escapeHTML(d.pp)}</span></div>`;button.setAttribute('aria-label',`${d.name}、${d.type}、${d.category}、PP ${d.pp}、使用`);}
+function v49FormatMove(button,shown,d){button.type='button';button.innerHTML=`<div class="v49-move-name">${shown.isMaxGuard?'🛡 ':''}${escapeHTML(d.name)}</div><div class="v49-move-meta"><span>${escapeHTML(d.type)}</span><span class="v49-category">${d.symbol} ${escapeHTML(d.category)}</span><span class="v49-move-pp">PP ${escapeHTML(d.pp)}</span></div>`;button.setAttribute('aria-label',`${d.name}、${d.type}、${d.category}、PP ${d.pp}、使用`);}
 function v49AppendMove(area,button,actor,move,shown){
-    const d=v49MoveData(actor,move,shown),card=document.createElement('div'),info=document.createElement('button');card.className='v49-move-card';card.style.setProperty('--move-color',d.color);
+    const d=v49MoveData(actor,move,shown),card=document.createElement('div'),info=document.createElement('button');v49FormatMove(button,shown,d);card.className='v49-move-card';card.style.setProperty('--move-color',d.color);
     info.type='button';info.className='v49-info-btn';info.innerHTML='<span aria-hidden="true">ⓘ</span>詳細';info.setAttribute('aria-label',`${d.name}の詳細`);info.setAttribute('aria-expanded','false');info.setAttribute('aria-controls','v49-move-detail');info.disabled=isAnimating;
     info.onclick=()=>{if(isAnimating||!info.isConnected)return;let existing=area.querySelector('#v49-move-detail');const wasOpen=info.getAttribute('aria-expanded')==='true';area.querySelectorAll('.v49-info-btn').forEach(b=>b.setAttribute('aria-expanded','false'));existing?.remove();if(wasOpen)return;info.setAttribute('aria-expanded','true');
         const detail=document.createElement('section');detail.id='v49-move-detail';detail.setAttribute('aria-label','技の詳細');detail.style.setProperty('--move-color',d.color);
@@ -5713,9 +5766,15 @@ function v49Sides(){return Array.from(document.querySelectorAll('.battle-area .e
 function v49SlotPokemon(side){const own=side.classList.contains('player-side'),slot=side.classList.contains('slot-b')?1:0;if(!isDoubleBattle()&&slot)return null;const team=own?State.playerTeam:State.enemyTeam;const idx=isDoubleBattle()?(own?State.activePlayerIndices:State.activeEnemyIndices)[slot]:(own?State.activePlayerIdx:State.activeEnemyIdx);return team[idx]||null;}
 function v49ClearTargets(){document.getElementById('battle-screen')?.classList.remove('v49-targeting');for(const side of v49Sides()){side.classList.remove('v49-target','v49-actor');side.removeAttribute('role');side.removeAttribute('tabindex');side.removeAttribute('aria-label');side.onclick=null;side.onkeydown=null;side.querySelector('.v49-slot-label')?.remove();}}
 function v49SlotLabel(side,role,label){const board=side.querySelector('.status-board');if(!board)return;board.querySelector('.v49-slot-label')?.remove();const el=document.createElement('div');el.className='v49-slot-label';el.dataset.role=role;el.textContent=label;board.appendChild(el);}
+const V53_PARTY_RENDER_KEYS=new WeakMap();
 function v49RefreshHud(){
-    const hud=document.getElementById('v49-party-hud');if(!hud)return;hud.replaceChildren();
+    const hud=document.getElementById('v49-party-hud');if(!hud)return;
+    const key=JSON.stringify([isDoubleBattle(),State.activePlayerIdx,State.activeEnemyIdx,State.activePlayerIndices,State.activeEnemyIndices,State.playerTeam.map(pk=>[pk.name,pk.stats.hp>0]),State.enemyTeam.map(pk=>pk.stats.hp>0)]);
+    if(V53_PARTY_RENDER_KEYS.get(hud)!==key||hud.childElementCount!==2){
+    hud.replaceChildren();
     for(const own of [false,true]){const team=own?State.playerTeam:State.enemyTeam;const indices=isDoubleBattle()?(own?State.activePlayerIndices:State.activeEnemyIndices):[own?State.activePlayerIdx:State.activeEnemyIdx];const party=document.createElement('div');party.className='v49-party';const label=document.createElement('span');label.textContent=own?'自分':'相手';const balls=document.createElement('span');balls.className='v49-party-balls';team.forEach((pk,i)=>{const alive=pk.stats.hp>0,active=alive&&indices.includes(i),ball=document.createElement('span');ball.className='v49-ball'+(alive?(active?' active':''):' fainted');ball.setAttribute('role','img');ball.setAttribute('aria-label',`${own?pk.name:'ポケモン'+(i+1)}：${alive?(active?'出場中':'控え'):'ひんし'}`);ball.title=ball.getAttribute('aria-label');balls.appendChild(ball);});const count=document.createElement('span');count.className='v49-party-count';count.textContent=`残り ${team.filter(pk=>pk.stats.hp>0).length}/${team.length}`;party.append(label,balls,count);hud.appendChild(party);}
+    V53_PARTY_RENDER_KEYS.set(hud,key);
+    }
     if(document.getElementById('battle-screen').classList.contains('v49-targeting'))return;
     for(const side of v49Sides()){side.classList.remove('v49-actor');side.querySelector('.v49-slot-label')?.remove();if(!isDoubleBattle()||isAnimating||State.doubleResolving||State.battleResolved||State.gameEnded||!side.classList.contains('player-side')||side.classList.contains('hidden'))continue;const pk=v49SlotPokemon(side),idx=State.playerTeam.indexOf(pk);if(idx<0||pk.stats.hp<=0||pk.volatile?.commanderHidden)continue;if(State.doubleActions.has(idx))v49SlotLabel(side,'done','✓ 行動確定');else if(idx===currentDoubleActorIndex()){side.classList.add('v49-actor');v49SlotLabel(side,'actor','▶ 行動選択中');}}
 }
@@ -5726,9 +5785,6 @@ function updateBattleUI() {
     const player = State.playerTeam[State.activePlayerIdx];
     const enemy = State.enemyTeam[State.activeEnemyIdx];
     if (!player || !enemy) return;
-    const color = pct => pct < 20 ? '#e74c3c' : pct < 50 ? '#f1c40f' : '#2ecc71';
-    const playerPct = clamp(Math.floor(player.stats.hp / player.stats.maxHp * 100), 0, 100);
-    const enemyPct = clamp(Math.floor(enemy.stats.hp / enemy.stats.maxHp * 100), 0, 100);
     const playerImg = document.getElementById('player-img');
     assignPokemonImage(playerImg, player, { preferBack: true });
     playerImg.classList.remove('faint', 'hit');playerImg.classList.toggle('dynamax-active',Boolean(player.isDynamaxed));
@@ -5762,11 +5818,8 @@ function updateBattleUI() {
     player.moves.forEach(move => {
         const button = document.createElement('button');
         button.className = 'move-btn';
-        const pp = Number.isFinite(move.pp) ? `${move.pp}/${move.maxPp}` : '∞';
         const shownMove=transformedSpecialMoveForPreview(player,move);
-        const shownType=effectiveMoveType(player,shownMove);
         button.classList.toggle('max-guard-btn',Boolean(shownMove.isMaxGuard));
-        v49FormatMove(button,player,move,shownMove);
         const batonTargets = !shownMove.isMaxMove && move.origName === 'baton-pass' ? availableBatonPassTargets(true) : [];
         const pivotTargets = !shownMove.isMaxMove && PIVOT_MOVES.has(move.origName) ? availablePivotTargets(true) : [];
         button.disabled = !legalNames.has(move.origName) || isAnimating || (!shownMove.isMaxMove && move.origName === 'baton-pass' && !batonTargets.length);
@@ -5792,7 +5845,7 @@ function updateBattleUI() {
             if (isAnimating) return;
             await runExclusiveAction(() => executeTurn({ ...STRUGGLE_MOVE }), 'move:struggle');
         };
-        button.disabled=isAnimating;v49FormatMove(button,player,STRUGGLE_MOVE,STRUGGLE_MOVE);v49AppendMove(moveArea,button,player,STRUGGLE_MOVE,STRUGGLE_MOVE);
+        button.disabled=isAnimating;v49AppendMove(moveArea,button,player,STRUGGLE_MOVE,STRUGGLE_MOVE);
     }
     renderMegaControls(player);
     renderSwitchControls(player);
@@ -7552,6 +7605,7 @@ async function performAction(atk, def, move, isPlayer) {
         }
         if(!specialAvailable(isPlayer,'zmove')||!markSpecialUsed(atk,isPlayer,'zmove')){logMsg('❌ 切り札は使用済み！');return;}
         logMsg(`🌠 ${escapeHTML(atk.name)} は Zパワーを解き放った！`);
+        v54Emit(atk,'zmove');
         if(move.category==='status'){
             if(move.signatureZEffect==='evoboost'){
                 for(const stat of ['attack','defense','special-attack','special-defense','speed'])changeStat(atk,stat,2,atk);
@@ -7591,7 +7645,7 @@ async function performAction(atk, def, move, isPlayer) {
         atk.types = [changedType]; atk.abilityState.proteanUsed = true; atk.abilityState.typeChangeSource = atk.ability;
         logMsg(`🎭 ${escapeHTML(atk.name)} は ${escapeHTML(abilityName(atk.ability))} で ${escapeHTML(TYPE_NAMES[changedType] || 'タイプ名未取得')}タイプになった！`);
     }
-    if (!move.v17SpreadContext || move.v17SpreadFirst) logMsg(`▶️ <b>${escapeHTML(atk.name)}</b> の <b>${escapeHTML(move.name)}</b>！`);
+    if (!move.v17SpreadContext || move.v17SpreadFirst) {logMsg(`▶️ <b>${escapeHTML(atk.name)}</b> の <b>${escapeHTML(move.name)}</b>！`);if(move.category==='status')v54Emit(atk,'status',move.type);}
     atk.lastMove = move.origName;
     if (move.origName === 'fake-out' && !fakeOutEligibleThisAction) {
         logMsg('❌ しかし、場に出て最初の行動ではないため失敗した！');
@@ -7867,7 +7921,7 @@ async function performAction(atk, def, move, isPlayer) {
                 await sleep(hits > 1 ? 180 : 400);
                 continue;
             }
-            const dealt = dealDamage(def, result.damage, { atk, move, isPlayer: !isPlayer, typeMod, isCritical: result.isCritical });
+            const dealt = dealDamage(def, result.damage, { atk, move, moveType:result.moveType, isPlayer: !isPlayer, typeMod, isCritical: result.isCritical });
             totalDamage += dealt.total;
             directDamage += dealt.hp;
             landedHit = landedHit || dealt.total > 0;
@@ -8144,10 +8198,10 @@ function calculateDamage(atk, def, move, isPlayer, hitIndex = 0) {
     if(maxDamageImmune(def,move))return {damage:0,typeMod:0,isCritical:false,missedByImmunity:true};
     const moveType = effectiveMoveType(atk, move);
     const typeMod = applyDefensiveTypeAbilityMultiplier(atk, def, getAttackTypeMultiplier(atk, moveType, def, move));
-    if (typeMod === 0) return { damage: 0, typeMod, isCritical: false, missedByImmunity: true };
-    if (OHKO_MOVES.has(move.origName)) return { damage: def.stats.hp, typeMod, isCritical: false, missedByImmunity: false };
+    if (typeMod === 0) return { damage: 0, typeMod, moveType, isCritical: false, missedByImmunity: true };
+    if (OHKO_MOVES.has(move.origName)) return { damage: def.stats.hp, typeMod, moveType, isCritical: false, missedByImmunity: false };
     const fixed = fixedDamage(atk, def, move);
-    if (fixed !== null) return { damage: fixed, typeMod, isCritical: false, missedByImmunity: fixed <= 0 };
+    if (fixed !== null) return { damage: fixed, typeMod, moveType, isCritical: false, missedByImmunity: fixed <= 0 };
 
     const physical = move.category === 'physical';
     let attackStat = physical ? 'attack' : 'special-attack';
@@ -8277,7 +8331,7 @@ function calculateDamage(atk, def, move, isPlayer, hitIndex = 0) {
     if(atk.isTerastallized&&atk.teraType==='stellar'&&atk.speciesKey!=='terapagos'&&atk.v43DamageContext)atk.v43DamageContext.used.add(moveType);
     const random = 0.85 + Math.random() * 0.15;
     const damage = Math.max(1, Math.floor(((((22 * power * attack / Math.max(1, defense)) / 50) + 2) * stab * typeMod * modifier * (isCritical ? 1.5 : 1) * random)));
-    return { damage, typeMod, isCritical, missedByImmunity: false };
+    return { damage, typeMod, moveType, isCritical, missedByImmunity: false };
 }
 
 function dealDamage(def, rawDamage, context) {
@@ -8288,6 +8342,7 @@ function dealDamage(def, rawDamage, context) {
         def.volatile.substitute -= subDamage;
         logMsg(`🪆 ${escapeHTML(def.name)} のみがわりに ${subDamage} のダメージ！`);
         if (def.volatile.substitute <= 0) logMsg(`💨 ${escapeHTML(def.name)} のみがわりは消えてしまった！`);
+        if(subDamage>0)v54Emit(def,'hit',context.moveType||context.move.type);
         return { hp: 0, substitute: subDamage, total: subDamage };
     }
     if (hasAbility(def, 'sturdy') && !ignoresAbilities(context.atk, def) && def.stats.hp === def.stats.maxHp && damage >= def.stats.hp) {
@@ -8306,6 +8361,7 @@ function dealDamage(def, rawDamage, context) {
     def.stats.hp = Math.max(0, def.stats.hp - damage);
     def.lastDamageTaken = { amount: damage, category: context.move.category, source: context.atk };
     logMsg(`👉 ${escapeHTML(def.name)} に ${damage} のダメージ！`);
+    if(damage>0){v54Emit(def,'hit',context.moveType||context.move.type);if(def.stats.hp<=0)v54Emit(def,'faint');}
     return { hp: damage, substitute: 0, total: damage, beforeHp };
 }
 
@@ -8459,6 +8515,7 @@ function healPokemon(pk, amount, message) {
     const before = pk.stats.hp;
     pk.stats.hp = Math.min(pk.stats.maxHp, pk.stats.hp + amount);
     const healed = pk.stats.hp - before;
+    if(healed>0)v54Emit(pk,'heal');
     if (healed > 0 && message) logMsg(`💖 ${escapeHTML(message)} (+${healed})`);
     return healed;
 }
@@ -8488,7 +8545,7 @@ function changeStat(target, stat, amount, source, options = {}) {
     const before = target.modifiers[stat];
     target.modifiers[stat] = clamp(before + amount, -6, 6);
     const changed = target.modifiers[stat] - before;
-    if (changed !== 0) logMsg(`📈 ${escapeHTML(target.name)} の ${STAT_LABELS[stat]} が ${changed > 0 ? '上がった' : '下がった'}！`);
+    if (changed !== 0) {logMsg(`📈 ${escapeHTML(target.name)} の ${STAT_LABELS[stat]} が ${changed > 0 ? '上がった' : '下がった'}！`);v54Emit(target,changed>0?'up':'down');}
     if (changed > 0 && !options.deferMirrorHerb && !options.mirrorCopied) triggerMirrorHerb(target, { [stat]: changed });
     if (changed < 0 && hasItem(target, 'eject-pack') && hasAvailableBench(target)) {
         consumeHeldItem(target);
@@ -8605,6 +8662,7 @@ function applyMajorStatus(pk, status, source = null) {
     if (status === 'slp') pk.statusTurns = 2 + Math.floor(Math.random() * 2);
     if (status === 'tox') pk.toxicCounter = 1;
     logMsg(`⚠️ ${escapeHTML(pk.name)} は ${STATUS_NAMES[status]} になった！`);
+    v54Emit(pk,'status',({brn:'fire',par:'electric',psn:'poison',tox:'poison',frz:'ice',slp:'psychic'})[status]);
     consumeStatusCure(pk);
     if (source && source !== pk && hasAbility(pk, 'synchronize') && ['brn','par','psn','tox'].includes(status)) {
         const reflected = status === 'tox' ? 'psn' : status;
@@ -9000,7 +9058,7 @@ async function resolveDelayedAttacks() {
         }
         if (tryDisguiseBlock(target, source, move, !targetIsPlayer)) continue;
         if (tryIceFaceBlock(target, source, move, !targetIsPlayer)) continue;
-        const dealt = dealDamage(target, result.damage, { atk: source, move, isPlayer: targetIsPlayer, typeMod: result.typeMod, isCritical: result.isCritical });
+        const dealt = dealDamage(target, result.damage, { atk: source, move, moveType:result.moveType, isPlayer: targetIsPlayer, typeMod: result.typeMod, isCritical: result.isCritical });
         if (result.isCritical) logMsg('<span class="log-hit">🎯 急所に当たった！</span>');
         if (result.typeMod > 1) logMsg('<span class="log-eff">💥 効果はばつぐんだ！</span>');
         else if (result.typeMod < 1) logMsg('<span class="log-eff">📉 効果はいまひとつだ…</span>');
@@ -9456,7 +9514,6 @@ function v14ActivePokemon() {
     if (!State?.playerTeam || !State?.enemyTeam) return [];
     return [State.playerTeam[State.activePlayerIdx], State.enemyTeam[State.activeEnemyIdx]].filter(pk => pk?.stats?.hp > 0);
 }
-function v14RawAbility(pk, slug) { return Boolean(pk && pk.ability === slug && !pk.volatile?.gastroAcid); }
 function v14AbilitySuppressed(pk, slug = pk?.ability) {
     if (!pk || !slug || pk.volatile?.gastroAcid || pk.abilityState?.abilitySuppressed) return true;
     if (pk.item === 'ability-shield') return false;
@@ -9466,7 +9523,6 @@ function v14AbilitySuppressed(pk, slug = pk?.ability) {
     const activeGas = v14ActivePokemon().some(holder => holder !== pk && holder.ability === 'neutralizing-gas' && !holder.volatile?.gastroAcid && holder.stats.hp > 0);
     return activeGas;
 }
-const v14BaseHasAbility = hasAbility;
 hasAbility = function(pk, slug) {
     return Boolean(pk && pk.ability === slug && !v14AbilitySuppressed(pk, slug));
 };
@@ -10208,8 +10264,6 @@ function runV14CompatibilitySelfCheck() {
 /* v17: 選択式ダブルバトルモード                                             */
 /* ========================================================================== */
 const BATTLE_MODE_STORAGE_KEY = 'battle-factory-battle-mode-v1';
-const DOUBLE_SIDE_WIDE_TARGETS = new Set(['all-opponents','opponents-field','all-allies','user-and-allies','users-field']);
-const DOUBLE_ALL_TARGETS = new Set(['all-other-pokemon','all-pokemon','entire-field']);
 const DOUBLE_ALLY_ONLY_MOVES = new Set(['helping-hand','after-you','dragon-cheer','aromatic-mist','hold-hands','coaching']);
 const DOUBLE_SELF_REDIRECT_MOVES = new Set(['follow-me','rage-powder']);
 const DOUBLE_SPREAD_DAMAGE_MODIFIER = 0.75;
@@ -10454,12 +10508,11 @@ function renderDoubleActionControls() {
         const b=document.createElement('button');b.className='move-btn';
         const shown=transformedSpecialMoveForPreview(actor,move);
         b.classList.toggle('max-guard-btn',Boolean(shown.isMaxGuard));
-        v49FormatMove(b,actor,move,shown);
         b.disabled=!legalNames.has(move.origName)||isAnimating;
         b.onclick=()=>beginDoubleTargetSelection(actorIndex,move);
         v49AppendMove(area,b,actor,move,shown);
     });
-    if(!actor.moves.some(m=>legalNames.has(m.origName))){const b=document.createElement('button');b.className='move-btn';b.disabled=isAnimating;v49FormatMove(b,actor,STRUGGLE_MOVE,STRUGGLE_MOVE);b.onclick=()=>beginDoubleTargetSelection(actorIndex,{...STRUGGLE_MOVE});v49AppendMove(area,b,actor,STRUGGLE_MOVE,STRUGGLE_MOVE);}
+    if(!actor.moves.some(m=>legalNames.has(m.origName))){const b=document.createElement('button');b.className='move-btn';b.disabled=isAnimating;b.onclick=()=>beginDoubleTargetSelection(actorIndex,{...STRUGGLE_MOVE});v49AppendMove(area,b,actor,STRUGGLE_MOVE,STRUGGLE_MOVE);}
     renderMegaControls(actor);
     const bench=v501DoubleBench(true,actorIndex);
     const sw=document.createElement('button');sw.className='switch-btn';sw.textContent=bench.length?'🔄 このポケモンを交代':'交代先がいません';sw.disabled=!bench.length||actor.volatile.trapped>0||actor.volatile.ingrain||((State.field.fairyLock||0)>0);
@@ -10613,7 +10666,7 @@ async function executeDoubleMove(action,remaining){
         atk.lastMove=move.origName;atk.abilityState.activeMoveActions=(atk.abilityState.activeMoveActions||0)+1;
         recordMoveForLastResort(atk,move);
         logMsg(`▶️ ${escapeHTML(atk.name)} の ${escapeHTML(move.name)}！`);
-        if(applyDoubleMoveSpecial(action,remaining)){atk.abilityState.actedThisTurn=true;updateBattleUI();return;}
+        if(applyDoubleMoveSpecial(action,remaining)){v54Emit(atk,'status',move.type);atk.abilityState.actedThisTurn=true;updateBattleUI();return;}
     }
     normalizeDoubleMaxTargets(action);
     let targets=(action.targets||[]).filter(pk=>pk?.stats.hp>0&&!pk.volatile?.commanderHidden&&getActivePokemon().includes(pk));
@@ -10806,8 +10859,7 @@ activateEntryAbility=function(pk,isPlayer,fromMega=false){
     State.activePlayerIdx=oldP;State.activeEnemyIdx=oldE;activateDoubleEntryAbility(pk,isPlayer);return result;
 };
 
-const v17BaseStartDraftPhase=startDraftPhase;
-startDraftPhase=async function(){
+async function startDraftPhase(){
     try{showLoader(true,'ポケモンデータを高速確認中...');State.battleMode=getSelectedBattleMode();await loadCatalogs();State.draftPool=await getRandomPokemonData(6);const needed=requiredBattleTeamSize();
         const heading=document.getElementById('draft-heading'),help=document.getElementById('draft-order-help');heading.textContent=`${needed}体を選ぼう！`;help.textContent=`${isDoubleBattle()?'1・2':'1'}番目が先発。`;
         const modeSelect=document.getElementById('battle-mode-select');modeSelect.value=State.battleMode;modeSelect.onchange=e=>setSelectedBattleMode(e.target.value,{refreshDraft:true});
@@ -11192,7 +11244,7 @@ function v43Embody(pk){const spec=V43_OGER[pk.teraType];if(!spec)return;changeSt
 function activateTerastallization(pk,isPlayer){if(!canTerastallize(pk,isPlayer)||!markSpecialUsed(pk,isPlayer,'tera'))return false;assignTeraType(pk);if(pk.volatile?.illusionActive)v37RestoreTransientAppearance(pk);if(pk.speciesKey==='terapagos'&&pk.teraShiftProfile&&!pk.teraShiftActivated)activateTeraShift(pk,false);pk.teraOriginalTypes=[...pk.types];pk.teraSnapshot=v43FormSnapshot(pk);pk.teraSpentTypes=[];pk.isTerastallized=true;
  if(pk.speciesKey==='ogerpon'){pk.ability='embody-aspect';const visual=V43_OGER[pk.teraType].sprite;pk.spriteVisualOverride=v34Identity(pk.apiName,null,pk.gender,visual);ensurePokemonSpriteCandidates(pk);}
  if(pk.speciesKey==='terapagos'){const profile=makeFallbackFormProfile(pk,{name:'テラパゴス（ステラフォルム）',apiName:'terapagos-stellar',id:10277,types:['normal'],ability:'teraform-zero',baseStats:{hp:160,attack:105,defense:110,'special-attack':130,'special-defense':110,speed:85},weight:770});const oldMax=pk.stats.maxHp,oldHp=pk.stats.hp;pk.name=profile.name;pk.apiName=profile.apiName;pk.ability=profile.ability;pk.baseStats={...profile.baseStats};pk.weight=profile.weight;pk.stats=calculateStatsFromBase(pk.baseStats,pk);pk.stats.maxHp=v43MaxHpForBase(pk,160);pk.stats.hp=Math.min(pk.stats.maxHp,oldHp+pk.stats.maxHp-oldMax);v34SetProfileSprite(pk,profile);State.field.weather={name:'none',turns:0};State.field.terrain={name:'none',turns:0};refreshWeatherDependentForms(false);refreshActiveParadoxBoosts(false);logMsg('🌌 ゼロフォーミングで天候とフィールドが消えた！');}
- enforceTeraDefense(pk);logMsg(`💠 ${escapeHTML(pk.name)} は ${teraTypeName(pk.teraType)}タイプにテラスタルした！`);if(pk.speciesKey==='ogerpon')v43Embody(pk);updateBattleUI();return true;}
+ enforceTeraDefense(pk);logMsg(`💠 ${escapeHTML(pk.name)} は ${teraTypeName(pk.teraType)}タイプにテラスタルした！`);if(pk.speciesKey==='ogerpon')v43Embody(pk);updateBattleUI();v54Emit(pk,'tera',pk.teraType);return true;}
 function clearTerastallization(pk){if(!pk?.isTerastallized)return false;const snap=pk.teraSnapshot;pk.isTerastallized=false;pk.teraSpentTypes=[];pk.teraOriginalTypes=null;pk.teraSnapshot=null;delete pk.v43DamageContext;if(snap){const hp=pk.stats.hp;const max=pk.stats.maxHp;const special=['ogerpon','terapagos'].includes(pk.speciesKey);if(special){pk.name=snap.name;pk.apiName=snap.apiName;pk.ability=snap.ability;pk.baseStats={...snap.baseStats};pk.weight=snap.weight;pk.stats={...snap.stats,hp:Math.max(0,Math.min(snap.stats.maxHp,hp-Math.max(0,max-snap.stats.maxHp)))};delete pk.spriteVisualOverride;v34RestoreSprite(pk,snap);}pk.types=[...snap.types];pk.originalTypes=[...snap.originalTypes];pk.battleBaseTypes=[...snap.battleBaseTypes];}if(pk.abilityState)pk.abilityState.typeChangeSource=null;return true;}
 // Full HP differences for the existing normal/terastal Terapagos form changes.
 const v43OldAbilityForm=applyAbilityFormProfile;
@@ -11484,6 +11536,45 @@ function v52InitializeMenu(){
     v52RefreshHomeMode();v52RefreshSave(loadSessionCheckpoint());
 }
 
+
+// v54: view-only effects. No combat RNG, no await, no new game timers, no checkpoint fields.
+const V54_EFFECTS_KEY='battle-factory-effects-v1';
+const V54_TYPE_FX=Object.freeze({
+ normal:['#f2f1e1','M32 5 38 23 58 17 44 32 58 47 38 41 32 59 26 41 6 47 20 32 6 17 26 23Z'],
+ fire:['#ff903d','M33 5C40 20 50 24 50 39A18 18 0 1 1 14 39C14 29 21 21 25 16L27 31Q38 20 33 5ZM32 38Q20 50 32 55Q43 50 32 38Z'],
+ water:['#56d5ff','M32 5Q51 29 51 40A19 19 0 1 1 13 40Q13 29 32 5ZM22 41Q22 49 31 50'],
+ electric:['#ffe55a','M35 4 13 35H29L24 60 52 25H35Z'],
+ grass:['#7ee786','M55 9Q55 52 24 51Q6 45 13 25Q22 9 55 9ZM13 54 43 23'],
+ ice:['#c4f7ff','M32 5V59M9 18 55 46M9 46 55 18M23 10 32 19 41 10M23 54 32 45 41 54M8 28 20 25 17 13M47 51 44 39 56 36M8 36 20 39 17 51M47 13 44 25 56 28'],
+ fighting:['#ff9d83','M12 34 12 19Q12 12 18 12Q24 12 24 19V9Q24 3 30 6Q35 7 35 14V9Q42 3 46 10V17Q56 14 56 25V39L40 56H23Z'],
+ poison:['#dca2f1','M17 14Q32 0 47 14Q59 27 47 43L43 54H21L17 43Q5 27 17 14ZM22 27 28 27M36 27 42 27M27 43H37'],
+ ground:['#f1c381','M6 50 18 30 28 39 37 15 58 50ZM28 39 35 49M39 30 47 39'],
+ flying:['#b8e5ff','M6 19Q28 7 55 20Q45 24 30 25L49 31Q34 42 10 35L30 46Q15 52 5 44'],
+ psychic:['#ff9cdc','M32 32Q42 26 33 19Q20 13 15 28Q10 45 29 51Q49 57 56 35Q63 11 38 6Q13 0 6 19'],
+ bug:['#d4ec75','M32 18V56M21 14 14 5M43 14 50 5M24 18Q5 20 8 39Q10 53 27 45L32 20 37 45Q54 53 56 39Q59 20 40 18Z'],
+ rock:['#d7c48f','M9 25 24 9 44 13 58 34 45 54 19 55 5 41ZM24 9 30 32 58 34M30 32 19 55'],
+ ghost:['#c3b0ff','M13 53V29Q13 9 32 9Q51 9 51 29V53L43 45 35 53 27 45 19 53ZM24 29V34M40 29V34'],
+ dragon:['#b9a3ff','M11 52Q35 57 45 39Q52 23 36 17L48 5 28 12 15 5 19 23 10 34 27 35Q40 41 25 47ZM33 24 36 24'],
+ dark:['#b9b0c7','M44 8A25 25 0 1 0 56 42Q29 48 25 26Q23 14 44 8Z'],
+ steel:['#e0e9ef','M32 5 53 17 59 39 43 57 21 57 5 39 11 17ZM32 19 44 25 44 39 32 45 20 39 20 25Z'],
+ fairy:['#ffc3e6','M32 5Q36 25 56 32Q36 39 32 59Q28 39 8 32Q28 25 32 5ZM51 5V19M44 12H58'],
+ stellar:['#f7e2ff','M32 4 42 20 60 24 47 38 49 57 32 48 15 57 17 38 4 24 22 20ZM32 4V48M4 24 47 38M60 24 17 38']
+});
+const V54_KIND_FX=Object.freeze({heal:['#83ffad','M26 9H38V26H55V38H38V55H26V38H9V26H26Z'],up:['#ffdf79','M9 33 32 8 55 33H42V55H22V33Z'],down:['#94d6ff','M9 31 32 56 55 31H42V9H22V31Z'],entry:['#f2f8ff','M8 32A24 24 0 1 1 56 32A24 24 0 1 1 8 32ZM9 32H55M24 32A8 8 0 1 0 40 32A8 8 0 1 0 24 32Z'],faint:['#d4dbe5','M14 18 32 36 50 18M14 32 32 50 50 32'],mega:['#f0a8ff','M32 4 58 25 32 60 6 25ZM6 25H58M32 4 20 25 32 60 44 25Z'],zmove:['#ffe77f','M32 4 39 22 59 25 44 39 48 59 32 49 16 59 20 39 5 25 25 22Z'],dynamax:['#ff7f9b','M13 48Q2 30 20 25Q10 10 32 8Q54 10 44 25Q62 30 51 48ZM20 41 32 28 44 41']});
+let v54EffectsEnabled=false;
+const v54LastSlots=new Map();
+function v54Scene(){return document.querySelector('.battle-area');}
+function v54ResetEffects(){const layer=document.getElementById('v54-fx-layer');if(layer?.childElementCount)layer.replaceChildren();v54LastSlots.clear();const scene=v54Scene();if(scene){delete scene.dataset.v54Weather;delete scene.dataset.v54Terrain;}}
+function v54ApplyEffects(enabled){v54EffectsEnabled=Boolean(enabled);safeStorageSet(V54_EFFECTS_KEY,v54EffectsEnabled?'1':'0');const input=document.getElementById('v54-effects-enabled');if(input)input.checked=v54EffectsEnabled;v54ResetEffects();const scene=v54Scene();if(scene){if(v54EffectsEnabled)scene.dataset.v54Effects='on';else delete scene.dataset.v54Effects;}if(v54EffectsEnabled){v54SyncField();v54SyncSlots(false);}}
+function v54InitializeEffects(){v54ApplyEffects(safeStorageGet(V54_EFFECTS_KEY,'0')==='1');document.getElementById('v54-effects-enabled')?.addEventListener('change',e=>v54ApplyEffects(e.target.checked));}
+function v54SyncField(){if(!v54EffectsEnabled)return;try{if(UI.battle?.classList.contains('hidden'))return;const scene=v54Scene();if(!scene)return;const weather=State.field.weather,terrain=State.field.terrain;const w=weather?.turns?weather.name:'none',t=terrain?.turns?terrain.name:'none';if(scene.dataset.v54Weather!==w)scene.dataset.v54Weather=w;if(scene.dataset.v54Terrain!==t)scene.dataset.v54Terrain=t;}catch(_){/* rendering never interrupts battle */}}
+function v54Emit(pk,kind,type='normal'){if(!v54EffectsEnabled)return;try{if(document.hidden||UI.battle?.classList.contains('hidden'))return;const img=v37ActiveFormImage(pk),layer=document.getElementById('v54-fx-layer');if(!img||!layer||!img.getClientRects().length)return;const r=img.getBoundingClientRect(),base=layer.getBoundingClientRect();if(!r.width||!r.height||!base.width)return;const [color,path]=V54_KIND_FX[kind]||V54_TYPE_FX[type]||V54_TYPE_FX.normal;const fx=document.createElement('div');fx.className='v54-fx';fx.dataset.kind=kind;fx.dataset.type=type;fx.dataset.slot=img.id;fx.style.left=(r.left+r.width/2-base.left)+'px';fx.style.top=(r.top+r.height/2-base.top)+'px';fx.style.setProperty('--v54-color',color);fx.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="${path}" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;while(layer.childElementCount>=8)layer.firstElementChild.remove();fx.addEventListener('animationend',()=>fx.remove(),{once:true});fx.addEventListener('animationcancel',()=>fx.remove(),{once:true});layer.append(fx);}catch(_){/* cosmetic failure must not interrupt the turn */}}
+function v54SyncSlots(animate=true){if(!v54EffectsEnabled)return;try{if(UI.battle?.classList.contains('hidden'))return;for(const own of [false,true]){const team=own?State.playerTeam:State.enemyTeam,indices=isDoubleBattle()?(own?State.activePlayerIndices:State.activeEnemyIndices):[own?State.activePlayerIdx:State.activeEnemyIdx];for(let i=0;i<2;i++){const id=(own?'player':'enemy')+'-img'+(i?'-2':''),pk=team[indices[i]],prior=v54LastSlots.get(id);if(!pk||pk.stats.hp<=0||pk.volatile?.commanderHidden){v54LastSlots.delete(id);continue;}if(prior!==pk){v54LastSlots.set(id,pk);if(animate){document.querySelectorAll(`#v54-fx-layer [data-slot="${id}"]`).forEach(el=>el.remove());v54Emit(pk,'entry');}}}}}catch(_){}}
+const v54BaseUpdateBattleUI=updateBattleUI;
+updateBattleUI=function(){const result=v54BaseUpdateBattleUI();if(v54EffectsEnabled)v54SyncSlots();return result;};
+window.addEventListener('resize',()=>{if(v54EffectsEnabled)document.getElementById('v54-fx-layer')?.replaceChildren();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&v54EffectsEnabled)document.getElementById('v54-fx-layer')?.replaceChildren();});
+
 window.addEventListener('load', () => {
     v36InitializeSpriteAudit();
     State.audit.coreSelfCheckErrors = [...runCoreRegressionSelfCheck(), ...runV14CompatibilitySelfCheck()];
@@ -11492,6 +11583,7 @@ window.addEventListener('load', () => {
     applyTheme(getSelectedThemeKey());
     initializeBattleIndicator();
     initializeBattleMessages();
+    v54InitializeEffects();
     renderImplementedItemList();
     document.getElementById('item-guide-search')?.addEventListener('input', renderImplementedItemList);
     document.getElementById('item-guide-category')?.addEventListener('change', renderImplementedItemList);

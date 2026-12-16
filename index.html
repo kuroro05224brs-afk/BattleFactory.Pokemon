@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>バトルファクトリー v55-2｜性格連動技構成</title>
+    <title>バトルファクトリー v55-5｜性格連動技構成</title>
     <style>
         :root {
             --primary: #2c3e50;
@@ -795,7 +795,7 @@ body[data-theme="kanto-pokedex"] .battle-area[data-v54-effects="on"]{--v54-platf
 <div id="game-container">
     <button id="btn-options" class="options-button" type="button" aria-haspopup="dialog" aria-controls="options-modal">⚙ 設定</button>
     <header class="title-block">
-        <div class="v52-title-kicker"><span>v55-2</span></div>
+        <div class="v52-title-kicker"><span>v55-5</span></div>
         <div class="game-logo" id="secret-mode-logo" tabindex="0" aria-label="POKÉMON">POKÉMON</div>
         <div class="game-subtitle">BATTLE FACTORY</div>
         <div id="secret-mode-indicator" class="secret-mode-indicator hidden" aria-live="polite">🌟 隠しモード：4種の切り札を各1回使用可能</div>
@@ -2847,7 +2847,14 @@ function normalizeRestoredPokemon(pk) {
     for (const move of pk.moves || []) {
         delete move.runtimePower;
         delete move.runtimeItemMultiplier;
-        move.pp = Number.isFinite(move.pp) ? move.pp : move.maxPp;
+        // v55-3: JSONではInfinityがnullになる。既存・旧版の緊急用技を元のPP仕様へ戻す。
+        // 通常技の残PP（0を含む）は従来の復元規則を維持する。
+        if (move.origName === STRUGGLE_MOVE.origName) {
+            move.pp = STRUGGLE_MOVE.pp;
+            move.maxPp = STRUGGLE_MOVE.maxPp;
+        } else {
+            move.pp = Number.isFinite(move.pp) ? move.pp : move.maxPp;
+        }
         // 旧バージョンのチェックポイントに使用不可通知が保存されていても再表示しない。
         // APIから再取得できない復元直後は、moveDescription() が技データから説明を生成する。
         if (isUnavailableMoveFlavorText(move.description || '')) move.description = '';
@@ -4892,14 +4899,16 @@ function zCrystalType(pk) {
     if(!match)return null;
     return Z_CRYSTAL_TYPES[match[1]]?match[1]:(SIGNATURE_Z_DEFS[match[1]]?.type||null);
 }
-function isZEligibleMove(pk, move) {
+function isZEligibleMove(pk, move, typeOf = effectiveMoveType) {
     if(!pk||!move||!zCrystalType(pk))return false;
     if (move.isZMove || move.isMaxMove || move.origName==='struggle')return false;
     if(SIGNATURE_Z_DEFS[String(pk.item).replace(/^z-crystal:/,'')])return Boolean(getSignatureZDefinition(pk,move));
-    if (effectiveMoveType(pk,move)!==zCrystalType(pk))return false;
+    if (typeOf(pk,move)!==zCrystalType(pk))return false;
     return move.category!=='status' ? isDamagingMove(move) : Boolean(Z_STATUS_BONUS[move.origName]);
 }
-function hasUsableZMove(pk) {return (pk?.moves||[]).some(move=>move.pp>0&&isZEligibleMove(pk,move));}
+function hasUsableZMove(pk, typeOf = effectiveMoveType) {
+    return (pk?.moves || []).some(move => move.pp > 0 && isZEligibleMove(pk, move, typeOf));
+}
 function canDynamax(pk,isPlayer) {
     return Boolean(pk&&pk.stats.hp>0&&!pk.isMega&&!pk.isDynamaxed&&!pk.isTerastallized&&specialAvailable(isPlayer,'dynamax')&&
         !['zacian','zamazenta','eternatus'].includes(pk.speciesKey));
@@ -5168,14 +5177,25 @@ function v20EndTurnGmaxEffects(){
  }
 }
 
+// v55-5: レンタルは未登場の初期状態。抽選中も前戦の場・出場個体を参照、変更しない。
+function rentalMoveType(pk, move, item = pk.item) {
+    const ability = pk.origAbility ?? pk.ability;
+    return resolveMoveType(pk, move, ability, ability === 'klutz' ? null : item);
+}
 function itemFitsRentalMoves(pokemon, item) {
-    // タイプ強化道具が空振りしないよう、実際の4技で攻撃タイプを照合する。
+    if (isZCrystal(item))
+        return isItemAvailable(item) && hasUsableZMove({ ...pokemon, item }, rentalMoveType);
+    const type = TYPE_BOOST_ITEMS[item] || TYPE_GEM_ITEMS[item];
     // アルセウスのプレートはタイプ・フォルムを変える専用効果があるため例外。
-    const type = TYPE_BOOST_ITEMS[item];
     if (!type || (pokemon.speciesKey === 'arceus' && TYPE_PLATE_ITEMS[item])) return true;
     return (pokemon.moves || []).some(move =>
-        isDamagingMove(move) && effectiveMoveType(pokemon, move) === type
+        isDamagingMove(move) && rentalMoveType(pokemon, move, item) === type
     );
+}
+// 新規生成・交換・旧セーブの再開で共通。適合する装備と相手の抽選結果は維持する。
+function validateRentalItem(pk) {
+    if (!pk || itemFitsRentalMoves(pk, pk.item)) return;
+    pk.item = pk.origItem = isItemAvailable('sitrus-berry') ? 'sitrus-berry' : null;
 }
 function chooseItem(pokemon) {
     // ザシアン／ザマゼンタは専用道具で完全固定。
@@ -5192,11 +5212,16 @@ function chooseItem(pokemon) {
     }
 
     // 専用元技を覚えている個体には、対応する専用Zクリスタルを優先的に抽選。
-    const exclusiveCrystals=Object.entries(SIGNATURE_Z_DEFS)
-        .filter(([slug,def])=>(pokemon.moves||[]).some(move=>getSignatureZDefinition({...pokemon,item:`z-crystal:${slug}`},move)))
-        .map(([slug])=>`z-crystal:${slug}`);
+    const exclusiveCrystals=Object.keys(SIGNATURE_Z_DEFS)
+        .map(slug=>`z-crystal:${slug}`)
+        .filter(item=>itemFitsRentalMoves(pokemon,item));
     if(exclusiveCrystals.length&&Math.random()<0.65)return exclusiveCrystals[Math.floor(Math.random()*exclusiveCrystals.length)];
-    const zTypes=[...new Set((pokemon.moves||[]).filter(isDamagingMove).map(move=>effectiveMoveType(pokemon,move)).filter(type=>Z_CRYSTAL_TYPES[type]))];
+    // 通常Zの抽選は従来どおり攻撃技ベース。わるあがき・変換済み技・PP切れは実戦の判定で除外。
+    const zTypes=Object.keys(Z_CRYSTAL_TYPES).filter(type=>{
+        const item=`z-crystal:${type}`, preview={...pokemon,item};
+        return isItemAvailable(item) && (pokemon.moves||[]).some(move=>
+            move.pp>0 && move.category!=='status' && isZEligibleMove(preview,move,rentalMoveType));
+    });
     if(zTypes.length&&Math.random()<Z_CRYSTAL_RATE){
         const stab=zTypes.filter(type=>pokemon.types.includes(type));
         const pool=stab.length&&Math.random()<.75?stab:zTypes;
@@ -5294,7 +5319,7 @@ function chooseItem(pokemon) {
     }
     if (moveNames.has('trick-room')) { add('room-service', 6); add('iron-ball', 2); add('full-incense', 2); add('macho-brace', 1.5); }
     if (moves.some(move => move.statChanges?.some(change => change.change > 0))) add('mirror-herb', 1.2);
-    const damagingTypes = [...new Set(damaging.map(move => effectiveMoveType(pokemon, move)))];
+    const damagingTypes = [...new Set(damaging.map(move => rentalMoveType(pokemon, move, null)))];
     damagingTypes.forEach(type => { const gem = Object.keys(TYPE_GEM_ITEMS).find(item => TYPE_GEM_ITEMS[item] === type); add(gem, 0.8); });
     if (!hasStatus && damaging.length >= 3 && pokemon.stats['special-defense'] >= 80) add('assault-vest', 7);
     if (physical >= 3 && special === 0) { add('choice-band', 5); add('muscle-band', 4); }
@@ -5530,11 +5555,13 @@ async function buildPokemon(apiData) {
         pokemon.item = chooseItem({ ...pokemon, megaOptions: [] });
         pokemon.megaProfile = null;
     }
-    // メガプロフィール再判定による再抽選後も、レンタル初期装備と現在装備を一致させる。
-    pokemon.origItem = pokemon.item;
     pokemon.origAbility = pokemon.ability;
     pokemon.battleBaseTypes = normalizeTypeList(pokemon.types, resolvedTypes, pokemon.apiName);
     ensurePokemonTypeIntegrity(pokemon, 'build-final');
+    // フォルム・メガ再抽選の確定後にZ・タイプ強化道具・ジュエルを再検査する。
+    validateRentalItem(pokemon);
+    // 再抽選・最終検証後の初期装備と現在装備を一致させる。
+    pokemon.origItem = pokemon.item;
     v55FinalizeRentalTraining(pokemon);
     if (moves.some(move => move.origName === 'fling') && pokemon.item && canRemoveHeldItem(pokemon)) await loadItemLocalization(pokemon.item);
     // 日本語名はITEM_DEFSに保持済みのため、それ以外の道具API個別取得は不要。
@@ -8102,26 +8129,37 @@ function hiddenPowerType(pokemon) {
     return HIDDEN_POWER_TYPES[typeIndex] || 'fighting';
 }
 
-function effectiveMoveType(atk, move) {
-    if(move?.isMaxMove||move?.isZMove)return move.type;
-    if (move.origName === 'hidden-power') return hiddenPowerType(atk);
-    if (move.origName === 'aura-wheel' && atk?.speciesKey === 'morpeko' && hasAbility(atk, 'hunger-switch')) return atk.hungerSwitchForm === 'hangry' ? 'dark' : 'electric';
-    if (move.origName === 'judgment' && itemEffectActive(atk) && TYPE_PLATE_ITEMS[atk.item]) return TYPE_PLATE_ITEMS[atk.item];
-    if (move.origName === 'multi-attack' && itemEffectActive(atk) && TYPE_MEMORY_ITEMS[atk.item]) return TYPE_MEMORY_ITEMS[atk.item];
-    if (move.origName === 'techno-blast' && itemEffectActive(atk) && TYPE_DRIVE_ITEMS[atk.item]) return TYPE_DRIVE_ITEMS[atk.item];
-    if (move.origName === 'ivy-cudgel' && itemEffectActive(atk) && OGERPON_MASK_TYPES[atk.item]) return OGERPON_MASK_TYPES[atk.item];
-    const weather = effectiveWeatherName();
-    if (move.origName === 'weather-ball' && weather !== 'none') {
-        return ({ rain: 'water', sun: 'fire', sandstorm: 'rock', hail: 'ice', snow: 'ice' })[weather] || move.type;
-    }
-    if (hasAbility(atk, 'normalize')) return 'normal';
+// 対戦とレンタルに共通するタイプ規則。場の状態はここで取得せず、呼び出し側から渡す。
+function resolveMoveType(pk, move, ability, item, weather = 'none', hangry = false) {
+    const name = move.origName;
+    if (ability === 'liquid-voice' && moveHasFlag(move, 'sound')) return 'water';
+    if (ability === 'dragonize' && move.type === 'normal') return 'dragon';
+    if (ability === 'mega-sol' && name === 'weather-ball') return 'fire';
+    if (move.isMaxMove || move.isZMove) return move.type;
+    if (name === 'hidden-power') return hiddenPowerType(pk);
+    if (name === 'aura-wheel' && pk?.speciesKey === 'morpeko' && ability === 'hunger-switch')
+        return hangry ? 'dark' : 'electric';
+    if (name === 'judgment' && TYPE_PLATE_ITEMS[item]) return TYPE_PLATE_ITEMS[item];
+    if (name === 'multi-attack' && TYPE_MEMORY_ITEMS[item]) return TYPE_MEMORY_ITEMS[item];
+    if (name === 'techno-blast' && TYPE_DRIVE_ITEMS[item]) return TYPE_DRIVE_ITEMS[item];
+    if (name === 'ivy-cudgel' && OGERPON_MASK_TYPES[item]) return OGERPON_MASK_TYPES[item];
+    if (name === 'weather-ball' && weather !== 'none')
+        return ({ rain:'water', sun:'fire', sandstorm:'rock', hail:'ice', snow:'ice' })[weather] || move.type;
+    if (ability === 'normalize') return 'normal';
     if (move.type === 'normal') {
-        if (hasAbility(atk, 'aerilate')) return 'flying';
-        if (hasAbility(atk, 'pixilate')) return 'fairy';
-        if (hasAbility(atk, 'refrigerate')) return 'ice';
-        if (hasAbility(atk, 'galvanize')) return 'electric';
+        if (ability === 'aerilate') return 'flying';
+        if (ability === 'pixilate') return 'fairy';
+        if (ability === 'refrigerate') return 'ice';
+        if (ability === 'galvanize') return 'electric';
     }
     return move.type;
+}
+function effectiveMoveType(atk, move) {
+    if (atk?.volatile?.electrified || (State.field?.ionDeluge > 0 && move.type === 'normal')) return 'electric';
+    const ability = atk?.ability && hasAbility(atk, atk.ability) ? atk.ability : null;
+    const item = atk?.item && itemEffectActive(atk) ? atk.item : null;
+    const weather = move.origName === 'weather-ball' ? effectiveWeatherName() : 'none';
+    return resolveMoveType(atk, move, ability, item, weather, atk?.hungerSwitchForm === 'hangry');
 }
 function variablePower(atk, def, move, isPlayer) {
     if(move?.isMaxMove||move?.isZMove)return move.power;
@@ -9416,7 +9454,12 @@ async function v47PrepareNextOpponent(validate){
     return token.promise;
 }
 async function showSwapScreen() {
-    [...State.playerTeam,...State.enemyTeam].forEach(pk=>resetPokemonForNewBattle(pk,{silent:true}));
+    for (const pk of [...State.playerTeam, ...State.enemyTeam]) {
+        resetPokemonForNewBattle(pk, {silent:true});
+        validateRentalItem(pk);
+    }
+    // 旧チェックポイントの予告済みチームも再抽選しない。
+    State.nextOpponent?.team?.forEach(validateRentalItem);
     switchScreen('swap-screen');
     const enemyPool=document.getElementById('enemy-pool'),playerPool=document.getElementById('player-pool');enemyPool.replaceChildren();playerPool.replaceChildren();
     let selectedEnemy=null,selectedPlayer=null,committing=false;
@@ -9561,17 +9604,6 @@ const v14BaseMakesContact = makesEffectiveContact;
 makesEffectiveContact = function(atk, move) {
     if (hasAbility(atk, 'long-reach')) return false;
     return v14BaseMakesContact(atk, move);
-};
-
-const v14BaseEffectiveMoveType = effectiveMoveType;
-effectiveMoveType = function(atk, move) {
-    if (!atk || !move) return v14BaseEffectiveMoveType(atk, move);
-    if (atk.volatile?.electrified) return 'electric';
-    if (State?.field?.ionDeluge > 0 && move.type === 'normal') return 'electric';
-    if (hasAbility(atk, 'liquid-voice') && moveHasFlag(move, 'sound')) return 'water';
-    if (hasAbility(atk, 'dragonize') && move.type === 'normal') return 'dragon';
-    if (hasAbility(atk, 'mega-sol') && move.origName === 'weather-ball') return 'fire';
-    return v14BaseEffectiveMoveType(atk, move);
 };
 
 const v14BaseVariablePower = variablePower;
@@ -10255,7 +10287,12 @@ function runV14CompatibilitySelfCheck() {
     const expect=(condition,message)=>{if(!condition)errors.push(message);};
     for(const slug of ['truant','unaware','illusion','imposter','neutralizing-gas','dragonize','mega-sol','piercing-drill','spicy-spray','eelevate','fire-mane','teraform-zero'])expect(IMPLEMENTED_ABILITIES.has(slug),`特性未登録:${slug}`);
     for(const slug of ['roar','whirlwind','mimic','metronome','transform','encore','skill-swap','magic-coat','snatch','endure','wish','revival-blessing','hard-press'])expect(isMoveOperational({origName:slug,power:0,effect:'none',statChanges:[],metaCategory:'ailment',healing:0}),`技未接続:${slug}`);
-    for(const slug of V14_DOUBLE_ONLY_MOVES)expect(!isMoveOperational({origName:slug,power:0,effect:'none',statChanges:[],metaCategory:'ailment',healing:0}),`ダブル技が有効:${slug}`);
+    // v55-3: 起動時のバトルモードに応じ、専用技が正しく有効／無効かを検証する。
+    const doubleMode = isDoubleBattle();
+    for (const slug of V14_DOUBLE_ONLY_MOVES) {
+        const operational = isMoveOperational({origName:slug,power:0,effect:'none',statChanges:[],metaCategory:'ailment',healing:0});
+        expect(operational === doubleMode, `${doubleMode ? 'ダブル技が無効' : 'シングルでダブル技が有効'}:${slug}`);
+    }
     return errors;
 }
 
@@ -10873,6 +10910,8 @@ async function startDraftPhase(){
 const v17BaseStartBattlePhase=startBattlePhase;
 startBattlePhase=async function(options={}){
     v47ClearNextOpponent();
+    // シングル・ダブル両方で、先発特性の発動と開始時セーブより前に控えも含めて確認する。
+    for (const pk of [...State.playerTeam, ...State.enemyTeam]) validateRentalItem(pk);
     if(!isDoubleBattle())return v17BaseStartBattlePhase(options);
     State.gameEnded=false;State.battleResolved=false;State.activePlayerIndices=State.playerTeam.map((pk,i)=>pk.stats.hp>0?i:null).filter(Number.isInteger).slice(0,2);State.activeEnemyIndices=State.enemyTeam.map((pk,i)=>pk.stats.hp>0?i:null).filter(Number.isInteger).slice(0,2);State.activePlayerIdx=State.activePlayerIndices[0];State.activeEnemyIdx=State.activeEnemyIndices[0];State.turn=1;State.megaUsed={player:false,enemy:false};resetBattleSpecialUses();
     for(const pk of [...State.playerTeam,...State.enemyTeam]){endDynamax(pk,'次戦');pk.specialPending=null;pk.megaPending=false;}

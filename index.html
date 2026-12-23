@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>バトルファクトリー v55-5｜性格連動技構成</title>
+    <title>バトルファクトリー v56｜上級AI・対戦ヒント</title>
     <style>
         :root {
             --primary: #2c3e50;
@@ -643,6 +643,10 @@ body[data-battle-indicator="gen5"] .battle-message-box {border-radius:0;border-l
 
 /* v47: 戦闘前の情報。カードの横幅を圧迫しないレスポンシブ表示。 */
 #next-opponent-hint {margin:14px auto;padding:12px 14px;text-align:left;border:2px solid var(--primary);border-radius:10px;background:var(--status-board-bg);color:var(--primary);max-width:680px;}
+#v56-hint-next{display:block;width:auto;max-width:100%;min-height:40px;margin:7px 0 0 auto;padding:6px 12px;border:1px solid currentColor;border-radius:6px;color:inherit;background:transparent;box-shadow:none;font:inherit;font-size:12px;font-weight:bold;cursor:pointer;}
+#v56-hint-next:hover,#v56-hint-next:focus-visible{text-decoration:underline;}
+#v56-hint-next.hidden{display:none}
+#next-opponent-hint-lines>div:last-child{padding-top:6px;border-top:1px dashed currentColor}
 .v47-hint-title {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:900;font-size:15px;}
 .v47-hint-round {font-size:11px;font-weight:700;border:1px solid currentColor;border-radius:4px;padding:2px 6px;}
 #next-opponent-hint-lines {margin:8px 0 0;display:grid;gap:6px;font-size:13px;line-height:1.6;overflow-wrap:anywhere;}
@@ -795,7 +799,7 @@ body[data-theme="kanto-pokedex"] .battle-area[data-v54-effects="on"]{--v54-platf
 <div id="game-container">
     <button id="btn-options" class="options-button" type="button" aria-haspopup="dialog" aria-controls="options-modal">⚙ 設定</button>
     <header class="title-block">
-        <div class="v52-title-kicker"><span>v55-5</span></div>
+        <div class="v52-title-kicker"><span>v56</span></div>
         <div class="game-logo" id="secret-mode-logo" tabindex="0" aria-label="POKÉMON">POKÉMON</div>
         <div class="game-subtitle">BATTLE FACTORY</div>
         <div id="secret-mode-indicator" class="secret-mode-indicator hidden" aria-live="polite">🌟 隠しモード：4種の切り札を各1回使用可能</div>
@@ -820,6 +824,8 @@ body[data-theme="kanto-pokedex"] .battle-area[data-v54-effects="on"]{--v54-platf
             <section class="v52-home-card v52-new-card">
                 <label for="v52-home-mode">バトルモード</label>
                 <select id="v52-home-mode" class="theme-select"><option value="single">シングル（3体）</option><option value="double">ダブル（4体）</option></select>
+                <label for="v56-home-ai">相手の強さ</label>
+                <select id="v56-home-ai" class="theme-select"><option value="normal">通常</option><option value="advanced">上級</option></select>
                 <button id="v52-new-game" type="button">はじめから <span aria-hidden="true">›</span></button>
             </section>
             <section class="v52-home-card v52-save-card">
@@ -899,6 +905,7 @@ body[data-theme="kanto-pokedex"] .battle-area[data-v54-effects="on"]{--v54-platf
             <div class="v47-hint-title"><span id="next-opponent-hint-title">次の対戦相手について</span><span id="next-opponent-hint-round" class="v47-hint-round"></span></div>
             <div id="next-opponent-hint-lines" role="status" aria-live="polite"></div>
             
+            <button type="button" id="v56-hint-next" class="hidden" aria-controls="next-opponent-hint-lines">別のヒント</button>
             <button id="btn-retry-next-opponent" class="hidden" type="button">次戦の情報を再取得</button>
         </section>
         <p>交換候補</p>
@@ -972,6 +979,11 @@ body[data-theme="kanto-pokedex"] .battle-area[data-v54-effects="on"]{--v54-platf
                 <option value="double">ダブルバトル</option>
             </select>
             <div class="theme-help">次の新規バトルから反映。選出中は再抽選。</div>
+        </div>
+        <div class="theme-config">
+            <label for="v56-rule-ai">相手の強さ</label>
+            <select id="v56-rule-ai" class="theme-select" aria-describedby="v56-ai-help"><option value="normal">通常</option><option value="advanced">上級</option></select>
+            <div id="v56-ai-help" class="theme-help" aria-live="polite">これまでと同じ強さです。</div>
         </div>
         <div class="theme-help">メガシンカ・Zワザ・ダイマックス・テラスタル</div>
 </section><section role="tabpanel" id="v52-panel-reference" aria-labelledby="v52-tab-reference" class="v52-panel hidden">        <details class="sprite-audit" id="sprite-audit-details">
@@ -1630,11 +1642,12 @@ function conditionalMoveTargetValid(atk, def, move, announce = false) {
         } else if (!canApplyMajorStatus(def, atk.status)) {
             valid = false; reason = '相手にはその状態異常を移せない！';
         }
-    } else if (move.origName === 'upper-hand') {
-        const targetAlreadyActed = Boolean(move.upperHandTarget?.abilityState?.actedThisTurn);
-        if (!move.upperHandReady) {
-            valid = false; reason = '相手が先制攻撃技を選んでいないため失敗した！';
-        } else if (targetAlreadyActed) {
+    } else if (isReactionMove(move)) {
+        const upper = move.origName === 'upper-hand';
+        if (move.reactionTarget !== def || !(upper ? move.upperHandReady : move.suckerPunchReady)) {
+            valid = false;
+            reason = upper ? '相手が先制攻撃技を選んでいないため失敗した！' : '相手が攻撃技を選んでいないため失敗した！';
+        } else if (def.abilityState?.actedThisTurn) {
             valid = false; reason = '相手がすでに行動していたため失敗した！';
         }
     }
@@ -2541,7 +2554,8 @@ function hasAbility(pk, slug) { return pk?.ability === slug; }
 const MOLD_BREAKER_UNIGNORABLE_ABILITIES = new Set(['full-metal-body', 'prism-armor', 'shadow-shield', 'shields-down', 'zero-to-hero', 'schooling', 'power-construct', 'hunger-switch', 'tera-shift']);
 const ABILITY_CANNOT_BE_REPLACED = new Set(['as-one-glastrier', 'as-one-spectrier', 'battle-bond', 'comatose', 'multitype', 'rks-system', 'commander', 'stance-change', 'ice-face', 'disguise', 'shields-down', 'zero-to-hero', 'schooling', 'power-construct', 'gulp-missile', 'hunger-switch', 'zen-mode', 'tera-shift', 'tera-shell', 'teraform-zero']);
 function ignoresAbilities(attacker, defender = null) {
-    if (!attacker?.v20IgnoreDefenderAbilities && !['mold-breaker', 'teravolt', 'turboblaze'].includes(attacker?.ability)) return false;
+    if (!attacker?.v20IgnoreDefenderAbilities &&
+        !(['mold-breaker', 'teravolt', 'turboblaze'].includes(attacker?.ability) && hasAbility(attacker, attacker.ability))) return false;
     if (defender && hasItem(defender, 'ability-shield')) return false;
     return !defender || !MOLD_BREAKER_UNIGNORABLE_ABILITIES.has(defender.ability);
 }
@@ -3076,6 +3090,8 @@ async function fetchAPI(url, cacheObj, retries = 2, timeoutMs = 15000) {
             clearTimeout(timer);
         }
     }
+    // 通信障害が長引いても診断の履歴を増やし続けない。
+    if (State.audit.apiErrors.length >= 100) State.audit.apiErrors.splice(0, State.audit.apiErrors.length - 99);
     State.audit.apiErrors.push(`${url}: ${lastError?.message || '不明な通信エラー'}`);
     return null;
 }
@@ -5007,6 +5023,10 @@ function transformedSpecialMove(pk,move) {
         return {...move,sourceMove:source,origName:unique?`__z-${unique.slug}__`:(status?move.origName:`__z-${type}__`),
             name:unique?.name||(status?`Z${move.name}`:Z_MOVE_NAMES[type]), type:unique?.type||type,
             power:unique?unique.power:(status?0:(OHKO_MOVES.has(move.origName)?180:zBasePower(expectedVariablePower(pk,activeOpponentOf(pk),move,isPlayerPokemon(pk))||move.power))),
+            // 攻撃Zワザは元技の先制・後攻・吸収特性による補正を引き継がない。
+            priority:status ? move.priority : (unique?.priority ?? 0),
+            priorityOverride:status ? move.priorityOverride : undefined,
+            drain:status ? move.drain : 0, healing:status ? move.healing : 0,
             isSignatureZMove:Boolean(unique),signatureZEffect:unique?.effect||null,ignoreDefenderAbilities:unique?.effect==='ability-break',
             critRate:unique?.critStage||0,
             category:specialCategory||move.category,target:unique?.spread?'all-opponents':(status?'user':'selected-pokemon'), accuracy:status?null:null, isZMove:true,zBaseName:move.origName,
@@ -6111,8 +6131,9 @@ function isPlayerPokemon(pk) { return State.playerTeam.includes(pk); }
 function activeOpponentOf(pk) { return isPlayerPokemon(pk) ? State.enemyTeam[State.activeEnemyIdx] : State.playerTeam[State.activePlayerIdx]; }
 function berryUseBlocked(pk) {
     if (hasAbility(pk, 'klutz')) return true;
-    const foe = activeOpponentOf(pk);
-    return foe?.stats.hp > 0 && ['unnerve','as-one-glastrier','as-one-spectrier'].includes(foe.ability);
+    const foes = isDoubleBattle() ? opponentsOf(pk) : [activeOpponentOf(pk)];
+    return foes.some(foe => foe?.stats.hp > 0 &&
+        ['unnerve','as-one-glastrier','as-one-spectrier'].includes(foe.ability) && hasAbility(foe, foe.ability));
 }
 function canFlinch(pk) { return pk?.stats.hp > 0 && !pk?.isDynamaxed && !hasAbility(pk, 'inner-focus'); }
 function abilityPreventsIntimidate(pk) {
@@ -6339,7 +6360,7 @@ function getRealSpeed(pk, isPlayer) {
     if (pk.status === 'par' && !hasAbility(pk, 'quick-feet')) speed *= 0.5;
     if (hasAbility(pk, 'quick-feet') && pk.status !== 'none') speed *= 1.5;
     if (!pk.isDynamaxed && hasItem(pk, 'choice-scarf')) speed *= 1.5;
-    if (SPEED_HALVING_ITEMS.has(pk.item)) speed *= 0.5;
+    if (SPEED_HALVING_ITEMS.has(pk.item) && itemEffectActive(pk)) speed *= 0.5;
     if (hasItem(pk, 'quick-powder') && speciesIs(pk, 'ditto')) speed *= 2;
     if (sideField(isPlayer).tailwind > 0) speed *= 2;
     const weather = effectiveWeatherFor(pk);
@@ -6361,9 +6382,10 @@ function isGrounded(pk) {
 }
 function applyPriorityAbilityModifiers(pk, move, basePriority) {
     let priority = basePriority;
+    if (move.origName === 'grassy-glide' && State.field.terrain?.name === 'grassy' && isGrounded(pk)) priority++;
     if (hasAbility(pk, 'prankster') && move.category === 'status') priority += 1;
     if (hasAbility(pk, 'gale-wings') && effectiveMoveType(pk, move) === 'flying' && pk.stats.hp === pk.stats.maxHp) priority += 1;
-    if (hasAbility(pk, 'triage') && (move.healing > 0 || move.drain > 0 || moveHasFlag(move, 'heal'))) priority += 3;
+    if (!(move.isZMove && move.category !== 'status') && hasAbility(pk, 'triage') && (move.healing > 0 || move.drain > 0 || moveHasFlag(move, 'heal'))) priority += 3;
     return priority;
 }
 function naturalMovePriority(pk, move) {
@@ -6385,19 +6407,29 @@ function createTurnMoveInstance(move) {
     if (!move) return { ...STRUGGLE_MOVE };
     return { ...move, sourceMove: move.sourceMove || move };
 }
+// 反応技が見るのは相手の確定コマンド。交代・反動・行動済みの相手は対象外。
+function prepareReaction(move, target, actions, ordering) {
+    const reply = actions.find(x => (x.actor || x.atk) === target && x.type !== 'switch' && x.move && !x.move.v17Instructed);
+    const attack = reply?.move;
+    const ready = Boolean(attack && !attack.isRechargeTurn && attack.origName !== '__recharge__'
+        && attack.category !== 'status' && isDamagingMove(attack));
+    move.reactionTarget = target;
+    if (move.origName === 'sucker-punch') {
+        move.suckerPunchReady = ready;
+        return;
+    }
+    const priority = ready ? (reply.priority ?? naturalMovePriority(target, attack)) : 0;
+    move.upperHandReady = priority > 0;
+    if (ordering) move.priorityOverride = move.upperHandReady ? priority + 1 : 0;
+}
+function isReactionMove(move) {
+    return move?.origName === 'upper-hand' || move?.origName === 'sucker-punch';
+}
 function configureReactiveMovePriorities(actions) {
-    for (let index = 0; index < actions.length; index++) {
-        const action = actions[index];
-        if (action.move?.origName !== 'upper-hand') continue;
-        const targetAction = actions[(index + 1) % actions.length];
-        const targetPriority = naturalMovePriority(targetAction.atk, targetAction.move);
-        const ready = isUpperHandTriggerMove(targetAction.atk, targetAction.move);
-        action.move.upperHandReady = ready;
-        action.move.upperHandTarget = targetAction.atk;
-        action.move.upperHandTargetMove = targetAction.move?.origName || null;
-        action.move.upperHandTargetPriority = targetPriority;
-        // 条件成立時は相手の先制技よりちょうど1高い優先度。非成立時は通常優先度0で失敗処理へ進む。
-        action.move.priorityOverride = ready ? targetPriority + 1 : 0;
+    for (const action of actions) {
+        if (!isReactionMove(action.move)) continue;
+        const target = action.def || action.targets?.[0];
+        prepareReaction(action.move, target, actions, true);
     }
 }
 function announceFocusPunchPreparation(pk, move) {
@@ -6413,7 +6445,11 @@ function pinchBerryThresholdMet(pk) {
     const threshold = hasAbility(pk, 'gluttony') ? 1 / 2 : 1 / 4;
     return pk.stats.hp <= pk.stats.maxHp * threshold;
 }
-function priorityItemActivated(pk) {
+function priorityItemActivated(pk, move) {
+    if (move && move.category !== 'status' && !move.isRechargeTurn && hasAbility(pk, 'quick-draw') && Math.random() < 0.3) {
+        logMsg(`⚡ ${escapeHTML(pk.name)} の クイックドロウ が発動！`);
+        return true;
+    }
     if (hasItem(pk, 'custap-berry') && pinchBerryThresholdMet(pk) && !berryUseBlocked(pk)) {
         consumeHeldItem(pk);
         logMsg(`🍓 ${escapeHTML(pk.name)} の イバンのみ が発動！`);
@@ -6846,7 +6882,7 @@ function scoreEnemyMove(enemy, player, move, context = {}) {
     let score = Math.random() * 1.2;
     if (isDamagingMove(move)) {
         // はやてがえしは相手の予約技を見て評価するため、通常の条件判定より先に専用スコアを使う。
-        if (move.origName !== 'upper-hand' && !conditionalMoveTargetValid(enemy, player, move, false)) return -60;
+        if (!isReactionMove(move) && !conditionalMoveTargetValid(enemy, player, move, false)) return -60;
         const damage = estimateMoveDamage(enemy, player, move, false);
         const fraction = damage / Math.max(1, player.stats.maxHp);
         score += fraction * 24;
@@ -6959,6 +6995,11 @@ function chooseEnemyAction(enemy, context = {}) {
     if (enemy?.volatile?.rampageMove) return { type: 'move', move: { ...enemy.volatile.rampageMove, sourceMove: enemy.volatile.rampageMove, isRampageContinuation: true, pp: Infinity } };
     if (enemy?.volatile?.chargingMove) return { type: 'move', move: enemy.volatile.chargingMove };
     const player = State.playerTeam[State.activePlayerIdx];
+    if(v56Advanced){
+        const decision=v56SingleAction(enemy,context.allowSwitch!==false);
+        State.ai.enemyLastDecision=decision;
+        return decision;
+    }
     const switchDecision = context.allowSwitch === false ? null : evaluateEnemySwitch(enemy, player);
     if (switchDecision) {
         State.ai.enemyLastDecision = switchDecision;
@@ -6970,24 +7011,35 @@ function chooseEnemyAction(enemy, context = {}) {
     return decision;
 }
 
+// 優先度内の順序。トリックルームは素早さの比較だけを逆転する。
+function actionDelay(pk, move) {
+    if (FORCED_LAST_ITEMS.has(pk.item) && itemEffectActive(pk)) return 2;
+    if (hasAbility(pk, 'stall') || (move.category === 'status' && hasAbility(pk, 'mycelium-might'))) return 1;
+    return 0;
+}
+function prepareActionOrder(action) {
+    const pk = action.actor || action.atk;
+    const switching = action.type === 'switch';
+    action.priority = switching ? 10 : effectivePriority(pk, action.move);
+    action.quick = !switching && priorityItemActivated(pk, action.move);
+    action.delay = switching ? 0 : actionDelay(pk, action.move);
+    action.speed = getRealSpeed(pk, action.isPlayer);
+    return action;
+}
+function compareActionOrder(a, b) {
+    if (a.priority !== b.priority) return b.priority - a.priority;
+    if (a.quick !== b.quick) return a.quick ? -1 : 1;
+    if (a.delay !== b.delay) return a.delay - b.delay;
+    if (a.speed !== b.speed) return State.field.trickRoom > 0 ? a.speed - b.speed : b.speed - a.speed;
+    return a.tie != null && b.tie != null ? a.tie - b.tie : (Math.random() < 0.5 ? -1 : 1);
+}
 function determineOrder(player, enemy, playerMove, enemyMove) {
-    const pQuick = priorityItemActivated(player);
-    const eQuick = priorityItemActivated(enemy);
     const actions = [
-        { atk: player, def: enemy, move: createTurnMoveInstance(playerMove), isPlayer: true, quick: pQuick, speed: getRealSpeed(player, true), lagging: itemEffectActive(player) && FORCED_LAST_ITEMS.has(player.item) },
-        { atk: enemy, def: player, move: createTurnMoveInstance(enemyMove), isPlayer: false, quick: eQuick, speed: getRealSpeed(enemy, false), lagging: itemEffectActive(enemy) && FORCED_LAST_ITEMS.has(enemy.item) }
+        { atk:player, def:enemy, move:createTurnMoveInstance(playerMove), isPlayer:true },
+        { atk:enemy, def:player, move:createTurnMoveInstance(enemyMove), isPlayer:false }
     ];
     configureReactiveMovePriorities(actions);
-    actions.sort((a, b) => {
-        const aPriority = effectivePriority(a.atk, a.move);
-        const bPriority = effectivePriority(b.atk, b.move);
-        if (aPriority !== bPriority) return bPriority - aPriority;
-        if (a.quick !== b.quick) return a.quick ? -1 : 1;
-        if (a.lagging !== b.lagging) return a.lagging ? 1 : -1;
-        if (a.speed !== b.speed) return State.field.trickRoom > 0 ? a.speed - b.speed : b.speed - a.speed;
-        return Math.random() < 0.5 ? -1 : 1;
-    });
-    return actions;
+    return actions.map(prepareActionOrder).sort(compareActionOrder);
 }
 
 function decrementPP(move, defender, attacker=null) {
@@ -7002,6 +7054,32 @@ function isTargetingOpponent(move) {
 }
 function isDirectPokemonTarget(move) {
     return !['user', 'users-field', 'opponents-field', 'user-and-allies', 'all-allies', 'entire-field', 'all-pokemon'].includes(move.target);
+}
+// 単体・範囲技とダブル専用技で共通。味方への支援や場を対象にする技は除く。
+function priorityBlocked(atk, def, move, announce = true) {
+    if (!def || atk === def || isPlayerPokemon(atk) === isPlayerPokemon(def) || !isDirectPokemonTarget(move)) return false;
+    if (move.category === 'status' && hasAbility(atk, 'prankster') && def.types.includes('dark')) {
+        if(announce) logMsg(`🌑 ${escapeHTML(def.name)} には いたずらごころの技が効かなかった！`);
+        return true;
+    }
+    if (effectivePriority(atk, move) <= 0) return false;
+    const protectors = isDoubleBattle() ? [def, partnerOf(def)] : [def];
+    const holder = protectors.find(pk => pk?.stats.hp > 0 &&
+        ['queenly-majesty','dazzling','armor-tail'].includes(pk.ability) &&
+        hasEffectiveAbility(pk, pk.ability, atk));
+    if (holder) {
+        if(announce) logMsg(`👑 ${escapeHTML(holder.name)} の ${escapeHTML(abilityName(holder.ability))} が先制技を防いだ！`);
+        return true;
+    }
+    if (State.field.terrain?.name === 'psychic' && isGrounded(def)) {
+        if(announce) logMsg(`🔮 サイコフィールドが ${escapeHTML(def.name)} を先制技から守った！`);
+        return true;
+    }
+    if (sideField(isPlayerPokemon(def)).quickGuard > 0) {
+        if(announce) logMsg(`🛡️ ファストガードが ${escapeHTML(move.name)} を防いだ！`);
+        return true;
+    }
+    return false;
 }
 function canAct(pk, selectedMove = null) {
     if (!pk.isDynamaxed && pk.volatile?.torment > 0 && selectedMove?.origName === pk.lastMove) {
@@ -7696,7 +7774,7 @@ async function performAction(atk, def, move, isPlayer) {
         updateBattleUI();
         return;
     }
-    if (move.origName === 'upper-hand' && !conditionalMoveTargetValid(atk, def, move, true)) {
+    if (isReactionMove(move) && !conditionalMoveTargetValid(atk, def, move, true)) {
         updateBattleUI();
         return;
     }
@@ -7783,12 +7861,7 @@ async function performAction(atk, def, move, isPlayer) {
     }
 
     const v48AllyHeal=isDoubleBattle()&&atk!==def&&isPlayerPokemon(atk)===isPlayerPokemon(def)&&(V48_TARGET_HEAL.has(move.origName)||move.origName==='pollen-puff');
-    if (!v48AllyHeal && isDirectPokemonTarget(move) && move.category === 'status' && hasAbility(atk, 'prankster') && def.types.includes('dark')) {
-        logMsg(`🌑 ${escapeHTML(def.name)} には いたずらごころの技が効かなかった！`); return;
-    }
-    if (!v48AllyHeal && isDirectPokemonTarget(move) && effectivePriority(atk, move) > 0 && ['queenly-majesty','dazzling','armor-tail'].includes(def.ability) && !ignoresAbilities(atk, def)) {
-        logMsg(`👑 ${escapeHTML(def.name)} の ${escapeHTML(abilityName(def.ability))} が先制技を防いだ！`); return;
-    }
+    if (priorityBlocked(atk, def, move)) return;
     if (isDirectPokemonTarget(move) && move.category === 'status' && hasEffectiveAbility(def, 'good-as-gold', atk)) {
         logMsg(`✨ ${escapeHTML(def.name)} の おうごんのからだ で変化技を無効化した！`); return;
     }
@@ -7843,7 +7916,6 @@ async function performAction(atk, def, move, isPlayer) {
     const guardBlocked =
         ((defendingSide.matBlock||0)>0 && isDamagingMove(move) && isTargetingOpponent(move)) ||
         ((defendingSide.wideGuard||0)>0 && isDamagingMove(move) && spreadTargets.has(move.target)) ||
-        ((defendingSide.quickGuard||0)>0 && effectivePriority(atk,move)>0 && isTargetingOpponent(move)) ||
         ((defendingSide.craftyShield||0)>0 && move.category==='status' && isTargetingOpponent(move));
     if (guardBlocked && !v48AllyHeal) {
         logMsg(`🛡️ ${escapeHTML(def.name)} 側のガードが ${escapeHTML(move.name)} を防いだ！`);
@@ -9303,7 +9375,7 @@ async function checkFaint(preferredPlayerIndex = null, preferredEnemyIndex = nul
         logMsg(`💀 相手の ${escapeHTML(enemy.name)} はたおれた！`);
         await sleep(650);
         const preferredEnemyIsValid = Number.isInteger(preferredEnemyIndex) && State.enemyTeam[preferredEnemyIndex]?.stats.hp > 0;
-        State.activeEnemyIdx = preferredEnemyIsValid ? preferredEnemyIndex : State.enemyTeam.findIndex(pk => pk.stats.hp > 0);
+        State.activeEnemyIdx = preferredEnemyIsValid ? preferredEnemyIndex : v56Advanced ? v56Replacement(State.enemyTeam,[]) : State.enemyTeam.findIndex(pk => pk.stats.hp > 0);
         enemy = State.enemyTeam[State.activeEnemyIdx];
         resetOnSwitch(enemy, false);
         logMsg(`相手は <b>${escapeHTML(enemy.name)}</b> を繰り出した！`);
@@ -9396,43 +9468,129 @@ function v47ValidNextOpponent(preview,mode,streak){
             Array.isArray(pk.moves) && pk.moves.length>0 && Array.isArray(pk.types) && pk.types.some(t=>TYPE_ID_SET.has(t))));
 }
 function v47OpponentReady(){return v47ValidNextOpponent(State.nextOpponent,State.battleMode,State.streak);}
-// ヒントは決定済み個体のデータのみで算出。乱数、AI内部状態、プレイヤーの選出には依存しない。
-function v47BuildOpponentHint(team,mode){
-    const counts=new Map();
-    for(const pk of team){for(const type of new Set(pk.battleBaseTypes||pk.types||[])){if(TYPE_ID_SET.has(type))counts.set(type,(counts.get(type)||0)+1);}}
-    const sorted=[...counts].sort((a,b)=>b[1]-a[1]||TYPE_IDS.indexOf(a[0])-TYPE_IDS.indexOf(b[0]));
-    const common=sorted.filter(([type,n])=>n>=2&&n===sorted[0]?.[1]);
-    const typeHint=common.length&&common.length<=2?`${common.map(([type])=>TYPE_NAMES[type]).join('・')}タイプの ポケモンが 多いようです。`:'タイプの 偏りが少ない さまざまなポケモンを 使うようです。';
-    const moves=team.flatMap(pk=>pk.moves||[]).filter(m=>m&&m.origName);
+// 交換前に確定したチームだけを参照。再表示やヒント送りで対戦の乱数を消費しない。
+function v56HintBook(team,mode){
+    const dbl=mode==='double', moves=team.flatMap(pk=>pk.moves||[]).filter(m=>m?.origName);
+    const names=new Set(moves.map(m=>m.origName)),abilities=new Set(team.map(pk=>pk.origAbility||pk.ability));
+    const items=new Set(team.map(pk=>pk.origItem||pk.item));
+    const has=(...ns)=>ns.some(n=>names.has(n)),ability=(...ns)=>ns.some(n=>abilities.has(n));
+    const typesOf=p=>[...new Set(p.battleBaseTypes?.length?p.battleBaseTypes:p.types||[])].filter(t=>TYPE_ID_SET.has(t));
+    const key=mode+'|'+team.map(p=>[p.id,typesOf(p).join('/'),p.origAbility||p.ability,p.origItem||p.item,...(p.moves||[]).map(m=>m?.origName)].join(',')).join('|');
+    let seed=0;
+    for(const ch of key)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
+    function roll(label){
+        let n=seed;
+        for(const ch of label)n=(Math.imul(n^ch.charCodeAt(0),16777619))>>>0;
+        return (n^(n>>>16))>>>0;
+    }
+    const pick=(id,lines)=>lines[roll(id)%lines.length];
+    const counts=TYPE_IDS.map(t=>[t,team.filter(p=>typesOf(p).includes(t)).length]).sort((a,b)=>b[1]-a[1]);
+    const common=counts.filter(([t,n])=>n>=2&&n===counts[0][1]);
+    const types=common.slice(0,2).map(([t])=>TYPE_NAMES[t]).join('・');
+    const typeHint=types?pick('types',[
+        types+'タイプが目立つね。交代先にも気を配ろう。',
+        '相手には'+types+'タイプが多いみたいだ。',
+        types+'タイプと何度か顔を合わせそうだ。',
+        '手持ちを選ぶなら、'+types+'タイプとの相性を見ておこう。'
+    ]):pick('mixed-types',[
+        'タイプはばらばら。交代先をいくつか考えておこう。',
+        '同じタイプの重なりが少ないチームだ。',
+        'いろんなタイプがそろっているよ。技の幅が頼りになりそうだ。',
+        'タイプの偏りは小さいね。ひとつの得意技に頼りすぎないように。'
+    ]);
     const physical=moves.filter(m=>m.category==='physical').length,special=moves.filter(m=>m.category==='special').length;
-    const attackCount=physical+special;
-    const offense=attackCount===0?'変化技を中心に 戦うようです。':physical/attackCount>=.7?'物理技を 多く覚えているようです。':special/attackCount>=.7?'特殊技を 多く覚えているようです。':'物理技と 特殊技の 両方を使うようです。';
-    const has=(pk,names)=>pk.moves?.some(m=>names.includes(m.origName));
-    const ability=(pk,names)=>names.includes(pk.origAbility||pk.ability);
-    const groups=[
-        {label:'天候を 変える手段が あるようです。',test:pk=>has(pk,[...WEATHER_SETUP_MOVES])||ability(pk,['drizzle','drought','sand-stream','snow-warning','desolate-land','primordial-sea','delta-stream'])},
-        {label:'場のフィールドを 変える手段が あるようです。',test:pk=>has(pk,[...TERRAIN_SETUP_MOVES])||ability(pk,['electric-surge','grassy-surge','misty-surge','psychic-surge','hadron-engine'])},
-        {label:'素早さや 行動順を 変える手段が あるようです。',test:pk=>has(pk,['tailwind','trick-room','icy-wind','electroweb','thunder-wave','string-shot','scary-face','quash','after-you'])},
-        {label:'能力を 高める技を 持つようです。',test:pk=>has(pk,[...BATON_PASS_PRIMARY_SETUP_MOVES])},
-        {label:'状態異常を 狙える技を 持つようです。',test:pk=>has(pk,['will-o-wisp','toxic','poison-powder','sleep-powder','spore','hypnosis','yawn','glare','stun-spore','thunder-wave','sing','lovely-kiss','dark-void'])},
-        {label:'HPを 回復する手段が あるようです。',test:pk=>pk.moves?.some(m=>m.healing>0||m.drain>0)||['leftovers','black-sludge','sitrus-berry'].includes(pk.origItem||pk.item)||ability(pk,['regenerator','poison-heal','rain-dish','ice-body'])},
-        {label:'交代を 利用する技を 持つようです。',test:pk=>has(pk,['u-turn','volt-switch','flip-turn','parting-shot','baton-pass','chilly-reception','teleport'])},
-        {label:'壁や 設置技で 場を整える手段が あるようです。',test:pk=>has(pk,['reflect','light-screen','aurora-veil','stealth-rock','spikes','toxic-spikes','sticky-web'])},
-        ...(mode==='double'?[{label:'味方を 支援する技を 持つようです。',test:pk=>has(pk,['helping-hand','follow-me','rage-powder','wide-guard','quick-guard','coaching','heal-pulse','life-dew','pollen-puff','instruct','after-you'])},{label:'複数の相手を 攻撃できる技を 持つようです。',test:pk=>pk.moves?.some(m=>['physical','special'].includes(m.category)&&['all-opponents','all-other-pokemon','all-pokemon'].includes(m.target))}]:[])
-    ];
-    const strategies=groups.map(g=>({...g,count:team.filter(g.test).length})).filter(g=>g.count>0).sort((a,b)=>b.count-a.count);
-    return [{label:'タイプ傾向',text:typeHint},{label:'攻撃傾向',text:offense},...(strategies.length?[{label:'戦術のヒント',text:strategies[0].label}]:[])];
+    const total=physical+special,ratio=physical/Math.max(1,total);
+    const offense=!total?pick('status-only',['変化技だけの構成だ。長期戦に備えよう。','直接攻撃よりも、変化技への対策が大切だ。']):
+        ratio>=.7?pick('physical',['物理技が多いよ。防御の高い仲間の出番だ。','物理攻撃が中心だ。やけどを狙ってみるのも手だね。','物理技に備えて、防御を固めておこう。','物理技が目立つ。攻撃を下げる手はあるかな？']):
+        ratio<=.3?pick('special',['特殊技が多いよ。特防の高い仲間が頼りになりそうだ。','特殊攻撃が中心だ。特防を上げる機会を探そう。','特殊技への備えを忘れずに。ひかりのかべが役立つかも。','特殊技が目立つ。相手の特攻を下げられるかな？']):
+        pick('mixed',['物理技も特殊技もある。受ける相手をよく選ぼう。','攻め方は物理と特殊の両方だ。守りを片方に寄せすぎないで。','物理と特殊を織り交ぜてくるよ。','防御も特防も試されそうだ。物理技と特殊技を両方持っている。']);
+    const tactics=[];
+    function tip(id,weight,...lines){
+        tactics.push({id,weight,tie:roll('rank/'+id),text:pick('text/'+id,lines)});
+    }
+    const rain=has('rain-dance')||ability('drizzle','primordial-sea');
+    const sun=has('sunny-day')||ability('drought','desolate-land','orichalcum-pulse');
+    const sand=has('sandstorm')||ability('sand-stream','sand-spit');
+    const snow=has('hail','snowscape')||ability('snow-warning');
+    if(rain&&ability('swift-swim'))tip('rain',10,'雨を降らせて一気に加速できる組み合わせだ。','雨が降ると、こちらの先手が危ういよ。');
+    else if(rain)tip('rain',5,'雨を降らせる手があるよ。ほのお技の威力に注意。','雨に変わるかも。みず技を受けられる仲間がいると安心だ。');
+    if(sun&&ability('chlorophyll'))tip('sun',10,'日差しが強くなると、すばやさを伸ばす相手がいるよ。','晴れた途端に行動順が変わるかもしれない。');
+    else if(sun)tip('sun',5,'日差しを強められるよ。みず技が弱まるかも。','晴れに持ち込む手がある。ほのお技に気をつけて。');
+    if(sand)tip('sand',5,'砂あらしを起こせるようだ。残りHPに余裕を持とう。','砂あらしで少しずつ削られるかもしれないよ。');
+    if(snow&&has('aurora-veil'))tip('snow',10,'寒い天候を利用して、物理と特殊の両方を防ぐ壁を張れるよ。','雪やあられが来たら、続けて守りを固めてくるかも。');
+    else if(snow)tip('snow',5,'雪やあられを呼べる構成だ。こおり技に気をつけて。','天気を雪かあられに変える手段があるみたい。');
+    if(ability('delta-stream'))tip('wind',5,'強い風で、ひこうタイプの弱点を補えるようだ。');
+    if(has('psychic-terrain')||ability('psychic-surge'))tip('psychic',7,'場を変えて、地面にいる仲間を先制技から守れるよ。','先制技に頼るなら、サイコフィールドに注意しよう。');
+    if(has('grassy-terrain')||ability('grassy-surge'))tip('grassy',5,'足元を草で覆う手がある。くさ技の威力に注意だ。','草のフィールドでは、地面にいる相手のHP回復を計算に入れよう。');
+    if(has('electric-terrain','misty-terrain')||ability('electric-surge','misty-surge','hadron-engine'))tip('terrain',5,'場を変えて、地面にいる相手への眠りを防げるよ。','眠らせたいなら、先に足元のフィールドを確かめよう。');
+    if(has('trick-room'))tip('room',9,'すばやさの順を逆転できる。遅い仲間にも出番があるよ。','遅い相手が先に動く展開に備えておこう。');
+    if(has('tailwind'))tip('tailwind',7,'追い風でチーム全体を速くできるよ。','風に乗って一斉に先手を狙える構成だ。');
+    if(has('icy-wind','electroweb','string-shot','scary-face','bulldoze','rock-tomb'))tip('slow',5,'こちらのすばやさを下げる技があるよ。','すばやさを下げられると、次は先手を取られるかも。');
+    if((has('quick-guard')&&dbl)||ability('queenly-majesty','armor-tail','dazzling'))tip('shield',8,'先制技を防ぐ手がある。普通の攻撃技も用意しよう。','先制技でとどめを狙うと、止められるかもしれないよ。');
+    if(moves.some(m=>['physical','special'].includes(m.category)&&canonicalMovePriorityValue(m.origName,m.priority)>0))tip('priority',6,'先制攻撃があるよ。残りHPが少ないときは要注意。','すばやさで勝っていても、先に一撃もらうかも。');
+    if(has(...BATON_PASS_PRIMARY_SETUP_MOVES))tip('boost',5,'能力を上げる技がある。自由に動ける時間を与えないように。','長く居座らせると、能力を高められそうだ。');
+    if(has('spore','sleep-powder','hypnosis','yawn','sing','lovely-kiss','dark-void'))tip('sleep',7,'こちらを眠らせる技がある。眠りへの備えはできているかな？','眠らされている間に流れを取られないように。');
+    if(has('toxic','poison-powder','will-o-wisp','glare','stun-spore','thunder-wave','poison-gas'))tip('status',5,'状態異常にする技があるよ。交代先も考えておこう。','状態異常で動きを鈍らせてくるかも。');
+    if(has('reflect','light-screen','aurora-veil'))tip('walls',6,'壁を張って攻撃をしのぐ手がある。','壁が残っている間は、能力を上げるチャンスかも。');
+    if(has(...V56_HAZARDS))tip('hazards',6,'交代先に仕掛けが待っているかも。場をよく見てね。','場に罠を仕掛けられる。交代を繰り返すときは注意しよう。');
+    if(has('u-turn','volt-switch','flip-turn','parting-shot','baton-pass','chilly-reception','teleport'))tip('pivot',5,'技を使いながら交代できるよ。次に出てくる相手も意識しよう。','相性が有利でも油断しないで。技で入れ替わる手がある。');
+    if(moves.some(m=>m.drain>0))tip('drain',5,'攻撃しながらHPを吸い取る技があるよ。','削ったHPを攻撃で取り戻せる相手がいる。');
+    if(moves.some(m=>m.healing>0&&!V48_TARGET_HEAL.has(m.origName))||items.has('leftovers')||items.has('sitrus-berry')||ability('regenerator','poison-heal','ice-body','rain-dish'))tip('heal',4,'HPを回復する手がある。一気に攻める機会を探そう。','回復される前に、もう一撃入れられるといいね。');
+    if(items.has('focus-sash')||ability('sturdy'))tip('sash',6,'HPが満タンだと、一撃に耐える相手がいるかも。','一撃に耐える備えがある。連続技が役立つかも。');
+    if(ability('intimidate'))tip('intimidate',5,'登場と同時に攻撃を下げる相手がいるよ。','物理で攻めるなら、相手が場に出た直後の攻撃低下に注意。');
+    if(ability('neutralizing-gas'))tip('gas',7,'特性を抑え込む相手がいる。技だけでも戦えるかな？','特性を頼りにすると、計算が狂うかもしれないよ。');
+    if(has('taunt','encore','disable','torment'))tip('restrict',5,'使える技を制限する手がある。次の一手も考えておこう。','予定していた技を封じられるかもしれない。');
+    if(dbl){
+        if(has('follow-me','rage-powder'))tip('redirect',9,'攻撃を引き寄せて隣を守れるよ。範囲技があると心強い。','狙った相手に攻撃が届かないかも。二体を巻き込む技はあるかな？');
+        if(has('wide-guard'))tip('wide',8,'範囲攻撃をまとめて防げる。単体を狙う技も残しておこう。','二体同時に狙う技を防がれるかも。');
+        if(has('helping-hand','coaching','instruct','after-you','quash'))tip('support',8,'二体で連携して攻める手がある。支援役を見極めよう。','味方の攻撃を助ける技があるよ。片方の動きにも注目だ。');
+        if(has('heal-pulse','life-dew','pollen-puff','floral-healing','jungle-healing','lunar-blessing'))tip('partnerHeal',7,'隣の仲間を回復できる。狙いを合わせて攻めよう。','あと一押しのところで、隣から回復が飛んでくるかも。');
+        if(moves.some(m=>['physical','special'].includes(m.category)&&['all-opponents','all-other-pokemon','all-pokemon'].includes(m.target)))tip('spread',7,'二体をまとめて攻撃できるよ。二体とも同じ弱点だと危ないね。','範囲攻撃がある。前に出す二体の弱点を見比べてみよう。');
+    }
+    if(ability('levitate','earth-eater'))tip('ground',4,'じめん技を特性でかわす相手がいるよ。','じめん技が効くかどうか、タイプだけで決めつけないで。');
+    if(ability('water-absorb','storm-drain','dry-skin'))tip('water',4,'みず技を吸収する相手がいる。攻撃先に気をつけてね。','みず技を受けて得をする相手がいるよ。');
+    if(ability('volt-absorb','motor-drive','lightning-rod'))tip('electric',4,'でんき技を特性で無効にできる相手がいる。','でんき技が相手を助けることもあるよ。別の攻め手も用意しよう。');
+    if(moves.some(m=>m.maxHits>1))tip('multi',4,'一度に何発も当たる技がある。残りHPに気をつけて。','連続技があるよ。一撃に耐えられても油断はできない。');
+    if(total&&total===moves.length)tip('allDamage',3,'全員が攻撃技だけをそろえている。受け出しは慎重に。','変化技を持たずに攻めてくるよ。タイプ相性が大切だ。');
+    if(!tactics.length&&total>0)tip('balance',1,'変化技も持っているよ。攻撃以外の動きも見ておこう。','変化技に警戒して、早めに主導権を取ろう。');
+    if(!tactics.length)tip('pace',1,'まずは相手の出方を見てみよう。','先手を取って、早めに主導権を握りたいね。');
+    tactics.sort((a,b)=>b.weight-a.weight||a.tie-b.tie);
+    return {typeHint,offense,tactics:tactics.slice(0,3)};
+}
+function v47BuildOpponentHint(team,mode,page=0,book=v56HintBook(team,mode)){
+    return [{label:'タイプ傾向',text:book.typeHint},{label:'攻撃傾向',text:book.offense},
+        {label:'戦術のヒント',text:book.tactics[page%book.tactics.length].text}];
 }
 function v47RenderOpponentHint(status='ready'){
     const panel=document.getElementById('next-opponent-hint-lines'),retry=document.getElementById('btn-retry-next-opponent');
+    const next=document.getElementById('v56-hint-next'),preview=State.nextOpponent;
     document.getElementById('next-opponent-hint-round').textContent=`第${State.streak+1}戦・${isDoubleBattle()?'ダブル':'シングル'}`;
     panel.replaceChildren();retry.classList.toggle('hidden',status!=='error');retry.disabled=status!=='error';
-    if(status==='ready'&&v47OpponentReady()){
-        for(const line of v47BuildOpponentHint(State.nextOpponent.team,State.battleMode)){
-            const row=document.createElement('div'),label=document.createElement('span');label.className='v47-hint-label';label.textContent=line.label;row.append(label,document.createTextNode(line.text));panel.appendChild(row);
-        }
-    }else panel.textContent=status==='error'?'次戦の相手を準備できませんでした。通信状態を確認して再取得してください。':'次戦の相手を準備しています…';
+    if(next){next.onclick=null;next.classList.add('hidden');next.disabled=true;}
+    if(status!=='ready'||!v47OpponentReady()){
+        panel.textContent=status==='error'?'次戦の相手を準備できませんでした。通信状態を確認して再取得してください。':'次戦の相手を準備しています…';
+        return;
+    }
+    const book=v56HintBook(preview.team,preview.battleMode);
+    const count=book.tactics.length;
+    let page=0;
+    const lines=v47BuildOpponentHint(preview.team,preview.battleMode,0,book);
+    const nodes=lines.map(line=>{
+        const row=document.createElement('div'),label=document.createElement('span'),text=document.createElement('span');
+        label.className='v47-hint-label';label.textContent=line.label;text.textContent=line.text;
+        row.append(label,text);panel.appendChild(row);return text;
+    });
+    if(next&&count>1){
+        next.classList.remove('hidden');next.disabled=false;
+        const update=()=>{next.textContent=`別のヒント　${page+1} / ${count} ›`;};
+        next.onclick=()=>{
+            if(State.nextOpponent!==preview||!v47OpponentReady())return;
+            page=(page+1)%count;nodes[2].textContent=book.tactics[page].text;update();
+        };
+        update();
+    }
 }
+
 async function v47PrepareNextOpponent(validate){
     if(v47OpponentReady()){v47RenderOpponentHint();validate();return true;}
     if(v47OpponentRequest)return v47OpponentRequest.promise;
@@ -9623,29 +9781,6 @@ const v14BaseEffectiveWeatherFor = effectiveWeatherFor;
 effectiveWeatherFor = function(pk) {
     if (pk && hasAbility(pk, 'mega-sol')) return 'sun';
     return v14BaseEffectiveWeatherFor(pk);
-};
-
-const v14BasePriorityItems = priorityItemActivated;
-priorityItemActivated = function(pk) {
-    if (hasAbility(pk, 'quick-draw') && Math.random() < 0.3) {
-        logMsg(`⚡ ${escapeHTML(pk.name)} の クイックドロウ が発動！`);
-        return true;
-    }
-    return v14BasePriorityItems(pk);
-};
-
-const v14BaseDetermineOrder = determineOrder;
-determineOrder = function(player, enemy, playerMove, enemyMove) {
-    const result = v14BaseDetermineOrder(player, enemy, playerMove, enemyMove);
-    result.sort((a, b) => {
-        const ap = effectivePriority(a.atk, a.move), bp = effectivePriority(b.atk, b.move);
-        if (ap !== bp) return bp - ap;
-        const aLast = hasAbility(a.atk, 'stall') || (hasAbility(a.atk, 'mycelium-might') && a.move.category === 'status');
-        const bLast = hasAbility(b.atk, 'stall') || (hasAbility(b.atk, 'mycelium-might') && b.move.category === 'status');
-        if (aLast !== bLast) return aLast ? 1 : -1;
-        return 0;
-    });
-    return result;
 };
 
 const v14BaseCheckAccuracy = checkAccuracy;
@@ -10327,7 +10462,7 @@ function requiredBattleTeamSize() { return isDoubleBattle() ? 4 : 3; }
 function requiredActiveCount() { return isDoubleBattle() ? 2 : 1; }
 function updateRulesetModeLabel() {
     const label = document.getElementById('current-ruleset-label');
-    if (label) label.textContent = `${isDoubleBattle() ? 'ダブル' : 'シングル'}`;
+    if (label) label.textContent = (isDoubleBattle() ? 'ダブル' : 'シングル')+(v56Advanced?'・上級':'');
 }
 State.battleMode = getSelectedBattleMode();
 State.activePlayerIndices = [];
@@ -10393,12 +10528,6 @@ const v17BaseActiveFoe = activeFoe;
 activeFoe = function(isPlayer) { return isDoubleBattle() ? activePokemonList(!isPlayer)[0] || null : v17BaseActiveFoe(isPlayer); };
 const v17BaseActiveOpponentOf = activeOpponentOf;
 activeOpponentOf = function(pk) { return isDoubleBattle() ? opponentsOf(pk)[0] || null : v17BaseActiveOpponentOf(pk); };
-const v17BaseBerryUseBlocked = berryUseBlocked;
-berryUseBlocked = function(pk) {
-    if (!isDoubleBattle()) return v17BaseBerryUseBlocked(pk);
-    if (hasAbility(pk, 'klutz')) return true;
-    return opponentsOf(pk).some(foe => ['unnerve','as-one-glastrier','as-one-spectrier'].includes(foe.ability));
-};
 const v17BaseEffectiveWeatherName = effectiveWeatherName;
 effectiveWeatherName = function() {
     if (!isDoubleBattle()) return v17BaseEffectiveWeatherName();
@@ -10641,20 +10770,27 @@ function selectEnemyDoubleAction(actorIndex){
     if(!actionableDoubleIndices(false).includes(actorIndex))return null;
     return weightedNearBest(v46DoubleCandidates(actorIndex));
 }
-function doubleActionPriority(action){
-    if(action.type==='switch')return 10000;
-    const actor=(action.isPlayer?State.playerTeam:State.enemyTeam)[action.actorIndex];
-    return effectivePriority(actor,action.move)*1000+(priorityItemActivated(actor)?500:0);
-}
-function orderDoubleActions(actions){
-    return actions.map(a=>{const actor=(a.isPlayer?State.playerTeam:State.enemyTeam)[a.actorIndex];return{...a,actor,priority:doubleActionPriority(a),lagging:a.type==='move'&&itemEffectActive(actor)&&FORCED_LAST_ITEMS.has(actor.item),speed:getRealSpeed(actor,a.isPlayer),tie:Math.random()};}).sort((a,b)=>{
-        if(b.priority!==a.priority)return b.priority-a.priority;
-        // こうこうのしっぽ・まんぷくおこうは同じ優先度帯で最後に動く。
-        // トリックルーム中もこの後攻指定は逆転せず、交代行動は対象外。
-        if(a.lagging!==b.lagging)return a.lagging?1:-1;
-        if(a.speed!==b.speed)return State.field.trickRoom>0?a.speed-b.speed:b.speed-a.speed;
-        return a.tie-b.tie;
+function orderDoubleActions(actions) {
+    const planned = actions.map(a => {
+        const actor = (a.isPlayer ? State.playerTeam : State.enemyTeam)[a.actorIndex];
+        return { ...a, actor, move: a.type === 'move' ? createTurnMoveInstance(a.move) : null };
     });
+    configureReactiveMovePriorities(planned);
+    for (const action of planned) {
+        prepareActionOrder(action);
+        action.tie = Math.random();
+    }
+    return planned.sort(compareActionOrder);
+}
+function refreshDoubleOrder(remaining) {
+    if (remaining.length < 2) return;
+    // おいかぜ・まひ・天候などで変わる実効速度だけを再計算。道具・同速の再抽選はしない。
+    const pending = remaining.filter(a => !a.fixedOrder);
+    if (pending.length < 2) return;
+    for (const a of pending) a.speed = getRealSpeed(a.actor, a.isPlayer);
+    pending.sort(compareActionOrder);
+    let j = 0;
+    for (let i = 0; i < remaining.length; i++) if (!remaining[i].fixedOrder) remaining[i] = pending[j++];
 }
 function redirectDoubleTarget(action,target){
     if(!target||!action.actor||!action.move||!isTargetingOpponent(action.move))return target;
@@ -10671,8 +10807,8 @@ function applyDoubleMoveSpecial(action,remaining){
     switch(move.origName){
         case'follow-me':case'rage-powder':atk.volatile.redirecting=true;atk.volatile.redirectKind=move.origName;logMsg(`🎯 ${escapeHTML(atk.name)} は攻撃を引き寄せている！`);return true;
         case'helping-hand':if(target){target.volatile.helpingHand=true;logMsg(`🤝 ${escapeHTML(atk.name)} は ${escapeHTML(target.name)} を手助けした！`);}return true;
-        case'after-you':{const i=remaining.findIndex(a=>a.actor===target);if(i>=0){const[a]=remaining.splice(i,1);remaining.unshift(a);logMsg(`➡️ ${escapeHTML(target.name)} は おさきにどうぞ で続けて行動する！`);}return true;}
-        case'quash':{const i=remaining.findIndex(a=>a.actor===target);if(i>=0){const[a]=remaining.splice(i,1);remaining.push(a);logMsg(`⬇️ ${escapeHTML(target.name)} の行動は後回しになった！`);}return true;}
+        case'after-you':{const i=remaining.findIndex(a=>a.actor===target);if(i>=0){const[a]=remaining.splice(i,1);a.fixedOrder=true;remaining.unshift(a);logMsg(`➡️ ${escapeHTML(target.name)} は おさきにどうぞ で続けて行動する！`);}return true;}
+        case'quash':{const i=remaining.findIndex(a=>a.actor===target);if(i>=0){const[a]=remaining.splice(i,1);a.fixedOrder=true;remaining.push(a);logMsg(`⬇️ ${escapeHTML(target.name)} の行動は後回しになった！`);}return true;}
         case'ally-switch':if(partner){const indices=action.isPlayer?State.activePlayerIndices:State.activeEnemyIndices;indices.reverse();logMsg(`🔀 ${escapeHTML(atk.name)} と ${escapeHTML(partner.name)} は位置を入れ替えた！`);}return true;
         case'spotlight':if(target){target.volatile.redirecting=true;target.volatile.redirectKind='spotlight';logMsg(`🔦 ${escapeHTML(target.name)} に注目が集まった！`);}return true;
         case'dragon-cheer':if(target){target.volatile.focusEnergy=Math.max(target.volatile.focusEnergy||0,target.types.includes('dragon')?2:1);logMsg(`🐉 ${escapeHTML(target.name)} の急所率が上がった！`);}return true;
@@ -10703,6 +10839,10 @@ async function executeDoubleMove(action,remaining){
         atk.lastMove=move.origName;atk.abilityState.activeMoveActions=(atk.abilityState.activeMoveActions||0)+1;
         recordMoveForLastResort(atk,move);
         logMsg(`▶️ ${escapeHTML(atk.name)} の ${escapeHTML(move.name)}！`);
+        if (priorityBlocked(atk, action.targets?.[0], move)) {
+            atk.abilityState.actedThisTurn = true;
+            return;
+        }
         if(applyDoubleMoveSpecial(action,remaining)){v54Emit(atk,'status',move.type);atk.abilityState.actedThisTurn=true;updateBattleUI();return;}
     }
     normalizeDoubleMaxTargets(action);
@@ -10726,6 +10866,8 @@ async function executeDoubleMove(action,remaining){
         State.activePlayerIdx=action.isPlayer?action.actorIndex:(targetIsPlayer?State.playerTeam.indexOf(target):(State.activePlayerIndices[0]??0));
         State.activeEnemyIdx=action.isPlayer?(targetIsPlayer?(State.activeEnemyIndices[0]??0):State.enemyTeam.indexOf(target)):action.actorIndex;
         const move={...action.move,sourceMove:action.move.sourceMove||action.move};
+        // 交代・このゆびとまれ等で対象が変わった場合は、実際の対象の未行動コマンドを照合。
+        if (isReactionMove(move)) prepareReaction(move, target, remaining, false);
         if(move.isMaxGuard)move.maxGuardLastAction=!remaining.some(next=>next.actor?.stats.hp>0&&!next.actor.volatile?.commanderHidden&&activePokemonList(next.isPlayer).includes(next.actor));
         if(spread){move.v17SpreadContext=true;move.v17SpreadFirst=i===0;move.v17SpreadFinal=i===targets.length-1;move.runtimeDoubleSpread=true;if(i>0)move.calledBySleepTalk=true;}
         await performAction(atk,target,move,action.isPlayer);
@@ -10790,6 +10932,7 @@ async function executeDoubleTurn(){
             }else await executeDoubleMove(action,remaining);
             if(State.battleResolved || State.gameEnded) break;
             await checkDoubleFaintAndReplace(false);
+            if (!State.battleResolved && !State.gameEnded) refreshDoubleOrder(remaining);
         }
         // 勝利後に残余行動・継続ダメージ・補充処理を実行しない。
         if(State.battleResolved || State.gameEnded) return;
@@ -10857,24 +11000,53 @@ triggerFaintAbilities=function(fainted,source=null,move=null){
     if(isDoubleBattle()&&fainted?.stats.hp<=0&&ally?.stats.hp>0){for(const receiver of activePokemonList(sideIsPlayer)){if(receiver===fainted)continue;if(hasAbility(receiver,'receiver')||hasAbility(receiver,'power-of-alchemy')){if(fainted.ability&&!V14_UNREPLACEABLE_ABILITIES.has(fainted.ability)){receiver.ability=fainted.ability;logMsg(`🧬 ${escapeHTML(receiver.name)} は倒れた味方の ${escapeHTML(abilityName(fainted.ability))} を受け継いだ！`);}}}}
 };
 
-async function checkDoubleFaintAndReplace(afterTurn=true){
-    if (State.battleResolved || State.gameEnded) return;
-    for(const team of [State.playerTeam,State.enemyTeam]) {
-        for(const commander of team.filter(pk=>pk?.volatile?.commanderHidden&&pk.stats.hp>0)){
-            const dondozoPresent=team.some(pk=>pk?.speciesKey==='dondozo'&&pk.stats.hp>0&&(
-                State.playerTeam===team?State.activePlayerIndices:State.activeEnemyIndices).includes(team.indexOf(pk)));
-            if(!dondozoPresent){commander.volatile.commanderHidden=false;logMsg(`🐟 ${escapeHTML(commander.name)} は しれいとう の合流を解除した！`);}
+function doubleBattleFinished() {
+    if (State.battleResolved || State.gameEnded) return true;
+    const living = team => team.some(pk => pk.stats.hp > 0);
+    const player = living(State.playerTeam), enemy = living(State.enemyTeam);
+    if (!player) loseBattle(!enemy);
+    else if (!enemy) winBattle();
+    return !player || !enemy;
+}
+function releaseHiddenCommanders(team, indices) {
+    if (indices.some(i => team[i]?.speciesKey === 'dondozo' && team[i].stats.hp > 0)) return;
+    for (const pk of team) {
+        if (pk?.volatile?.commanderHidden && pk.stats.hp > 0) {
+            pk.volatile.commanderHidden = false;
+            logMsg(`🐟 ${escapeHTML(pk.name)} は しれいとう の合流を解除した！`);
         }
     }
-    const playerAlive=State.playerTeam.some(pk=>pk.stats.hp>0&&!pk.volatile?.commanderHidden),enemyAlive=State.enemyTeam.some(pk=>pk.stats.hp>0&&!pk.volatile?.commanderHidden);
-    if(!playerAlive&&!enemyAlive){loseBattle(true);return;}if(!enemyAlive){winBattle();return;}if(!playerAlive){loseBattle(false);return;}
-    if(!afterTurn)return; // Reserve replacement for the end-of-turn boundary.
-    for(const isPlayer of [false,true]){const team=isPlayer?State.playerTeam:State.enemyTeam,indices=isPlayer?State.activePlayerIndices:State.activeEnemyIndices;
-        for(let slot=0;slot<2;slot++){let pk=team[indices[slot]];if(pk&&pk.stats.hp<=0){triggerFaintAbilities(pk,null,null);logMsg(`💀 ${isPlayer?'': '相手の '}${escapeHTML(pk.name)} はたおれた！`);indices[slot]=null;}
-            if(!Number.isInteger(indices[slot])){const next=team.findIndex((candidate,index)=>candidate.stats.hp>0&&!candidate.volatile?.commanderHidden&&!indices.includes(index));if(next>=0)await doubleSwitchSlot(isPlayer,slot,next,'瀕死交代');}
-        }}
-    State.activePlayerIdx=actionableDoubleIndices(true)[0]??0;
-    State.activeEnemyIdx=actionableDoubleIndices(false)[0]??0;
+}
+async function checkDoubleFaintAndReplace(afterTurn = true) {
+    if (State.battleResolved || State.gameEnded) return;
+    releaseHiddenCommanders(State.playerTeam, State.activePlayerIndices);
+    releaseHiddenCommanders(State.enemyTeam, State.activeEnemyIndices);
+    if (doubleBattleFinished() || !afterTurn) return;
+
+    // 設置技で後続が倒れたら同じ枠を再補充。両チームの補充が終わるまで勝敗を保留する。
+    for (const isPlayer of [false, true]) {
+        const team = isPlayer ? State.playerTeam : State.enemyTeam;
+        const indices = isPlayer ? State.activePlayerIndices : State.activeEnemyIndices;
+        for (let slot = 0; slot < 2; slot++) {
+            while (true) {
+                const current = team[indices[slot]];
+                if (current?.stats.hp > 0) break;
+                if (current) {
+                    if (!current.volatile.faintEventProcessed) triggerFaintAbilities(current, null, null);
+                    logMsg(`💀 ${isPlayer ? '' : '相手の '}${escapeHTML(current.name)} はたおれた！`);
+                }
+                indices[slot] = null;
+                releaseHiddenCommanders(team, indices);
+                const next = v56Advanced && !isPlayer ? v56Replacement(team,indices) : team.findIndex((pk,i) => pk.stats.hp > 0 && !pk.volatile?.commanderHidden && !indices.includes(i));
+                if (next < 0) break;
+                const incoming = await doubleSwitchSlot(isPlayer, slot, next, '瀕死交代');
+                if (!incoming || incoming.stats.hp > 0) break;
+            }
+        }
+    }
+    State.activePlayerIdx = actionableDoubleIndices(true)[0] ?? 0;
+    State.activeEnemyIdx = actionableDoubleIndices(false)[0] ?? 0;
+    doubleBattleFinished();
 }
 
 const v17BaseSwitchPlayerTo=switchPlayerTo;
@@ -11001,7 +11173,7 @@ applyDoubleMoveSpecial = function(action, remaining) {
         if (!repeated || !foe) { logMsg('❌ さいはいに失敗した！'); return true; }
         const copied = { ...repeated, sourceMove: repeated, pp: Infinity, calledBySleepTalk: true, v17Instructed: true };
         logMsg(`📣 ${escapeHTML(target.name)} は さいはい で ${escapeHTML(repeated.name)} を繰り返す！`);
-        remaining.unshift({ type:'move', isPlayer:State.playerTeam.includes(target), actorIndex:(State.playerTeam.includes(target)?State.playerTeam:State.enemyTeam).indexOf(target), actor:target, move:copied, targets:[foe], priority:999999, speed:0, tie:0 });
+        remaining.unshift({ type:'move', isPlayer:State.playerTeam.includes(target), actorIndex:(State.playerTeam.includes(target)?State.playerTeam:State.enemyTeam).indexOf(target), actor:target, move:copied, targets:[foe], fixedOrder:true, priority:999999, speed:0, tie:0 });
         return true;
     }
     if (move?.origName === 'teatime') {
@@ -11347,8 +11519,8 @@ function v48HealScore(actor,target,move,foes,group=false){
 }
 function v46Before(a,am,b,bm,as=false,bs=true){
     const p=effectivePriority(a,am),q=effectivePriority(b,bm);if(p!==q)return p>q;
-    const lag=x=>itemEffectActive(x)&&FORCED_LAST_ITEMS.has(x.item);
-    if(lag(a)!==lag(b))return !lag(a);
+    const da=actionDelay(a,am),db=actionDelay(b,bm);
+    if(da!==db)return da<db;
     const s=getRealSpeed(a,as),t=getRealSpeed(b,bs);return State.field.trickRoom>0?s<t:s>t;
 }
 function v46Damage(a,b,move,spread=false,allyHit=false){
@@ -11466,9 +11638,11 @@ function v46ScoreDouble(actor,move,targets,own,foes){
     if(PROTECT_MOVES.has(n)||mv.isMaxGuard){score+=v46Threat(actor,foes)>=actor.stats.hp?5:0;}
     return {score,damage};
 }
-function v46DoubleSwitchCandidates(actor,index,foes){
+function v46DoubleSwitchCandidates(actor,index,foes,allLegal=false){
     const v=actor.volatile;if(actor.turnsActive<1||actor.isDynamaxed||v.mustRecharge||v.chargingMove||v.rolloutMove||v.rampageMove||v.trapped>0||v.ingrain||State.field.fairyLock>0||State.ai.enemySwitchCooldown>0)return [];
     if(!actor.types.includes('ghost')&&!hasItem(actor,'shed-shell')&&foes.some(f=>hasAbility(f,'shadow-tag')&&!hasAbility(actor,'shadow-tag')||hasAbility(f,'arena-trap')&&isGrounded(actor)||hasAbility(f,'magnet-pull')&&actor.types.includes('steel')))return [];
+    if(allLegal)return State.enemyTeam.map((pk,i)=>({switchTo:pk,switchIndex:i}))
+        .filter(o=>!State.activeEnemyIndices.includes(o.switchIndex)&&!o.switchTo.volatile?.commanderHidden&&v56EntryHP(o.switchTo)>0);
     const quality=p=>Math.max(...foes.map(f=>Math.min(1,bestDamageOption(p,f,false).damage/Math.max(1,f.stats.hp))))*20-Math.min(2,v46Threat(p,foes)/Math.max(1,p.stats.hp))*16;
     const current=quality(actor),urgent=(v.perish===1?32:v.perish===2?12:0)+(v.seeded?3:0)+(hasAbility(actor,'regenerator')?5*(1-actor.stats.hp/actor.stats.maxHp):0)+(hasAbility(actor,'natural-cure')&&actor.status!=='none'?4:0)-Object.values(actor.modifiers).filter(x=>x>0).reduce((s,x)=>s+x,0)*2;
     return State.enemyTeam.map((pk,i)=>({pk,i})).filter(({pk,i})=>!State.activeEnemyIndices.includes(i)&&pk.stats.hp>estimateHazardDamage(pk,false)).map(({pk,i})=>({type:'switch',isPlayer:false,actorIndex:index,switchIndex:i,switchTo:pk,actor,score:quality(pk)-current+urgent-8-estimateHazardDamage(pk,false)/pk.stats.maxHp*25,damage:new Map()})).filter(a=>a.score>2);
@@ -11505,7 +11679,7 @@ function v46PairScore(a,b){
     }
     return s;
 }
-function v46PlanDoubleActions(){const lists=actionableDoubleIndices(false).map(v46DoubleCandidates).filter(x=>x.length);if(!lists.length)return [];if(lists.length===1)return [weightedNearBest(lists[0])];const pairs=[];for(const a of lists[0])for(const b of lists[1])pairs.push({actions:[a,b],score:v46PairScore(a,b)});return weightedNearBest(pairs).actions;}
+function v46PlanDoubleActions(){if(v56Advanced)return v56DoublePlan();const lists=actionableDoubleIndices(false).map(v46DoubleCandidates).filter(x=>x.length);if(!lists.length)return [];if(lists.length===1)return [weightedNearBest(lists[0])];const pairs=[];for(const a of lists[0])for(const b of lists[1])pairs.push({actions:[a,b],score:v46PairScore(a,b)});return weightedNearBest(pairs).actions;}
 // Select powers for the actual selected attack/target, without applying changes to the live Pokémon.
 function v46SpecialOptions(pk,move,targets){
     if(!pk||!move||!targets.length||pk.isMega||pk.isDynamaxed||pk.isTerastallized||pk.volatile?.chargingMove||pk.volatile?.mustRecharge||pk.volatile?.rampageMove||pk.volatile?.rolloutMove||move.origName==='__recharge__')return [];
@@ -11518,8 +11692,10 @@ function v46SpecialOptions(pk,move,targets){
     if(canMegaEvolve(pk,false)){const profile=pk.megaProfile;const copy={...pk,v46PreviewOf:pk,abilityState:{...pk.abilityState},isMega:true,types:profile.types||pk.types,ability:profile.ability||pk.ability,stats:{...pk.stats}};for(const k of Object.keys(pk.baseStats||{}))if(k!=='hp'&&profile.baseStats?.[k])copy.stats[k]=pk.stats[k]*profile.baseStats[k]/Math.max(1,pk.baseStats[k]);add('mega',copy,move,5);}
     return opts.filter(o=>Number.isFinite(o.score));
 }
-chooseEnemySpecial=function(pk,move){if(State.enemyTeam.some(other=>other!==pk&&other.specialPending))return null;const best=v46SpecialOptions(pk,move,activePokemonList(true)).sort((a,b)=>b.score-a.score)[0];if(!best||best.score<5||Math.random()>(best.score>=17?.95:best.score>=10?.8:.48))return null;pk.specialPending=best.system;pk.megaPending=best.system==='mega';return best.system;};
-function v46ChooseDoubleSpecial(actions){const opts=[];for(const action of actions){if(action.type!=='move')continue;if(action.move.origName==='pollen-puff'&&action.targets?.some(p=>State.enemyTeam.includes(p)))continue;for(const option of v46SpecialOptions(action.actor,action.move,action.targets))opts.push({...option,actor:action.actor});}const best=opts.sort((a,b)=>b.score-a.score)[0];if(best&&best.score>=5&&Math.random()<(best.score>=17?.95:best.score>=10?.8:.48)){best.actor.specialPending=best.system;best.actor.megaPending=best.system==='mega';}}
+chooseEnemySpecial=function(pk,move){
+    if(v56Advanced)return v56Special([{type:'move',actor:pk,move,targets:activePokemonList(true)}]);
+    if(State.enemyTeam.some(other=>other!==pk&&other.specialPending))return null;const best=v46SpecialOptions(pk,move,activePokemonList(true)).sort((a,b)=>b.score-a.score)[0];if(!best||best.score<5||Math.random()>(best.score>=17?.95:best.score>=10?.8:.48))return null;pk.specialPending=best.system;pk.megaPending=best.system==='mega';return best.system;};
+function v46ChooseDoubleSpecial(actions){if(v56Advanced)return v56Special(actions);const opts=[];for(const action of actions){if(action.type!=='move')continue;if(action.move.origName==='pollen-puff'&&action.targets?.some(p=>State.enemyTeam.includes(p)))continue;for(const option of v46SpecialOptions(action.actor,action.move,action.targets))opts.push({...option,actor:action.actor});}const best=opts.sort((a,b)=>b.score-a.score)[0];if(best&&best.score>=5&&Math.random()<(best.score>=17?.95:best.score>=10?.8:.48)){best.actor.specialPending=best.system;best.actor.megaPending=best.system==='mega';}}
 // Single-battle matchup/switch assessment uses the same risk estimate.
 bestDamageOption=function(atk,def,isPlayer=false){const options=v46Legal(atk).filter(isDamagingMove).map(move=>({move,damage:v46Damage(atk,def,atk.isDynamaxed?transformedSpecialMove(atk,move):move)}));return options.sort((a,b)=>b.damage-a.damage)[0]||{move:null,damage:0};};
 const v46OldChooseEnemyMove=chooseEnemyMove;
@@ -11529,6 +11705,306 @@ const v46OldPivotTargets=availablePivotTargets, v46OldPassTargets=availableBaton
 availablePivotTargets=function(isPlayer){if(!isDoubleBattle())return v46OldPivotTargets(isPlayer);const team=isPlayer?State.playerTeam:State.enemyTeam;return team.map((pk,index)=>({pk,index})).filter(e=>!activeIndexList(isPlayer).includes(e.index)&&e.pk.stats.hp>estimateHazardDamage(e.pk,isPlayer));};
 availableBatonPassTargets=function(isPlayer){return isDoubleBattle()?availablePivotTargets(isPlayer):v46OldPassTargets(isPlayer);};
 
+
+// v56　通常モードは従来の抽選を維持。上級は選択済みのコマンドを受け取らない。
+const V56_DIFFICULTY_KEY='battle-factory-ai-level-v1';
+let v56Advanced=safeStorageGet(V56_DIFFICULTY_KEY,'normal')==='advanced';
+function v56SetDifficulty(level,persist=true){
+    v56Advanced=level==='advanced';
+    const value=v56Advanced?'advanced':'normal';
+    if(persist)safeStorageSet(V56_DIFFICULTY_KEY,value);
+    for(const id of ['v56-home-ai','v56-rule-ai']){
+        const field=document.getElementById(id);
+        if(field)field.value=value;
+    }
+    const help=document.getElementById('v56-ai-help');
+    if(help)help.textContent=v56Advanced?'反撃や交代先を読み、ダブルでは味方と連携します。':'これまでと同じ強さです。';
+    updateRulesetModeLabel();
+}
+function v56InitDifficulty(){
+    v56SetDifficulty(v56Advanced?'advanced':'normal',false);
+    for(const id of ['v56-home-ai','v56-rule-ai']){
+        const el=document.getElementById(id);
+        if(el)el.onchange=e=>v56SetDifficulty(e.target.value);
+    }
+}
+
+const V56_HAZARDS=new Set(['spikes','toxic-spikes','stealth-rock','sticky-web']);
+const V56_ORDER_SUPPORT=new Set(['after-you','quash','tailwind']);
+const v56Move=(pk,m)=>pk.isDynamaxed?transformedSpecialMove(pk,m):teraResolvedMove(pk,m);
+function v56AttackOK(a,b,m){
+    if(m.origName==='fake-out'&&a.abilityState.activeMoveActions>0)return false;
+    if(m.origName==='last-resort'&&!canUseLastResort(a))return false;
+    if(!isReactionMove(m)&&!conditionalMoveTargetValid(a,b,m,false))return false;
+    return !priorityBlocked(a,b,m,false);
+}
+function v56SurvivesHit(a,b,m){
+    return b.stats.hp===b.stats.maxHp && expectedHitCount(a,m)<=1 &&
+        (hasItem(b,'focus-sash')||hasEffectiveAbility(b,'sturdy',a));
+}
+function v56Damage(a,b,m,spread=false,friend=false){
+    if(!friend&&!v56AttackOK(a,b,m))return 0;
+    let d=v46Damage(a,b,m,spread,friend);
+    if(b.volatile?.substitute>0&&!moveHasFlag(m,'sound')&&!hasAbility(a,'infiltrator')&&expectedHitCount(a,m)<=1)
+        d=Math.min(d,b.volatile.substitute);
+    return d;
+}
+// 盤面ごとに各対面の応手を一度だけ計算。ダメージ見積もりには命中率が含まれる。
+function v56PlanContext(){
+    const own=activePokemonList(false),foes=activePokemonList(true),cache=new Map();
+    function replies(foe,actor){
+        if(!cache.has(foe))cache.set(foe,new Map());
+        const byTarget=cache.get(foe);
+        if(byTarget.has(actor))return byTarget.get(actor);
+        const list=[];
+        for(const raw of v46Legal(foe)){
+            const move=v56Move(foe,raw),attack=isDamagingMove(move);
+            const spread=isDoubleBattle()&&['all-other','all-opponents'].includes(doubleMoveTargetMode(move))&&own.length>1;
+            let d=attack?v56Damage(foe,actor,move,spread):0;
+            if(attack&&!d)continue;
+            if(move.origName==='fake-out'&&foe.abilityState.activeMoveActions>0)continue;
+            if(TWO_TURN_MOVES.has(move.origName)&&!move.isChargeRelease&&!shouldSkipCharge(foe,move))d=0;
+            if(attack&&v56SurvivesHit(foe,actor,move))d=Math.min(d,actor.stats.hp-1);
+            const weight=(attack?1+Math.min(1,d/actor.stats.hp)*4:PROTECT_MOVES.has(move.origName)&&foe.volatile.protectChain>0?.12:.85)
+                *(move.origName===foe.lastMove&&attack?1.25:1);
+            list.push({move,attack,d,spread,weight});
+        }
+        const total=list.reduce((s,x)=>s+x.weight,0)||1;
+        for(const x of list)x.p=x.weight/total;
+        const info={list,worst:Math.max(0,...list.map(x=>x.d)),mean:list.reduce((s,x)=>s+x.p*x.d,0)};
+        byTarget.set(actor,info);
+        return info;
+    }
+    const threat=(pk)=>foes.reduce((s,f)=>{const r=replies(f,pk);return s+.62*r.worst+.38*r.mean},0);
+    return {own,foes,replies,threat};
+}
+function v56HitValue(c,a,b,m,d){
+    if(d<=0)return {score:0,damage:0};
+    const hp=b.stats.hp,max=b.stats.maxHp,acc=estimatedAccuracy(a,b,m);
+    const hit=d/acc;
+    const shield=v56SurvivesHit(a,b,m)||b.volatile?.substitute>0&&!moveHasFlag(m,'sound')&&!hasAbility(a,'infiltrator');
+    const ko=shield?0:hit>=hp?acc*(hit>=1.08*hp?1:.84):0;
+    const r=c.replies(b,a);
+    let success=0,first=0,denied=0;
+    const flinch=!b.isDynamaxed&&!hasEffectiveAbility(b,'inner-focus',a)&&!hasItem(b,'covert-cloak')&&!b.volatile?.substitute;
+    for(const x of r.list){
+        if(m.origName==='upper-hand'&&(!x.attack||naturalMovePriority(b,x.move)<=0))continue;
+        if(m.origName==='sucker-punch'&&!x.attack)continue;
+        const firstChance=m.origName==='upper-hand'||v46Before(a,m,b,x.move)?1:
+            v46Before(b,x.move,a,m,true,false)?0:.5;
+        const early=x.p*firstChance, late=x.p-early;
+        first+=early;
+        success+=early;
+        if(m.origName==='sucker-punch'||m.origName==='focus-punch'&&x.d>0&&!a.volatile.substitute)continue;
+        if(x.d>=a.stats.hp)denied+=late;
+        else success+=late;
+    }
+    if(!r.list.length&&!isReactionMove(m))success=first=1;
+    if(!success&&!denied)return {score:-60,damage:0};
+    const threat=Math.max(...c.own.map(p=>Math.min(1,c.replies(b,p).worst/p.stats.hp)),0);
+    const connect=success+.12*denied;
+    const stop=flinch&&['fake-out','upper-hand'].includes(m.origName);
+    let score=connect*(26*Math.min(hit,hp)/max*acc+ko*(26+9*threat)+
+        (hit<hp&&hit*2>=hp?3*acc:0)) + first*(ko*9*threat+ (stop?10+12*threat:0)*(1-ko)*acc);
+    score-=denied*13;
+    if(shield&&hit>=hp)score-=2;
+    if(m.drain>0)score+=Math.min(a.stats.maxHp-a.stats.hp,d*m.drain/100)/a.stats.maxHp*18;
+    if(m.drain<0&&!hasAbility(a,'rock-head')&&!hasAbility(a,'magic-guard'))score-=Math.min(1,Math.min(d,hp)*-m.drain/100/a.stats.hp)*11;
+    if((RECHARGE_MOVES.has(m.origName)||m.requiresRecharge)&&State.playerTeam.filter(p=>p.stats.hp>0).length>1)score-=9;
+    if(SELF_DESTRUCT_MOVES.has(m.origName))score-=24;
+    if(TWO_TURN_MOVES.has(m.origName)&&!m.isChargeRelease&&!shouldSkipCharge(a,m))score=score*.56-11*Math.min(1,r.worst/a.stats.hp);
+    if(PIVOT_MOVES.has(m.origName)&&State.enemyTeam.some(p=>p.stats.hp>0&&!c.own.includes(p)))score+=hasAbility(a,'regenerator')&&a.stats.hp<a.stats.maxHp*.7?6:1;
+    if(m.origName===a.lastMove&&isReactionMove(m))score-=2;
+    return {score,damage:shield?Math.min(d,Math.max(0,hp-1)):d};
+}
+function v56StatusValue(c,a,m,targets){
+    const n=m.origName,b=targets.find(p=>c.foes.includes(p))||c.foes[0];
+    if(targets.includes(b)&&priorityBlocked(a,b,m,false))return -95;
+    if(m.isRechargeTurn)return 0;
+    if(V56_HAZARDS.has(n)&&!State.playerTeam.some(p=>p.stats.hp>0&&!c.foes.includes(p)))return -55;
+    const risk=c.threat(a)/a.stats.hp;
+    if(PROTECT_MOVES.has(n)){
+        const residual=c.foes.some(p=>['tox','psn','brn'].includes(p.status)||p.volatile.seeded||p.volatile.perish===1);
+        return (residual?10:0)+(isDoubleBattle()&&c.own.length>1?Math.min(1.25,risk)*10:0)-2-24*(a.volatile.protectChain||0);
+    }
+    if(n==='wide-guard'||n==='quick-guard'){
+        const relevant=c.foes.reduce((s,f)=>s+c.replies(f,a).list.reduce((v,x)=>v+(x.attack&&(n==='wide-guard'?x.spread:effectivePriority(f,x.move)>0)?x.p:0),0),0);
+        return relevant>0?relevant*14-2:-50;
+    }
+    let score=isDoubleBattle()?v46ScoreDouble(a,m,targets,c.own,c.foes).score:scoreEnemyMove(a,b,m,{});
+    if(score<=-30)return score;
+    if(m.healing>0&&m.target==='user'&&a.stats.hp===a.stats.maxHp&&a.status==='none')return -55;
+    const faster=c.foes.reduce((s,f)=>s+Math.max(0,...c.replies(f,a).list.filter(x=>v46Before(f,x.move,a,m,true,false)).map(x=>x.d)),0);
+    if(faster>=a.stats.hp)score-=16;
+    if(BATON_PASS_PRIMARY_SETUP_MOVES.has(n)){
+        const boosts=(m.statChanges||[]).filter(d=>d.change>0&&(a.modifiers[d.stat.name]||0)<6);
+        const useful=boosts.some(d=>a.moves.some(mv=>isDamagingMove(mv)&&
+            (d.stat.name==='attack'&&mv.category==='physical'||d.stat.name==='special-attack'&&mv.category==='special')));
+        if(risk>.55)score-=13;
+        else if(useful&&a.lastMove!==n)score+=6;
+    }
+    if(a.lastMove===n)score-=5;
+    return score;
+}
+function v56EntryHP(pk){
+    return pk.stats.hp-(hasAbility(pk,'magic-guard')?0:estimateHazardDamage(pk,false));
+}
+function v56EntryValue(c,pk,free=false){
+    const hp=v56EntryHP(pk);
+    if(hp<=0)return -200;
+    const threat=c.threat(pk),after=hp-(free?0:threat);
+    let offense=0;
+    for(const f of c.foes)for(const raw of v46Legal(pk)){
+        const mv=v56Move(pk,raw);
+        if(!isDamagingMove(mv)||isReactionMove(mv))continue;
+        const d=v56Damage(pk,f,mv);
+        const faster=c.replies(f,pk).list.every(x=>x.d<=0||v46Before(pk,mv,f,x.move));
+        const safe=faster||after>threat;
+        offense=Math.max(offense,Math.min(1,d/f.stats.hp)*15+(d>=f.stats.hp&&safe?10:0));
+    }
+    return offense+Math.min(1,after/pk.stats.maxHp)*6-16*Math.min(2,threat/hp)
+        -(after<=0?28:0)-20*(pk.stats.hp-hp)/pk.stats.maxHp;
+}
+function v56Replacement(team,indices){
+    const options=team.map((pk,i)=>({pk,i})).filter(x=>x.pk.stats.hp>0&&!x.pk.volatile?.commanderHidden&&!indices.includes(x.i));
+    if(v56Advanced&&team===State.enemyTeam&&options.length>1&&activePokemonList(true).length){
+        const c=v56PlanContext();
+        for(const o of options)o.value=v56EntryValue(c,o.pk,true);
+        options.sort((a,b)=>b.value-a.value);
+    }
+    return options[0]?.i??-1;
+}
+function v56Candidates(c,a,index,allowSwitch){
+    const dbl=isDoubleBattle(), choices=[];
+    for(const move of v46Legal(a)){
+        const m=v56Move(a,move);
+        for(const targets of dbl?v46DoubleTargets(a,m,c.own,c.foes):[[c.foes[0]]]){
+            if(!targets.length)continue;
+            const damage=new Map(),spread=targets.length>1;
+            const heal=V46_HEAL_ALLY.has(m.origName)&&c.own.includes(targets[0]);
+            let score=0;
+            if(!isDamagingMove(m)||heal)score=v56StatusValue(c,a,m,targets);
+            else{
+                if(!targets.some(t=>c.foes.includes(t)))continue;
+                let hits=0;
+                for(const t of targets){
+                    const ally=c.own.includes(t);
+                    const b=dbl&&!ally&&!spread?redirectDoubleTarget({actor:a,move:m},t):t;
+                    const d=v56Damage(a,b,m,spread,ally);
+                    if(ally){
+                        damage.set(b,d);
+                        score-=Math.min(d,b.stats.hp)/b.stats.maxHp*38+(d>=b.stats.hp?22:0);
+                    }else{
+                        const value=v56HitValue(c,a,b,m,d);
+                        if(value.damage>0){hits++;damage.set(b,value.damage);score+=value.score;}
+                    }
+                }
+                if(!hits)score=-85;
+            }
+            if(Number.isFinite(score))choices.push({type:'move',isPlayer:false,actorIndex:index,actor:a,move,targets,score,damage});
+        }
+    }
+    if(allowSwitch&&!a.isDynamaxed){
+        const swaps=dbl?v46DoubleSwitchCandidates(a,index,c.foes,true):enemyCanSwitch(a)?
+            State.enemyTeam.map((pk,i)=>({switchTo:pk,switchIndex:i})).filter(o=>o.switchTo!==a&&v56EntryHP(o.switchTo)>0):[];
+        if(swaps.length){
+            const risk=c.threat(a)/a.stats.hp;
+            const urgency=(a.volatile.perish===1?90:0)+(a.volatile.seeded?3:0)+(risk>=1?9:0)
+                +(hasAbility(a,'regenerator')&&a.stats.hp<a.stats.maxHp*.7?5:0)
+                +(hasAbility(a,'natural-cure')&&a.status!=='none'?4:0);
+            const cost=Object.values(a.modifiers).reduce((s,k)=>s+Math.max(0,k),0)*2;
+            for(const sw of swaps){
+                const score=v56EntryValue(c,sw.switchTo)+urgency-cost-(dbl?15:11);
+                choices.push({...sw,type:'switch',isPlayer:false,actorIndex:index,actor:a,score,damage:new Map()});
+            }
+        }
+    }
+    return choices.sort((l,r)=>r.score-l.score);
+}
+function v56SingleAction(enemy,allowSwitch){
+    const c=v56PlanContext();
+    if(!c.foes.length)return {type:'move',move:{...STRUGGLE_MOVE}};
+    const best=v56Candidates(c,enemy,State.activeEnemyIdx,allowSwitch)[0];
+    if(best?.type==='switch')return {type:'switch',targetIndex:best.switchIndex,score:best.score,reason:'対面を立て直す'};
+    const move=best?.move||{...STRUGGLE_MOVE};
+    if(move.origName==='baton-pass'||PIVOT_MOVES.has(move.origName)){
+        const pass=move.origName==='baton-pass';
+        const next=pass?chooseBatonPassTarget(enemy,false):choosePivotTarget(enemy,false);
+        if(next)return {type:'move',move:{...move,sourceMove:move,[pass?'batonPassTargetIndex':'pivotTargetIndex']:next.index}};
+    }
+    return {type:'move',move};
+}
+function v56Pair(c,a,b){
+    let score=v46PairScore(a,b);
+    for(const [x,y] of [[a,b],[b,a]]){
+        if(x.type==='switch'||y.type==='switch')continue;
+        const n=x.move.origName;
+        if(V56_ORDER_SUPPORT.has(n)){
+            for(const [f,d] of y.damage){
+                if(!c.foes.includes(f)||d<=0||n==='quash'&&!x.targets.includes(f))continue;
+                const reply=c.replies(f,y.actor).list.find(r=>r.d>=y.actor.stats.hp&&v46Before(f,r.move,y.actor,y.move,true,false));
+                if(!reply||!v46Before(x.actor,x.move,f,reply.move))continue;
+                if(n==='tailwind'&&(State.field.trickRoom>0||sideField(false).tailwind>0||
+                    effectivePriority(f,reply.move)!==effectivePriority(y.actor,y.move)||
+                    getRealSpeed(y.actor,false)*2<=getRealSpeed(f,true)))continue;
+                score+=d>=f.stats.hp?37:12;
+            }
+        }
+        if(n==='helping-hand'){
+            for(const [f,d] of y.damage)if(c.foes.includes(f)&&d<f.stats.hp&&d*1.5>=f.stats.hp)score+=14;
+        }
+        if(n==='fake-out'||n==='upper-hand'){
+            const target=x.targets[0];
+            if(x.damage.has(target)&&!target.isDynamaxed&&!hasEffectiveAbility(target,'inner-focus',x.actor)
+                &&c.replies(target,y.actor).worst>=y.actor.stats.hp)score+=10;
+        }
+    }
+    for(const [f,d] of a.damage){
+        if(!c.foes.includes(f)||!b.damage.has(f))continue;
+        const e=b.damage.get(f);
+        if(d>=f.stats.hp||e>=f.stats.hp)score-=24;
+        else if(d+e>=f.stats.hp)score+=14;
+    }
+    return score;
+}
+function v56DoublePlan(){
+    const c=v56PlanContext();
+    if(!c.foes.length)return [];
+    const lists=actionableDoubleIndices(false).map(i=>{
+        const p=State.enemyTeam[i],choices=v56Candidates(c,p,i,true);
+        return choices.length?choices:[{type:'move',isPlayer:false,actorIndex:i,actor:p,move:v46Legal(p)[0]||{...STRUGGLE_MOVE},targets:[c.foes[0]],score:-100,damage:new Map()}];
+    });
+    if(lists.length<2)return lists.length?[lists[0][0]]:[];
+    let best=-Infinity,plan=[];
+    for(const a of lists[0])for(const b of lists[1]){
+        if(a.type==='switch'&&b.type==='switch'&&a.switchIndex===b.switchIndex)continue;
+        const score=v56Pair(c,a,b);
+        if(score>best){best=score;plan=[a,b];}
+    }
+    return plan;
+}
+// 元の優先度・範囲が必要な局面では切り札による単体化や先制の喪失を避ける。
+function v56Special(actions){
+    if(State.enemyTeam.some(p=>p.specialPending))return null;
+    let best=null;
+    for(const {type,actor:a,move,targets} of actions){
+        if(type!=='move'||!a||!move||!isDamagingMove(move)||isReactionMove(move)||move.origName==='fake-out')continue;
+        const foes=targets.filter(p=>State.playerTeam.includes(p));
+        if(!foes.length)continue;
+        const b=foes[0],hp=b.stats.hp,d=v56Damage(a,b,move,foes.length>1);
+        const lethal=d>=hp&&!v56SurvivesHit(a,b,move);
+        const danger=v46Threat(a,activePokemonList(true))>=a.stats.hp;
+        for(const o of v46SpecialOptions(a,move,foes)){
+            if(['zmove','dynamax'].includes(o.system)&&(foes.length>1||effectivePriority(a,move)>0&&d>0))continue;
+            if(lethal&&!danger&&o.system!=='mega')continue;
+            const score=o.score+(o.system==='mega'?2:0);
+            if(score>=6&&(!best||score>best.score))best={actor:a,system:o.system,score};
+        }
+    }
+    if(!best)return null;
+    best.actor.specialPending=best.system;best.actor.megaPending=best.system==='mega';
+    return best.system;
+}
 
 // v52: title and options are presentation/entry routing only; keep save schema unchanged.
 let v52PreviousFocus=null,v52HomeBusy=false,v52MenuInitialized=false;
@@ -11623,6 +12099,7 @@ window.addEventListener('load', () => {
     initializeBattleIndicator();
     initializeBattleMessages();
     v54InitializeEffects();
+    v56InitDifficulty();
     renderImplementedItemList();
     document.getElementById('item-guide-search')?.addEventListener('input', renderImplementedItemList);
     document.getElementById('item-guide-category')?.addEventListener('change', renderImplementedItemList);
